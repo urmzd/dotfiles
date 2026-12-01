@@ -39,6 +39,9 @@
 # all of its packages, and a preset selects bundles. `packages` stays the one
 # saved selection, so a package can still be dropped from a bundle by hand.
 #
+# Pack offers ([[pack]]: id, name, description, spec) are asked once on
+# first init and by `dotfiles pack add` / `dotfiles apply`; see README Packs.
+#
 # Always installed, never in the catalog: the core Brewfile, agentspec, sr, the
 # dotfiles CLI, every subagent, and every dotfiles skill no package lists.
 

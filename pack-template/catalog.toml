@@ -16,6 +16,16 @@
 # groups the `dotfiles package` picker.
 # Ids already taken (dotfiles catalog or an earlier pack) are skipped. A file that fails these checks
 # is ignored (with a warning) and never breaks an apply.
+#
+# [[pack]] entries offer other packs: id, name, description, spec. Each
+# machine using this pack is asked once whether to add each one. `//folder`
+# is a folder of this pack's own repo.
+
+# [[pack]]
+# id = "backend-engineer"
+# name = "Backend engineer"
+# description = "Databases, cloud CLIs"
+# spec = "//backend-engineer"
 
 # [[package]]
 # id = "company-vpn"

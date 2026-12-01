@@ -24,6 +24,50 @@ pub struct Pack {
     pub key: String,
 }
 
+/// `owner/repo` or `owner/repo//folder` as a GitHub HTTPS URL; None for
+/// anything else. Mirrored by `.chezmoitemplates/packs`.
+pub fn github_shorthand(spec: &str) -> Option<String> {
+    let (repo, sub) = match spec.split_once("//") {
+        Some((repo, sub)) => (repo, Some(sub)),
+        None => (spec, None),
+    };
+    let (owner, name) = repo.split_once('/')?;
+    let part = |s: &str| {
+        !s.is_empty()
+            && s.chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
+    };
+    if !part(owner) || !part(name) {
+        return None;
+    }
+    Some(match sub {
+        Some(sub) => format!("https://github.com/{repo}//{sub}"),
+        None => format!("https://github.com/{repo}"),
+    })
+}
+
+/// Signed-in GitHub accounts whose packs are trusted, one per line: the gh
+/// user, then its orgs. Written by `dotfiles` and run_after_sync-packs.
+pub const OWNERS_FILE: &str = ".local/share/dotfiles/github-owners";
+
+/// The GitHub account (lowercased) that owns a pack repo, for
+/// `owner/repo`, https://github.com/..., git@github.com:..., and
+/// ssh://git@github.com/... specs; None for other hosts and folders.
+pub fn github_owner(spec: &str) -> Option<String> {
+    let full = github_shorthand(spec).unwrap_or_else(|| spec.to_string());
+    let rest = [
+        "https://github.com/",
+        "https://www.github.com/",
+        "http://github.com/",
+        "ssh://git@github.com/",
+        "git@github.com:",
+    ]
+    .iter()
+    .find_map(|p| full.strip_prefix(p))?;
+    let (owner, _) = rest.split_once('/')?;
+    (!owner.is_empty()).then(|| owner.to_lowercase())
+}
+
 impl Pack {
     pub fn parse(spec: &str, home: &Path) -> Self {
         let (dir, url, repo_dir) = if let Some(rest) = spec.strip_prefix('~') {
@@ -31,9 +75,12 @@ impl Pack {
         } else if spec.starts_with('/') {
             (PathBuf::from(spec), None, None)
         } else {
+            // `owner/repo[//folder]` is a GitHub repo over HTTPS.
+            let full = github_shorthand(spec);
+            let spec_url = full.as_deref().unwrap_or(spec);
             // Split `//folder` off after the scheme's own `://`.
-            let scheme_end = spec.find("://").map_or(0, |i| i + 3);
-            let (scheme, rest) = spec.split_at(scheme_end);
+            let scheme_end = spec_url.find("://").map_or(0, |i| i + 3);
+            let (scheme, rest) = spec_url.split_at(scheme_end);
             let (repo, sub) = rest.split_once("//").unwrap_or((rest, ""));
             let name = repo.rsplit(['/', ':']).next().unwrap_or(repo);
             let repo_dir = home
@@ -232,11 +279,58 @@ impl Config {
         Vec::new()
     }
 
-    pub fn packs(&self, home: &Path) -> Vec<Pack> {
+    /// Every pack in the list, trusted or not.
+    pub fn all_packs(&self, home: &Path) -> Vec<Pack> {
         self.pack_specs(home)
             .iter()
             .map(|s| Pack::parse(s, home))
             .collect()
+    }
+
+    /// The packs that take effect: the trusted ones (see `trusts`).
+    pub fn packs(&self, home: &Path) -> Vec<Pack> {
+        let owners = self.trusted_owners(home);
+        self.all_packs(home)
+            .into_iter()
+            .filter(|p| self.trusts(&p.spec, &owners))
+            .collect()
+    }
+
+    /// GitHub accounts whose packs are trusted: `github_username` plus the
+    /// accounts in `OWNERS_FILE` (the signed-in gh user and its orgs),
+    /// lowercased.
+    pub fn trusted_owners(&self, home: &Path) -> Vec<String> {
+        let file = std::fs::read_to_string(home.join(OWNERS_FILE)).unwrap_or_default();
+        self.data_str("github_username")
+            .into_iter()
+            .chain(file.lines().map(str::to_string))
+            .map(|s| s.trim().to_lowercase())
+            .filter(|s| !s.is_empty())
+            .fold(Vec::new(), |mut acc, s| {
+                if !acc.contains(&s) {
+                    acc.push(s);
+                }
+                acc
+            })
+    }
+
+    /// Whether a pack takes effect. Local folders do; so do GitHub repos
+    /// owned by one of `owners`, and specs in `allowed_packs` (added with
+    /// --allow-dangerous). A config from before `allowed_packs` trusts
+    /// every pack it already lists. Mirrored by `.chezmoitemplates/packs-all`.
+    pub fn trusts(&self, spec: &str, owners: &[String]) -> bool {
+        if spec.starts_with('~') || spec.starts_with('/') {
+            return true;
+        }
+        let allowed = if self.has_data("allowed_packs") {
+            self.data_list("allowed_packs")
+        } else {
+            self.pack_specs(Path::new(""))
+        };
+        if allowed.iter().any(|a| a == spec) {
+            return true;
+        }
+        github_owner(spec).is_some_and(|o| owners.contains(&o))
     }
 
     /// Replace the pack list, keeping its order.
@@ -336,6 +430,30 @@ mod tests {
     autoCommit = true
 "#;
 
+    #[test]
+    fn trusts_own_and_org_packs_only() {
+        let home = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(home.path().join(".local/share/dotfiles")).unwrap();
+        std::fs::write(home.path().join(OWNERS_FILE), "me\nAcmeCorp\n").unwrap();
+        let config = Config::parse(
+            "[data]\n    github_username = \"Me\"\n    packs = [\"me/p\", \"acmecorp/dev//base\", \"stranger/p\", \"~/mine\", \"git@gitlab.com:acme/x.git\", \"bob/ok\"]\n    allowed_packs = [\"bob/ok\"]\n",
+        )
+        .unwrap();
+        let owners = config.trusted_owners(home.path());
+        assert_eq!(owners, vec!["me", "acmecorp"]);
+        let kept: Vec<String> = config
+            .packs(home.path())
+            .into_iter()
+            .map(|p| p.spec)
+            .collect();
+        assert_eq!(kept, vec!["me/p", "acmecorp/dev//base", "~/mine", "bob/ok"]);
+        // A config from before allowed_packs keeps every pack it lists.
+        let legacy = Config::parse("[data]\n    packs = [\"stranger/p\"]\n").unwrap();
+        assert_eq!(legacy.packs(home.path()).len(), 1);
+        // ...but not a new one.
+        assert!(!legacy.trusts("stranger/other", &owners));
+    }
+
     fn write(text: &str) -> (tempfile::TempDir, PathBuf) {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("chezmoi.toml");
@@ -367,6 +485,23 @@ mod tests {
             Some("https://github.com/acme/dev-setup.git")
         );
         assert_eq!(p.dir, PathBuf::from("/h/.config/packs/dev-setup"));
+        // owner/repo[//folder] is GitHub over HTTPS.
+        let p = Pack::parse("acme/dev-setup//base", home);
+        assert_eq!(p.url.as_deref(), Some("https://github.com/acme/dev-setup"));
+        assert_eq!(p.dir, PathBuf::from("/h/.config/packs/dev-setup/base"));
+        assert_eq!(github_shorthand("git@github.com:acme/x.git"), None);
+        assert_eq!(github_shorthand("https://github.com/acme/x"), None);
+        assert_eq!(github_shorthand("//base"), None);
+        for (spec, owner) in [
+            ("Acme/x//base", Some("acme")),
+            ("git@github.com:Acme/x.git", Some("acme")),
+            ("ssh://git@github.com/acme/x.git//a", Some("acme")),
+            ("https://github.com/acme/x", Some("acme")),
+            ("git@gitlab.com:acme/x.git", None),
+            ("~/x", None),
+        ] {
+            assert_eq!(github_owner(spec).as_deref(), owner, "{spec}");
+        }
         let p = Pack::parse("~/my-overrides", home);
         assert_eq!(
             (p.dir, p.url, p.key),

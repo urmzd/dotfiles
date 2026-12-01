@@ -7,7 +7,10 @@
 # Each git repo is cloned once to ~/.config/packs/<repo> and fast-forwarded
 # at most daily; `<url>//<folder>` packs then read one folder of it. Local
 # folders are used in place. See .chezmoitemplates/packs for the syntax.
+# Only trusted packs are fetched: from the user, their GitHub orgs, a local
+# folder, or allowed with --allow-dangerous (see .chezmoitemplates/packs-all).
 {{- $packs := includeTemplate "packs" . | fromJson }}
+{{- $all_packs := includeTemplate "packs-all" . | fromJson }}
 set -u
 {{ includeTemplate "ui.sh" . }}
 shown=0
@@ -29,6 +32,18 @@ if command -v gh >/dev/null 2>&1; then
 fi
 err="$(mktemp "${TMPDIR:-/tmp}/packs.XXXXXX")"
 trap 'rm -f "$err"' EXIT
+
+# The signed-in gh account and its orgs: their packs are trusted. The file
+# feeds the templates on the next apply; the old one stays when gh is
+# signed out or offline.
+owners="$HOME/.local/share/dotfiles/github-owners"
+if command -v gh >/dev/null 2>&1; then
+    if user="$(gh api user --jq .login 2>/dev/null)" && [ -n "$user" ]; then
+        orgs="$(gh api user/orgs --paginate --jq '.[].login' 2>/dev/null || true)"
+        mkdir -p "$(dirname "$owners")"
+        printf '%s\n%s\n' "$user" "$orgs" >"$owners.tmp" && mv "$owners.tmp" "$owners"
+    fi
+fi
 fetched=" "
 fetched_urls=" "
 
@@ -147,10 +162,18 @@ validate() { # <spec> <pack dir> <key>
     if "$py" - "$src" >/dev/null 2>"$err" <<'PY'
 import sys, tomllib
 seen = set()
-for i, p in enumerate(tomllib.load(open(sys.argv[1], "rb")).get("package", [])):
+data = tomllib.load(open(sys.argv[1], "rb"))
+for i, p in enumerate(data.get("package", [])):
     for key in ("id", "name", "description", "category"):
         if not isinstance(p.get(key), str):
             sys.exit(f"package #{i + 1}: missing string field `{key}`")
+    if p["id"] in seen:
+        sys.exit(f"id `{p['id']}` appears twice")
+    seen.add(p["id"])
+for i, p in enumerate(data.get("pack", [])):
+    for key in ("id", "name", "description", "spec"):
+        if not isinstance(p.get(key), str) or not p[key].strip():
+            sys.exit(f"pack #{i + 1}: missing string field `{key}`")
     if p["id"] in seen:
         sys.exit(f"id `{p['id']}` appears twice")
     seen.add(p["id"])
@@ -207,6 +230,13 @@ check_dir() { # <spec> <pack dir>
     ui_hint "create it, or fix the entry in packs (dotfiles pack list)"
 }
 
+{{- range $all_packs }}
+{{-   if not .trusted }}
+section
+ui_warn {{ printf "%s: not from you or your GitHub orgs; ignored" .spec | quote }}
+ui_hint {{ printf "it would run code on this machine; review it, then: dotfiles pack add --allow-dangerous %s" .spec | quote }}
+{{-   end }}
+{{- end }}
 {{- range $packs }}
 {{-   if .url }}
 fetch {{ .url | quote }} {{ .repo_dir | quote }}

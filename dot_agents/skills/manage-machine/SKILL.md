@@ -45,6 +45,9 @@ Check the CLI first: `command -v dotfiles`. If missing, tell the user to run
 | Update everything | `dotfiles update` (CLI, then pull dotfiles and apply) |
 | Stack a pack (company, team, role) | `dotfiles pack add <git url//folder | git url | ~/folder>` (confirm the spec with the user; it applies) |
 | See the packs and what each adds | `dotfiles pack list --format json` |
+| Add a pack a catalog offers | `dotfiles pack add` (no specs: picker; needs a terminal) |
+| Find community packs | `dotfiles pack search [words] --format json` (GitHub topic `dotfiles-pack`) |
+| A pack is "ignored: not from you or your orgs" | Show the user the repo. Run `dotfiles pack add --allow-dangerous <spec>` only when the user says so: a pack runs code in every shell |
 | Update installed packages | `dotfiles package update` (`brew` or `ai` to narrow) |
 | Make the machine match the plan | `dotfiles apply --yes` |
 | Also uninstall deselected packages | `dotfiles apply --yes --prune` (only ones the CLI installed; confirm with the user first) |

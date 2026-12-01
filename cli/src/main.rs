@@ -70,6 +70,9 @@ enum Command {
         /// Also uninstall packages deselected since this CLI installed them
         #[arg(long)]
         prune: bool,
+        /// Take in listed packs not from you or your GitHub orgs (they run code)
+        #[arg(long)]
+        allow_dangerous: bool,
     },
     /// Compare desired and installed state: files, packages, migrations
     Plan {
@@ -187,10 +190,20 @@ enum ThemeCmd {
 enum PackCmd {
     /// The packs, in order, with what each contributes (default)
     List,
-    /// Append packs: a git URL, URL//folder (one folder of a repo), or a local folder
+    /// Append packs: a git URL, URL//folder (one folder of a repo), or a local folder.
+    /// No specs: pick from the packs your catalogs offer
     Add {
-        #[arg(required = true)]
         specs: Vec<String>,
+        /// Also take packs not from you, your GitHub orgs, or a local folder (they run code)
+        #[arg(long)]
+        allow_dangerous: bool,
+    },
+    /// Find community packs: GitHub repos with the `dotfiles-pack` topic
+    Search {
+        words: Vec<String>,
+        /// Also offer packs not from you or your GitHub orgs (they run code)
+        #[arg(long)]
+        allow_dangerous: bool,
     },
     /// Remove packs from the list (their clones are left on disk)
     Remove {
@@ -238,7 +251,14 @@ fn main() -> ExitCode {
         Command::Setup(s) => commands::setup(&ctx, s.ids, s.force),
         Command::Pack { action } => match action {
             None | Some(PackCmd::List) => commands::pack_list(&ctx),
-            Some(PackCmd::Add { specs }) => commands::pack_add(&ctx, specs),
+            Some(PackCmd::Add {
+                specs,
+                allow_dangerous,
+            }) => commands::pack_add(&ctx, specs, allow_dangerous),
+            Some(PackCmd::Search {
+                words,
+                allow_dangerous,
+            }) => commands::pack_search(&ctx, words, allow_dangerous),
             Some(PackCmd::Remove { specs }) => commands::pack_remove(&ctx, specs),
         },
         Command::Theme { action } => match action {
@@ -246,7 +266,11 @@ fn main() -> ExitCode {
             Some(ThemeCmd::Set { name }) => theme::set(&ctx, &name),
         },
         Command::Identity { account } => identity::run(&ctx, account),
-        Command::Apply { yes, prune } => commands::apply(&ctx, yes, prune),
+        Command::Apply {
+            yes,
+            prune,
+            allow_dangerous,
+        } => commands::apply(&ctx, yes, prune, allow_dangerous),
         Command::Plan { prune } => commands::plan(&ctx, prune),
         Command::Diff => commands::diff(),
         Command::Config => commands::config(&ctx),

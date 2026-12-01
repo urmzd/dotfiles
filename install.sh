@@ -6,9 +6,13 @@
 #   curl -fsSL https://raw.githubusercontent.com/urmzd/dotfiles/main/install.sh | bash
 #   # or, with a specific GitHub username:
 #   curl -fsSL https://raw.githubusercontent.com/urmzd/dotfiles/main/install.sh | bash -s -- <github-user>
-#   # with packs (repeatable; git URL, URL//folder, or local folder):
+#   # with packs (repeatable; git URL, URL//folder, owner/repo, or local folder):
 #   curl -fsSL https://raw.githubusercontent.com/urmzd/dotfiles/main/install.sh | bash -s -- \
 #       --pack git@github.com:acme/dev-setup.git//backend-engineer
+#
+# A pack runs code, so only packs from you, your GitHub orgs, or a local
+# folder take effect. --allow-dangerous also takes the --pack entries that
+# are from anyone else.
 #
 # Private (SSH or HTTPS) pack repos work on a fresh laptop: when a pack cannot
 # be fetched after the first apply, this runs `dotfiles identity` (gh sign-in,
@@ -19,11 +23,13 @@ set -euo pipefail
 
 GITHUB_USER="urmzd"
 PACKS=()
+ALLOW_DANGEROUS=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --pack) PACKS+=("${2:?--pack needs a value}"); shift 2 ;;
         --pack=*) PACKS+=("${1#--pack=}"); shift ;;
-        -h | --help) sed -n '2,16p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --allow-dangerous) ALLOW_DANGEROUS=1; shift ;;
+        -h | --help) sed -n '2,20p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//'; exit 0 ;;
         -*) printf 'unknown option: %s\n' "$1" >&2; exit 1 ;;
         *) GITHUB_USER="$1"; shift ;;
     esac
@@ -151,6 +157,9 @@ if [ "${#PACKS[@]}" -gt 0 ]; then
     DOTFILES_PACKS="$(IFS=,; printf '%s' ${PACKS[*]+"${PACKS[*]}"})"
     export DOTFILES_PACKS
 fi
+if [ "$ALLOW_DANGEROUS" -eq 1 ]; then
+    export DOTFILES_ALLOW_DANGEROUS=1
+fi
 
 ui_step "applying github.com/${GITHUB_USER}/dotfiles"
 [ "$has_tty" -ne 0 ] || ui_skip "no TTY; running without prompts"
@@ -173,18 +182,24 @@ export PATH="$HOME/.local/bin:$PATH"
 # init, so add it now (a no-op when it is already in the list).
 if [ "${#PACKS[@]}" -gt 0 ] && command -v dotfiles >/dev/null 2>&1; then
     rc=0
+    allow=()
+    [ "$ALLOW_DANGEROUS" -eq 0 ] || allow=(--allow-dangerous)
     if [ "$has_tty" -ne 0 ]; then
-        interactive dotfiles pack add ${PACKS[@]+"${PACKS[@]}"} || rc=$?
+        interactive dotfiles pack add ${allow[@]+"${allow[@]}"} ${PACKS[@]+"${PACKS[@]}"} || rc=$?
     else
-        dotfiles pack add ${PACKS[@]+"${PACKS[@]}"} </dev/null || rc=$?
+        dotfiles pack add ${allow[@]+"${allow[@]}"} ${PACKS[@]+"${PACKS[@]}"} </dev/null || rc=$?
     fi
     [ "$rc" -eq 0 ] || [ "$rc" -eq 2 ] || ui_warn "could not add packs: ${PACKS[*]}"
 fi
 
-# Git packs whose clone is missing, one URL per line.
+# Git packs whose clone is missing, one URL per line. Untrusted ones count
+# too: before gh is signed in, the user's orgs are unknown, so an org pack
+# looks untrusted until `dotfiles identity` runs. With `trusted`, only the
+# packs that take effect (the ones an apply fetches).
 missing_packs() {
-    local line url dir
-    { chezmoi execute-template '{{ range (includeTemplate "packs" . | fromJson) }}{{ if .url }}{{ .url }} {{ .repo_dir }}{{ "\n" }}{{ end }}{{ end }}' 2>/dev/null || true; } |
+    local line url dir tpl=packs-all
+    [ "${1:-}" != trusted ] || tpl=packs
+    { chezmoi execute-template '{{ range (includeTemplate "'"$tpl"'" . | fromJson) }}{{ if .url }}{{ .url }} {{ .repo_dir }}{{ "\n" }}{{ end }}{{ end }}' 2>/dev/null || true; } |
         while IFS= read -r line; do
             url="${line%% *}"
             dir="${line#* }"
@@ -193,6 +208,18 @@ missing_packs() {
             fi
         done
     return 0
+}
+
+# The signed-in gh account and its orgs, whose packs are trusted (same file
+# run_after_sync-packs refreshes; written here so the next apply sees it).
+refresh_owners() {
+    local owners="$HOME/.local/share/dotfiles/github-owners" user orgs
+    command -v gh >/dev/null 2>&1 || return 0
+    user="$(gh api user --jq .login 2>/dev/null)" || return 0
+    [ -n "$user" ] || return 0
+    orgs="$(gh api user/orgs --paginate --jq '.[].login' 2>/dev/null || true)"
+    mkdir -p "$(dirname "$owners")"
+    printf '%s\n%s\n' "$user" "$orgs" >"$owners"
 }
 
 # A passphrase-protected key is unusable in the BatchMode ssh the pack sync
@@ -236,10 +263,19 @@ if [ -n "$missing" ]; then
             ui_warn "dotfiles identity did not finish; trying the packs anyway"
         fi
         load_ssh_key
+        refresh_owners
         ui_step "applying again to fetch and install the packs"
         chezmoi_run apply --keep-going || true
         chezmoi_run apply --keep-going || apply_ok=0
-        still="$(missing_packs)"
+        still="$(missing_packs trusted)"
+        ignored="$(chezmoi execute-template '{{ range (includeTemplate "packs-all" . | fromJson) }}{{ if not .trusted }}{{ .spec }}{{ "\n" }}{{ end }}{{ end }}' 2>/dev/null || true)"
+        if [ -n "$ignored" ]; then
+            printf '%s\n' "$ignored" | while IFS= read -r spec; do
+                [ -n "$spec" ] || continue
+                ui_warn "$spec: not from you or your GitHub orgs; ignored"
+                ui_hint "it would run code on this machine; review it, then: dotfiles pack add --allow-dangerous $spec"
+            done
+        fi
         if [ -z "$still" ]; then
             ui_ok "packs fetched and applied"
         else

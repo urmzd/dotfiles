@@ -3,6 +3,7 @@
 //! `catalog.toml` in the same format; its entries join the picker, and
 //! `required = true` ones install on every machine using that pack.
 //! Bundles (`[[bundle]]`) group packages; selecting one selects its packages.
+//! Pack offers (`[[pack]]`) name packs a machine is asked once to add.
 
 use std::collections::BTreeSet;
 use std::path::PathBuf as AppPath;
@@ -15,10 +16,12 @@ use crate::chezmoi::Pack;
 
 #[derive(Debug, Deserialize)]
 pub struct Catalog {
-    #[serde(rename = "package")]
+    #[serde(rename = "package", default)]
     pub packages: Vec<Package>,
     #[serde(rename = "bundle", default)]
     pub bundles: Vec<Bundle>,
+    #[serde(rename = "pack", default)]
+    pub offers: Vec<PackOffer>,
     /// What happened to each pack's catalog, in pack order.
     #[serde(skip)]
     pub packs: Vec<PackCatalog>,
@@ -34,6 +37,8 @@ pub struct PackCatalog {
     /// Ids already taken, with who has them ("the dotfiles catalog" or the
     /// earlier pack's name).
     pub skipped: Vec<(String, String)>,
+    /// Ids of the pack offers it added.
+    pub offered: Vec<String>,
     /// Present but unusable; all its entries are ignored (the templates never
     /// see it either: they read only validated copies).
     pub error: Option<String>,
@@ -43,6 +48,22 @@ pub struct PackCatalog {
 /// per pack, named by `Pack::key`. Written only after a file parses, so a
 /// broken pack file cannot break apply.
 pub const PACK_COPIES: &str = ".local/share/dotfiles/packs";
+
+/// A pack that a catalog offers. Each machine using the catalog is asked
+/// once whether to add it; a "no" is saved in `declined_packs`, and
+/// `dotfiles pack add` with no specs offers it again.
+#[derive(Debug, Clone, Deserialize)]
+pub struct PackOffer {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    /// A pack spec. In a pack's catalog, `//folder` is a folder of that
+    /// pack's own repo.
+    pub spec: String,
+    /// The pack that offers it (its folder name); None for the dotfiles catalog.
+    #[serde(skip)]
+    pub from: Option<String>,
+}
 
 /// A named group of packages. Selecting it selects every member. Its
 /// `presets` field is read only by .chezmoi.toml.tmpl on first init.
@@ -268,11 +289,33 @@ impl Catalog {
                         added.push(b.id.clone());
                         catalog.bundles.push(b);
                     }
+                    let mut offered = Vec::new();
+                    for mut o in pack_catalog.offers {
+                        if let Some(folder) = o.spec.strip_prefix("//") {
+                            let Some(url) = &pack.url else {
+                                skipped.push((o.id, "`//folder` needs a git pack".into()));
+                                continue;
+                            };
+                            o.spec = format!("{url}//{folder}");
+                        }
+                        if let Some(taken) = catalog.offer(&o.id) {
+                            let owner = taken
+                                .from
+                                .clone()
+                                .unwrap_or_else(|| "the dotfiles catalog".into());
+                            skipped.push((o.id, owner));
+                            continue;
+                        }
+                        o.from = Some(pack.name());
+                        offered.push(o.id.clone());
+                        catalog.offers.push(o);
+                    }
                     PackCatalog {
                         spec: pack.spec.clone(),
                         path,
                         added,
                         skipped,
+                        offered,
                         error: None,
                     }
                 }
@@ -281,6 +324,7 @@ impl Catalog {
                     path,
                     added: Vec::new(),
                     skipped: Vec::new(),
+                    offered: Vec::new(),
                     error: Some(one_line(&format!("{err:#}"))),
                 },
             };
@@ -314,9 +358,15 @@ impl Catalog {
             .iter()
             .map(|p| &p.id)
             .chain(catalog.bundles.iter().map(|b| &b.id))
+            .chain(catalog.offers.iter().map(|o| &o.id))
         {
             if !seen.insert(id.as_str()) {
-                bail!("duplicate package or bundle id `{id}`");
+                bail!("duplicate package, bundle, or pack id `{id}`");
+            }
+        }
+        for o in &catalog.offers {
+            if o.spec.trim().is_empty() {
+                bail!("pack `{}`: empty spec", o.id);
             }
         }
         // script_env keys become shell assignments, so they must be names.
@@ -344,6 +394,29 @@ impl Catalog {
 
     pub fn bundle(&self, id: &str) -> Option<&Bundle> {
         self.bundles.iter().find(|b| b.id == id)
+    }
+
+    pub fn offer(&self, id: &str) -> Option<&PackOffer> {
+        self.offers.iter().find(|o| o.id == id)
+    }
+
+    /// Offers for packs not in `packs` (compared by folder, so any spelling
+    /// of the same pack counts) and not in `declined`. A `//folder` spec
+    /// left unresolved (the dotfiles catalog has no repo) is never offered.
+    pub fn pending_offers(
+        &self,
+        packs: &[Pack],
+        declined: &[String],
+        home: &Path,
+    ) -> Vec<&PackOffer> {
+        self.offers
+            .iter()
+            .filter(|o| !o.spec.starts_with("//") && !declined.contains(&o.id))
+            .filter(|o| {
+                let dir = Pack::parse(&o.spec, home).dir;
+                !packs.iter().any(|p| p.dir == dir)
+            })
+            .collect()
     }
 
     /// Resolve package or bundle ids (a bundle becomes its packages), failing
@@ -514,6 +587,83 @@ adopt = true
         // A pack removed from the list loses its copy.
         Catalog::load(&src, &packs[..1], &home).unwrap();
         assert!(!copy(&packs[1]).exists() && copy(&packs[0]).exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn packs_offer_packs() {
+        let dir = std::env::temp_dir().join(format!("dotfiles-offer-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let (src, home) = (dir.join("src"), dir.join("home"));
+        let base = home.join(".config/packs/dev-setup/base");
+        let local = home.join("mine");
+        for d in [&src, &base, &local] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        let offer = |id: &str, spec: &str| {
+            format!(
+                "[[pack]]\nid = \"{id}\"\nname = \"{id}\"\ndescription = \"d\"\nspec = \"{spec}\"\n"
+            )
+        };
+        std::fs::write(src.join("catalog.toml"), SAMPLE).unwrap();
+        // A catalog with offers only (no packages) parses.
+        std::fs::write(
+            base.join("catalog.toml"),
+            format!(
+                "{}{}{}",
+                offer("backend", "//backend"),
+                offer("frontend", "//frontend"),
+                offer("extras", "~/extras")
+            ),
+        )
+        .unwrap();
+        // A local pack cannot offer `//folder`; a taken id is skipped.
+        std::fs::write(
+            local.join("catalog.toml"),
+            format!("{}{}", offer("rel", "//x"), offer("backend", "~/b")),
+        )
+        .unwrap();
+        let url = "git@github.com:acme/dev-setup.git";
+        let mut packs = vec![
+            Pack::parse(&format!("{url}//base"), &home),
+            Pack::parse("~/mine", &home),
+        ];
+
+        let c = Catalog::load(&src, &packs, &home).unwrap();
+        assert_eq!(c.packs[0].offered, vec!["backend", "frontend", "extras"]);
+        assert_eq!(c.offer("backend").unwrap().spec, format!("{url}//backend"));
+        assert_eq!(c.offer("backend").unwrap().from.as_deref(), Some("base"));
+        assert!(c.packs[1].offered.is_empty());
+        assert_eq!(c.packs[1].skipped.len(), 2);
+
+        let ids = |declined: &[String], packs: &[Pack]| -> Vec<String> {
+            c.pending_offers(packs, declined, &home)
+                .iter()
+                .map(|o| o.id.clone())
+                .collect()
+        };
+        assert_eq!(ids(&[], &packs), vec!["backend", "frontend", "extras"]);
+        assert_eq!(ids(&["frontend".into()], &packs), vec!["backend", "extras"]);
+        // Added under another spelling (https URL, same folder) counts as added.
+        packs.push(Pack::parse(
+            "https://github.com/acme/dev-setup.git//backend",
+            &home,
+        ));
+        assert_eq!(ids(&[], &packs), vec!["frontend", "extras"]);
+
+        let dup = format!("{}{}", offer("a", "~/a"), offer("a", "~/b"));
+        assert!(
+            Catalog::parse(&dup)
+                .unwrap_err()
+                .to_string()
+                .contains("duplicate")
+        );
+        assert!(
+            Catalog::parse(&offer("a", " "))
+                .unwrap_err()
+                .to_string()
+                .contains("empty spec")
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 
