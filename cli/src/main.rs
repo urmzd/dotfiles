@@ -82,7 +82,7 @@ enum Command {
         /// Run the every-apply hooks even when nothing else is pending
         #[arg(long, conflicts_with = "no_hooks")]
         hooks: bool,
-        /// Write the files only; run no hooks
+        /// Write the files only: run no hooks and install no packages
         #[arg(long)]
         no_hooks: bool,
     },

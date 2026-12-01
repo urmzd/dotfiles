@@ -1,0 +1,81 @@
+{
+  "skill": "migrate-machine",
+  "description": "Routing evals: does the query ask to carry this machine across a change that could break it (the move from chezmoi to the dotfiles CLI, an update with a preview first, or undoing an update)? Near-misses route to manage-machine (routine update, installs, doctor), dotfiles (editing the checkout), and triage-dotfiles-env (known error signatures).",
+  "queries": [
+    {
+      "query": "move this laptop off chezmoi",
+      "should_trigger": true,
+      "note": "Section 2: preview, apply files, then hooks."
+    },
+    {
+      "query": "migrate my dotfiles to the new CLI engine",
+      "should_trigger": true,
+      "note": "Same move, different words."
+    },
+    {
+      "query": "update my dotfiles carefully and show me what will change first",
+      "should_trigger": true,
+      "note": "Section 3: pull, plan, diff before any apply."
+    },
+    {
+      "query": "the dotfiles update broke my shell, undo it",
+      "should_trigger": true,
+      "note": "Roll back from the backups and the previous commit."
+    },
+    {
+      "query": "dotfiles says the checkout needs a newer dotfiles CLI, source format 2",
+      "should_trigger": true,
+      "note": "Failure table: self-update, or wait for the release."
+    },
+    {
+      "query": "dotfiles apply says the checkout is still in the chezmoi layout",
+      "should_trigger": true,
+      "note": "Failure table: pull first."
+    },
+    {
+      "query": "is it safe to delete ~/.config/chezmoi now",
+      "should_trigger": true,
+      "note": "Only after verification; the user deletes it."
+    },
+    {
+      "query": "apply said ~/.zshrc was edited on this machine and kept, what now",
+      "should_trigger": true,
+      "note": "Failure table: diff, then move the edit or force with consent."
+    },
+    {
+      "query": "update everything",
+      "should_trigger": false,
+      "note": "Routine update with no preview: manage-machine (dotfiles update)."
+    },
+    {
+      "query": "install linear and notion",
+      "should_trigger": false,
+      "note": "Catalog packages: manage-machine."
+    },
+    {
+      "query": "add a new run_onchange hook that installs terraform at a pinned version",
+      "should_trigger": false,
+      "note": "Editing the checkout: dotfiles and setup-devenv-with-dotfiles."
+    },
+    {
+      "query": "convert this Go template to the new template syntax",
+      "should_trigger": false,
+      "note": "Template conventions: dotfiles."
+    },
+    {
+      "query": "git commit fails with gpg failed to sign the data",
+      "should_trigger": false,
+      "note": "Known error signature: triage-dotfiles-env."
+    },
+    {
+      "query": "migrate our Postgres schema to add a tenant column",
+      "should_trigger": false,
+      "note": "Database migration in a project; not this machine's dotfiles."
+    },
+    {
+      "query": "switch my terminal theme to tokyonight",
+      "should_trigger": false,
+      "note": "manage-theme."
+    }
+  ]
+}

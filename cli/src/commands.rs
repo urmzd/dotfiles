@@ -1471,6 +1471,14 @@ pub fn apply(ctx: &Ctx, opts: Apply) -> Result<Outcome> {
             },
         )
     };
+    if hooks == Hooks::Never {
+        // Files only means files only: nothing is installed either.
+        files?;
+        ui::skip(
+            "hooks and package installs were skipped (--no-hooks); run them with: dotfiles apply",
+        );
+        return Ok(Outcome::Done);
+    }
     // Converge even when a file or hook failed: packages are independent.
     let packages = converge(&paths, &catalog, &config, prune);
     files.and(packages)?;
@@ -1755,6 +1763,7 @@ pub fn status(ctx: &Ctx) -> Result<Outcome> {
         .filter(|p| !p.check.as_deref().is_some_and(passes))
         .map(|p| p.id.as_str())
         .collect();
+    let engine_state = State::load(&paths.state);
     let tools = ["claude", "codex", "agy", "copilot", "opencode", "cortex"];
     let versions: Vec<(&str, Option<String>)> = tools.iter().map(|t| (*t, version_of(t))).collect();
 
@@ -1767,6 +1776,11 @@ pub fn status(ctx: &Ctx) -> Result<Outcome> {
             "version": env!("CARGO_PKG_VERSION"),
             "source": paths.source,
             "config": paths.config,
+            "commit": git(&paths.source, &["rev-parse", "HEAD"]),
+            // Where the last `dotfiles update` moved the checkout from and to.
+            "last_update": engine_state.last_update,
+            "moved_from_chezmoi": engine_state.adopted_from_chezmoi,
+            "backups": paths.state.join("backups"),
             "machine": config.machine(),
             "packages": selected,
             "packs": packs,
@@ -1778,7 +1792,18 @@ pub fn status(ctx: &Ctx) -> Result<Outcome> {
     }
 
     ui::section("Dotfiles");
-    ui::ok(&format!("source: {}", tilde(&paths.source, &paths.home)));
+    let commit = git(&paths.source, &["rev-parse", "--short", "HEAD"]).unwrap_or_default();
+    ui::ok(&format!(
+        "source: {} at {commit}",
+        tilde(&paths.source, &paths.home)
+    ));
+    if let Some(update) = &engine_state.last_update {
+        ui::skip(&format!(
+            "last update: {} → {}",
+            &update.from[..update.from.len().min(7)],
+            &update.to[..update.to.len().min(7)]
+        ));
+    }
     ui::ok(&format!(
         "machine: {}",
         config.machine().unwrap_or_else(|| "unknown".into())
