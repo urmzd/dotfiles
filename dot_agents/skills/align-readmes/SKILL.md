@@ -105,5 +105,5 @@ Fleet issues: <cross-repo naming, phrasing, Related-section gaps>
 ## Gotchas
 
 - `gh repo view <old-name>` silently returns the new repo. Compare `nameWithOwner` to detect renames; the script does this.
-- Edit this skill in the chezmoi source (`dot_agents/skills/align-readmes`), then `chezmoi apply`. Deployed copies are overwritten.
+- Edit this skill in the dotfiles checkout (`dot_agents/skills/align-readmes`), then `dotfiles apply`. Deployed copies are overwritten.
 - If a rule in the audit table changes, change it in `write-readme` first, then update the script check. The script follows the skill, never the reverse.

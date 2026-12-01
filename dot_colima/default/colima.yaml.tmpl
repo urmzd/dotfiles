@@ -1,13 +1,13 @@
-{{- /* VM memory: 1/8 of system RAM, clamped to 2..8 GiB (sysctl on macOS, /proc on Linux).
-     The vz VM never returns guest page cache to macOS, so it grows to this cap. */ -}}
-{{- $memBytes := 0 -}}
-{{- if eq .chezmoi.os "darwin" -}}
-{{-   $memBytes = output "sysctl" "-n" "hw.memsize" | trim | int64 -}}
-{{- else -}}
-{{-   $memBytes = output "awk" "/^MemTotal:/ { print $2 * 1024 }" "/proc/meminfo" | trim | int64 -}}
-{{- end -}}
-{{- $memGiB := div $memBytes 1073741824 -}}
-{{- $targetMem := max 2 (min 8 (div $memGiB 8)) -}}
+{##- VM memory: 1/8 of system RAM, clamped to 2..8 GiB (sysctl on macOS, /proc on Linux).
+     The vz VM never returns guest page cache to macOS, so it grows to this cap. -##}
+{%- set mem_bytes = 0 -%}
+{%- if os == "darwin" -%}
+{%- set mem_bytes = output("sysctl", "-n", "hw.memsize") | trim | int -%}
+{%- else -%}
+{%- set mem_bytes = output("awk", "/^MemTotal:/ { print $2 * 1024 }", "/proc/meminfo") | trim | int -%}
+{%- endif -%}
+{%- set mem_gib = mem_bytes // 1073741824 -%}
+{%- set target_mem = [2, [8, mem_gib // 8] | min] | max -%}
 # Number of CPUs to be allocated to the virtual machine.
 cpu: 8
 
@@ -15,8 +15,8 @@ cpu: 8
 disk: 120
 
 # Size of the memory in GiB to be allocated to the virtual machine.
-# 1/8 of system memory, clamped to 2..8 GiB ({{ $memGiB }} GiB total = {{ $targetMem }} GiB)
-memory: {{ $targetMem }}
+# 1/8 of system memory, clamped to 2..8 GiB ({{ mem_gib }} GiB total = {{ target_mem }} GiB)
+memory: {{ target_mem }}
 
 # Architecture of the virtual machine (aarch64, x86_64).
 arch: aarch64

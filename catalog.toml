@@ -1,10 +1,10 @@
 # Optional packages, selected per machine. Core tools stay in Brewfile.tmpl.
 #
-# Selection is a list of ids at [data].packages in the local
-# ~/.config/chezmoi/chezmoi.toml (never committed). Three readers:
+# Selection is the `packages` list in the local
+# ~/.config/dotfiles/config.toml (never committed). Three readers:
 #   - `dotfiles package` (the CLI in cli/): search-as-you-type picker
 #   - Brewfile.tmpl: emits the Homebrew lines for selected packages
-#   - .chezmoi.toml.tmpl: seeds the selection on first init from `presets` (packages and bundles)
+#   - `dotfiles config` (cli/src/init.rs): seeds the selection on first setup from `presets` (packages and bundles)
 #
 # Fields (only id, name, description, category are required):
 #   tap, brew, cask   Homebrew entries (macOS). `adopt = true` lets a cask take
@@ -67,7 +67,7 @@ name = "Codex"
 # `check` looks only there, so a machine with the old Homebrew cask or npm copy
 # installs it too; run_after_setup-node then removes the old copy. On such a
 # machine the installer also writes a PATH block to a shell startup file
-# (already on PATH via ~/.zshenv); `post` removes it so chezmoi sees no change.
+# (already on PATH via ~/.zshenv); `post` removes it so the next apply sees no change.
 description = "codex: OpenAI's coding agent CLI"
 category = "agents"
 script = "https://chatgpt.com/codex/install.sh"
@@ -88,7 +88,7 @@ linux_npm = ["@github/copilot"]
 id = "agy"
 name = "Antigravity CLI"
 # The installer appends a PATH line to shell startup files (already on PATH
-# via ~/.zshenv); `post` removes it so chezmoi does not see ~/.zshrc changed.
+# via ~/.zshenv); `post` removes it so the next apply does not see ~/.zshrc changed.
 description = "agy: Google's coding agent CLI (replaces Gemini CLI)"
 category = "agents"
 script = "https://antigravity.google/cli/install.sh"
@@ -447,7 +447,7 @@ cask = ["openai/tools/openai"]
 # Reach this machine (and its tmux sessions) from a phone or another laptop.
 # Experimental: opt-in only, no preset selects these, until the approach is
 # settled. Selecting tailscale also deploys `lidawake` (keep awake with the lid
-# closed; see .chezmoiignore).
+# closed; see .dotfiles/ignore).
 
 [[package]]
 id = "tailscale"
@@ -567,8 +567,8 @@ name = "urmzd ecosystem skills"
 description = "urmzd/* conventions: brand and demos, ecosystem drift audits, portfolio machine setup"
 category = "skills"
 skills = [
-    "align-readmes", "setup-devenv-with-chezmoi", "style-brand",
-    "sync-ecosystem", "sync-ecosystem-to-chezmoi", "write-code-portfolio",
+    "align-readmes", "setup-devenv-with-dotfiles", "style-brand",
+    "sync-ecosystem", "sync-ecosystem-to-dotfiles", "write-code-portfolio",
 ]
 
 [[package]]

@@ -6,7 +6,7 @@ description: >
   bias. Use when writing or reviewing implementation code and you need a concrete
   answer for "what tool, pattern, or idiom." Do NOT use for design-tradeoff reasoning
   (use review-design) or the quality framework (use assess-quality). Personal Nix /
-  chezmoi / Powerlevel10k / Neovim machine specifics live in write-code-portfolio;
+  dotfiles CLI / Powerlevel10k / Neovim machine specifics live in write-code-portfolio;
   use that for portfolio-only setup.
 allowed-tools: Read, Grep, Glob
 metadata:
@@ -39,7 +39,7 @@ metadata:
 | Shell | Zsh + Oh My Zsh + Powerlevel10k |
 | Terminal Multiplexer | tmux (vi-mode, vim-tmux-navigator) |
 | DevOps | Terraform, kubectl, Helm, k9s, AWS CLI 2 |
-| Dev Environment | Per-language version manager + direnv + a dotfile manager (my setup: Nix Flakes + chezmoi -- see write-code-portfolio) |
+| Dev Environment | Per-language version manager + direnv + a dotfile manager (my setup: Nix Flakes + the dotfiles CLI -- see write-code-portfolio) |
 
 ## Commit Style
 
@@ -93,11 +93,11 @@ For comprehensive testing guidance (test types, fixtures, mocks, CI strategy), s
 
 - **Convention over configuration** placeholder comments (`<project>`) over complex templating
 - **Composable toolsets** combine reusable per-language toolsets (e.g. Nix flakes, devcontainers)
-- **Machine polymorphism** dotfile templates branch on host attributes (OS, role). See write-code-portfolio for the chezmoi-specific implementation.
+- **Machine polymorphism** dotfile templates branch on host attributes (OS, role). See write-code-portfolio for the dotfiles-specific implementation.
 - **Minimal package-manager footprint** prefer reproducible/pinned installs; reach for OS package managers (Homebrew, apt) only for OS-specific tools
 - **Subprocess safety** editors and TUIs should detect non-interactive environments and disable host integrations (e.g. clipboard)
 - **Shell cold-start hygiene** cache expensive completion setup; auto-discover fpath/plugins
 
 ## My setup
 
-For my personal portfolio specifics (Nix Flakes shells, chezmoi machine polymorphism, Powerlevel10k, Neovim), see the **write-code-portfolio** skill.
+For my personal portfolio specifics (Nix Flakes shells, dotfiles machine polymorphism, Powerlevel10k, Neovim), see the **write-code-portfolio** skill.

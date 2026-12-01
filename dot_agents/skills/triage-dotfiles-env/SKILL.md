@@ -7,9 +7,9 @@ description: >
   warnings, and Neovim plugin errors from removed Lua APIs. Use when a shell
   startup error, git signing failure, broken CLI shim, or nvim stack trace
   appears on this machine. Do NOT use for generic runtime debugging in
-  projects (use diagnose-runtime), chezmoi naming and templating conventions
+  projects (use diagnose-runtime), dotfiles naming and templating conventions
   (use dotfiles), or authoring pinned installers (use
-  setup-devenv-with-chezmoi).
+  setup-devenv-with-dotfiles).
 allowed-tools: Read, Grep, Glob, Bash
 user-invocable: true
 metadata:
@@ -80,10 +80,10 @@ Example: `E5108 ... attempt to call field 'buf_get_clients' (a nil value)`
 
 ### Completions stale after adding or removing CLIs
 
-- **Cause**: generated completions in the chezmoi-managed dir lag the
+- **Cause**: generated completions in the dotfiles-managed dir lag the
   installed tool set.
 - **Fix**: re-run the completion generation script via
-  `chezmoi apply` (it is an `run_onchange` script keyed to the Brewfile and
+  `dotfiles apply` (it is a `run_onchange` hook keyed to the Brewfile and
   zshrc).
 - **Verify**: `zsh -ic 'compdef | grep <tool>'`.
 
@@ -93,6 +93,6 @@ Example: `E5108 ... attempt to call field 'buf_get_clients' (a nil value)`
    the current polluted session.
 2. Bisect the init chain: `zsh -df` (clean), then add zshrc, then direnv,
    then nix. The first layer that reproduces owns the bug.
-3. Fix in the chezmoi source (`chezmoi edit`), apply, and re-verify from a
+3. Fix in the dotfiles checkout (`dotfiles edit <file>`), apply, and re-verify from a
    fresh shell.
 4. Add the new failure mode to this skill so it is a lookup next time.

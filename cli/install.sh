@@ -72,7 +72,7 @@ main() {
     echo "Installed dotfiles to $install_dir/dotfiles"
 
     # Never edit shell startup files: the dotfiles manage PATH (~/.local/bin is
-    # on it), and an edit behind chezmoi's back makes `chezmoi apply` stop to
+    # on it), and an edit behind their back makes `dotfiles apply` stop to
     # ask about ~/.zshrc. Just say what to add.
     case ":$PATH:" in
         *":$install_dir:"*) ;;
@@ -135,7 +135,12 @@ fetch_release() {
 # Build from the dotfiles checkout (cli/) with cargo into $1. The bootstrap
 # installs rustup before this runs, so cargo is usually present.
 build_from_source() {
-    src="${DOTFILES_SOURCE:-${XDG_DATA_HOME:-$HOME/.local/share}/chezmoi}/cli"
+    # The checkout: where the bootstrap put it, else the default, else where
+    # machines set up before v0.41 keep it.
+    src="${DOTFILES_SOURCE:-}"
+    [ -n "$src" ] || src="$HOME/.dotfiles"
+    [ -f "$src/cli/Cargo.toml" ] || src="${XDG_DATA_HOME:-$HOME/.local/share}/chezmoi"
+    src="$src/cli"
     if [ ! -f "$src/Cargo.toml" ]; then
         echo "No dotfiles checkout at $src to build from." >&2
         return 1

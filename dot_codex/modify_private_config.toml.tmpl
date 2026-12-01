@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-{{ includeTemplate "bash-modern.sh" . }}
-# chezmoi modify_ script for ~/.codex/config.toml.
+{% include "bash-modern.sh" %}
+# modify_ script for ~/.codex/config.toml.
 # Codex appends machine-local state to this file ([projects."..."] trust
 # entries, [tui.*]); a plain managed file would delete that state on every
-# apply. The managed base (.chezmoitemplates/codex-config.toml, rendered as a
+# apply. The managed base (.dotfiles/templates/codex-config.toml, rendered as a
 # template for machine-specific keys) stays
 # authoritative for everything it defines, comments included, and any
 # top-level table the base does NOT define is carried over from the live file.
@@ -14,13 +14,13 @@ current="$(cat)"
 # heredoc inside $(...) when the text holds parentheses, and that is the bash
 # `env bash` finds on a fresh Mac before Homebrew's bash is installed.
 IFS= read -r -d '' managed <<'MANAGED_EOF' || true
-{{ includeTemplate "codex-config.toml" . -}}
+{% include "codex-config.toml" -%}
 MANAGED_EOF
 managed="${managed%$'\n'}"
 
 printf '%s\n' "$managed"
 
-if [ -z "${current//[[:space:]]/}" ]; then
+if case "$current" in *[![:space:]]*) false ;; esac; then
     exit 0
 fi
 

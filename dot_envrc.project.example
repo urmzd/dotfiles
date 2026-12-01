@@ -71,7 +71,7 @@ export SNOWFLAKE_ROLE="PROJECT_SPECIFIC_ROLE"
 # ============================================================================
 # Usage
 # ============================================================================
-# 1. cp ~/.local/share/chezmoi/dot_envrc.project.example /path/to/project/.envrc
+# 1. cp "$(dotfiles source-path)/dot_envrc.project.example" /path/to/project/.envrc
 # 2. Customize with your project settings
 # 3. echo ".envrc" >> .gitignore
 # 4. direnv allow

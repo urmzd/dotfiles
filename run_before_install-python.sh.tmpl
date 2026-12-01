@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-{{ includeTemplate "bash-modern.sh" . }}
+{% include "bash-modern.sh" %}
 # Default Python: a uv-managed CPython, linked into one stable folder that
 # zsh puts first on PATH (~/.zshenv, ~/.zprofile) and gcloud uses through
 # CLOUDSDK_PYTHON. Without it, `python3` is whatever comes first on PATH:
@@ -11,7 +11,7 @@
 # PYTHON_VERSION), so a first apply where uv was missing or its download
 # failed heals on the next one instead of being recorded as done.
 set -u
-{{ includeTemplate "ui.sh" . }}
+{% include "ui.sh" %}
 
 PYTHON_VERSION="3.12"
 LINK_DIR="$HOME/.local/share/dotfiles/python/bin"
@@ -32,7 +32,7 @@ fi
 ui_section "Python $PYTHON_VERSION (default, via uv)"
 if ! "$uv_bin" python install "$PYTHON_VERSION" >/dev/null 2>&1; then
     ui_warn "uv could not install Python $PYTHON_VERSION; python3 stays whatever PATH finds"
-    ui_hint "retry: chezmoi apply (or: uv python install $PYTHON_VERSION)"
+    ui_hint "retry: dotfiles apply --hooks (or: uv python install $PYTHON_VERSION)"
     exit 0
 fi
 interpreter="$("$uv_bin" python find --managed-python "$PYTHON_VERSION" 2>/dev/null || "$uv_bin" python find "$PYTHON_VERSION")"

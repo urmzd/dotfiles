@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 # ~/.zprofile: Sourced for login shells
 
-{{- if .is_macos }}
+{%- if is_macos %}
 # macOS specific login shell configuration
 
 # Homebrew configuration
@@ -17,7 +17,7 @@ if [ -d "$HOME/Library/Android/sdk" ]; then
     export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 fi
 
-{{- end }}
+{%- endif %}
 
 # Default Python ahead of Homebrew's python3 (Homebrew is prepended above).
 if [ -x "$HOME/.local/share/dotfiles/python/bin/python3" ]; then

@@ -1,47 +1,14 @@
-skills/
-
-# Dotfiles skills in skill packs that are not selected (catalog.toml `skills`;
-# change with `dotfiles package`).
-{{- range (includeTemplate "skills" . | fromJson).hidden }}
-.agents/skills/{{ . }}
-{{- end }}
-
-# Repo metadata: lives in the repo only, never applied into $HOME.
-# install.sh is the single-file bootstrap fetched via curl; the rest are docs
-# and release config for the dotfiles repo itself.
-install.sh
-README.md
-AGENTS.md
-CONTRIBUTING.md
-CODE_OF_CONDUCT.md
-SECURITY.md
-LICENSE
-llms.txt
-CHANGELOG.md
-sr.yaml
-catalog.toml
-pack-template/
-themes/
-cli/
-requirements-pipx.txt
-
-# pinentry-mac is macOS-only; Linux keeps gpg's default pinentry.
-{{- if ne .chezmoi.os "darwin" }}
-.gnupg/gpg-agent.conf
-{{- end }}
-
-# lidawake (keep awake with the lid closed) is part of the experimental remote
-# access setup: only deployed once the tailscale package is selected.
-{{- if not (has "tailscale" (.packages | default list)) }}
-.zsh/functions/lidawake.zsh
-{{- end }}
-
-# macOS editor settings (VS Code, Antigravity) live under ~/Library.
-{{- if ne .chezmoi.os "darwin" }}
-Library/
-{{- end }}
-
-# The go-test gate wraps `go test` with /usr/bin/lockf, which only macOS has.
-{{- if ne .chezmoi.os "darwin" }}
-.local/bin/go
-{{- end }}
+# Bridge for machines that still apply this repo with chezmoi (set up before
+# v0.41). The dotfiles CLI applies this tree now, and its templates are not
+# chezmoi templates, so chezmoi must deploy none of it. It keeps two things:
+# the hand-off script (.chezmoiscripts/) and a marker file that always
+# differs, so an older `dotfiles update` sees pending work and runs chezmoi
+# one last time. The dotfiles CLI reads .dotfiles/ignore, never this file.
+*
+!.chezmoiscripts
+!.chezmoiscripts/**
+!.config
+.config/*
+!.config/dotfiles
+.config/dotfiles/*
+!.config/dotfiles/chezmoi-bridge

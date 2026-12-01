@@ -1,10 +1,10 @@
 #!/usr/bin/env zsh
 
 # Enable direnv hook BEFORE oh-my-zsh so per-directory env vars apply.
-{{ if lookPath "direnv" -}}
+{% if look_path("direnv") -%}
 export DIRENV_LOG_FORMAT=""
 eval "$(direnv hook zsh)"
-{{- end }}
+{%- endif %}
 
 # Enable Powerlevel10k instant prompt AFTER environment is set.
 # Disable when using direnv or tmux to prevent conflicts.
@@ -30,7 +30,7 @@ plugins=(git zsh-syntax-highlighting zsh-completions)
 # only shadows on purpose (currently just _temporal, to route `temporal cloud`).
 typeset -U fpath  # brew site-functions and zsh-completions/src were each listed twice
 
-# Written by chezmoi apply. fpath entries only -- anything needing compdef or
+# Written by dotfiles apply. fpath entries only -- anything needing compdef or
 # bashcompinit lives in completions-post.zsh below, sourced after compinit.
 [[ -f "$HOME/.zsh/brew-fpath.zsh" ]] && source "$HOME/.zsh/brew-fpath.zsh"
 [[ -d "$HOME/.zsh/completions" ]] && fpath=("$HOME/.zsh/completions" $fpath)
@@ -49,7 +49,7 @@ source "$ZSH/oh-my-zsh.sh"
 
 # Enable colors for ls - Cyberdream theme
 # Load AFTER oh-my-zsh to prevent it from being overridden
-{{- if .is_macos }}
+{%- if is_macos %}
 # macOS: prefer GNU coreutils (gls/gdircolors from Homebrew), fall back to BSD ls.
 # Cyberdream colors: blue (#5ea1ff), green (#5eff6c), cyan (#5ef1ff), magenta (#bd5eff)
 if command -v gdircolors >/dev/null 2>&1; then
@@ -73,13 +73,13 @@ else
   # Cyberdream BSD equivalent: directories=blue (B), executables=green (x)
   export LSCOLORS=BxGxfxfxCxCxBxBxBxBxEx
 fi
-{{- else }}
+{%- else %}
 # Linux: use GNU coreutils
 if command -v dircolors >/dev/null 2>&1; then
   eval "$(dircolors -b)"
 fi
 alias ls='ls --color=auto'
-{{- end }}
+{%- endif %}
 
 export EDITOR='nvim'
 
@@ -123,7 +123,7 @@ function snowsso() {
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
 # FZF integration
-{{ if lookPath "fzf" -}}
+{% if look_path("fzf") -%}
 source <(fzf --zsh)
 # Back fzf with fd so fuzzy finding respects .gitignore
 # (fzf's built-in walker does not read .gitignore). Escape hatch: fd -I / -u.
@@ -135,10 +135,10 @@ if command -v fd >/dev/null 2>&1; then
   _fzf_compgen_path() { fd --hidden --follow --exclude .git . "$1"; }
   _fzf_compgen_dir() { fd --type d --hidden --follow --exclude .git . "$1"; }
 fi
-{{- end }}
+{%- endif %}
 
 # fnm (Fast Node Manager) adds node/npm shims to PATH, auto-switches on cd.
-{{ if lookPath "fnm" -}}
+{% if look_path("fnm") -%}
 eval "$(fnm env --use-on-cd --shell zsh)"
 
 # fnm links one dir per shell into ~/.local/state/fnm_multishells and never
@@ -169,9 +169,9 @@ _fnm_prune_multishells() {
   done
 }
 _fnm_prune_multishells &!
-{{- end }}
+{%- endif %}
 
-{{ if lookPath "mise" -}}
+{% if look_path("mise") -%}
 # mise activates per-project runtimes (JDK, Scala, ...) declared in .mise.toml
 # on cd. Deliberately AFTER fnm: mise can manage node as well, and whichever
 # activates last wins on PATH. Node stays with fnm, so keep node out of any
@@ -182,7 +182,7 @@ _fnm_prune_multishells &!
 # into ~/.zshrc on machines without mise, describing an activation that is not
 # happening.
 eval "$(mise activate zsh)"
-{{- end }}
+{%- endif %}
 
 # Load local environment if exists
 [ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"

@@ -1,14 +1,14 @@
 # SSH configuration template
-# Managed by Chezmoi - adapts to different environments
+# Managed by the dotfiles - adapts to different environments
 
 # Include colima SSH config
-Include {{ .chezmoi.homeDir }}/.colima/ssh_config
+Include {{ home }}/.colima/ssh_config
 
 # Pack hosts (bastions, internal hosts); ssh skips a missing Include.
 # Must stay above the first Host block or it only applies to that host.
-{{- range (includeTemplate "packs" . | fromJson) }}
-Include {{ .dir }}/ssh_config
-{{- end }}
+{%- for pack in packs %}
+Include {{ pack.dir }}/ssh_config
+{%- endfor %}
 
 # Global settings
 Host *
@@ -18,12 +18,12 @@ Host *
     ServerAliveInterval 60
     ServerAliveCountMax 3
 
-{{- if .is_macos }}
+{%- if is_macos %}
 # macOS specific settings
 Host *
     UseKeychain yes
     AddKeysToAgent yes
-{{- end }}
+{%- endif %}
 
 # GitHub configuration
 Host github.com
@@ -32,13 +32,13 @@ Host github.com
     UseKeychain yes
     IdentityFile ~/.ssh/github
 
-{{- if .is_personal }}
+{%- if is_personal %}
 # Personal servers (configure manually for your setup)
 #
 # Example personal server configuration:
 # Host homelab
 #     HostName homelab.local
-#     User {{ .github_username }}
+#     User {{ github_username }}
 #     IdentityFile ~/.ssh/personal_key
 #     Port 22
 #
@@ -47,7 +47,7 @@ Host github.com
 #     User pi
 #     IdentityFile ~/.ssh/personal_key
 #     Port 22
-{{- end }}
+{%- endif %}
 
 # Cloud providers (configure with your actual keys)
 #
@@ -59,7 +59,7 @@ Host github.com
 #
 # Example GCP configuration:
 # Host *.googleusercontent.com
-#     User {{ .github_username }}
+#     User {{ github_username }}
 #     IdentityFile ~/.ssh/gcp_key
 #     StrictHostKeyChecking no
 

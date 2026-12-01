@@ -1,8 +1,11 @@
+mod adopt;
 mod catalog;
-mod chezmoi;
 mod commands;
+mod config;
 mod doctor;
+mod engine;
 mod identity;
+mod init;
 mod migrate;
 mod state;
 mod theme;
@@ -42,7 +45,7 @@ enum Command {
     Package {
         #[command(subcommand)]
         action: Option<PackageCmd>,
-        /// Picker only: save the selection without running chezmoi apply
+        /// Picker only: save the selection without applying
         #[arg(long)]
         no_apply: bool,
     },
@@ -62,7 +65,7 @@ enum Command {
         #[arg(long)]
         account: Option<String>,
     },
-    /// Make the machine match the desired state: migrations, files, packages
+    /// Make the machine match the desired state: migrations, files, hooks, packages
     Apply {
         /// Skip the confirmation
         #[arg(short, long)]
@@ -73,6 +76,15 @@ enum Command {
         /// Take in listed packs not from you or your GitHub orgs (they run code)
         #[arg(long)]
         allow_dangerous: bool,
+        /// Replace files edited on this machine (the edited version is backed up)
+        #[arg(long)]
+        force: bool,
+        /// Run the every-apply hooks even when nothing else is pending
+        #[arg(long, conflicts_with = "no_hooks")]
+        hooks: bool,
+        /// Write the files only: run no hooks and install no packages
+        #[arg(long)]
+        no_hooks: bool,
     },
     /// Compare desired and installed state: files, packages, migrations
     Plan {
@@ -80,16 +92,47 @@ enum Command {
         #[arg(long)]
         prune: bool,
     },
-    /// Show pending changes in full
-    Diff,
-    /// Re-run the setup questions (saved answers are kept), then apply
-    Config,
+    /// Show pending file changes in full
+    Diff {
+        /// Limit to these files (~/.zshrc)
+        targets: Vec<String>,
+    },
+    /// Ask the setup questions that have no saved answer, then apply
+    Config {
+        /// Take the default for every question instead of asking
+        #[arg(long)]
+        defaults: bool,
+        /// Answer one question up front: --set machine=work (repeatable)
+        #[arg(long, value_name = "KEY=VALUE")]
+        set: Vec<String>,
+        /// Save the answers without applying
+        #[arg(long)]
+        no_apply: bool,
+    },
+    /// List the managed files (paths under $HOME)
+    Managed,
+    /// Print where the dotfiles checkout lives
+    SourcePath,
+    /// Render every managed file and hook into a directory; touches nothing else
+    Render {
+        /// Directory to fill with home/, modify/ and hooks/
+        out: std::path::PathBuf,
+    },
     /// Selection, machine type, and installed tool versions
     Status,
     /// Health check; every finding comes with the command that fixes it
     Doctor,
-    /// Open the dotfiles source in $EDITOR
-    Edit,
+    /// Open the dotfiles source in $EDITOR, or the source of one managed file
+    Edit {
+        /// A managed file (~/.zshrc); omit to open the whole checkout
+        target: Option<String>,
+    },
+    /// Start managing files from $HOME: copy them into the checkout
+    Track {
+        /// Files under $HOME (~/.config/foo/config.toml)
+        #[arg(required = true)]
+        files: Vec<String>,
+    },
     /// Remove regenerable build artifacts and caches under ~/github
     Clean {
         /// Skip the confirmation
@@ -103,6 +146,9 @@ enum Command {
         /// Old `dotfiles update <target>` form; points at `dotfiles package update`
         #[arg(hide = true)]
         legacy_target: Option<String>,
+        /// Set by the CLI when it restarts itself after updating
+        #[arg(long, hide = true)]
+        resume: bool,
     },
     /// Update only this CLI to the latest release
     SelfUpdate,
@@ -124,7 +170,7 @@ enum Command {
 enum PackageCmd {
     /// Search and toggle optional packages, then apply (same as `dotfiles package`)
     Pick {
-        /// Save the selection without running chezmoi apply
+        /// Save the selection without applying
         #[arg(long)]
         no_apply: bool,
     },
@@ -146,7 +192,7 @@ enum PackageCmd {
 #[derive(Args)]
 struct AddArgs {
     ids: Vec<String>,
-    /// Save the selection without running chezmoi apply
+    /// Save the selection without applying
     #[arg(long)]
     no_apply: bool,
 }
@@ -157,7 +203,7 @@ struct RemoveArgs {
     /// Also brew uninstall what the packages installed
     #[arg(long)]
     uninstall: bool,
-    /// Save the selection without running chezmoi apply
+    /// Save the selection without applying
     #[arg(long)]
     no_apply: bool,
 }
@@ -189,7 +235,17 @@ enum ThemeCmd {
 #[derive(Subcommand)]
 enum PackCmd {
     /// The packs, in order, with what each contributes (default)
-    List,
+    List {
+        /// Print only the git URLs of listed packs that are not cloned yet
+        #[arg(long, conflicts_with = "untrusted")]
+        missing: bool,
+        /// With --missing: only the packs that take effect (the trusted ones)
+        #[arg(long, requires = "missing")]
+        trusted: bool,
+        /// Print only the listed packs that are ignored as untrusted
+        #[arg(long)]
+        untrusted: bool,
+    },
     /// Append packs: a git URL, URL//folder (one folder of a repo), or a local folder.
     /// No specs: pick from the packs your catalogs offer
     Add {
@@ -229,8 +285,16 @@ pub enum Outcome {
     NoChange,
 }
 
+static DRY_RUN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Whether `--dry-run` was given: nothing may be written.
+pub fn dry_run() -> bool {
+    DRY_RUN.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 fn main() -> ExitCode {
     let cli = Cli::parse();
+    DRY_RUN.store(cli.dry_run, std::sync::atomic::Ordering::Relaxed);
     let ctx = commands::Ctx {
         format: cli.format,
         dry_run: cli.dry_run,
@@ -250,7 +314,20 @@ fn main() -> ExitCode {
         Command::List(l) => commands::list(&ctx, l.selected),
         Command::Setup(s) => commands::setup(&ctx, s.ids, s.force),
         Command::Pack { action } => match action {
-            None | Some(PackCmd::List) => commands::pack_list(&ctx),
+            None => commands::pack_list(&ctx, commands::PackFilter::All),
+            Some(PackCmd::List {
+                missing,
+                trusted,
+                untrusted,
+            }) => commands::pack_list(
+                &ctx,
+                match (missing, trusted, untrusted) {
+                    (true, true, _) => commands::PackFilter::MissingTrusted,
+                    (true, false, _) => commands::PackFilter::Missing,
+                    (_, _, true) => commands::PackFilter::Untrusted,
+                    _ => commands::PackFilter::All,
+                },
+            ),
             Some(PackCmd::Add {
                 specs,
                 allow_dangerous,
@@ -270,23 +347,49 @@ fn main() -> ExitCode {
             yes,
             prune,
             allow_dangerous,
-        } => commands::apply(&ctx, yes, prune, allow_dangerous),
+            force,
+            hooks,
+            no_hooks,
+        } => commands::apply(
+            &ctx,
+            commands::Apply {
+                yes,
+                prune,
+                allow_dangerous,
+                force,
+                hooks: match (hooks, no_hooks) {
+                    (true, _) => commands::Hooks::Always,
+                    (_, true) => commands::Hooks::Never,
+                    _ => commands::Hooks::WhenPending,
+                },
+            },
+        ),
         Command::Plan { prune } => commands::plan(&ctx, prune),
-        Command::Diff => commands::diff(),
-        Command::Config => commands::config(&ctx),
+        Command::Diff { targets } => commands::diff(targets),
+        Command::Config {
+            defaults,
+            set,
+            no_apply,
+        } => commands::config(&ctx, defaults, set, no_apply),
+        Command::Managed => commands::managed(&ctx),
+        Command::SourcePath => commands::source_path(),
+        Command::Render { out } => commands::render(out),
         Command::Status => commands::status(&ctx),
         Command::Doctor => doctor::run(&ctx),
-        Command::Edit => commands::edit(),
+        Command::Edit { target } => commands::edit(target),
+        Command::Track { files } => commands::track(&ctx, files),
         Command::Clean { yes } => commands::clean(&ctx, yes),
         Command::Tidy => tidy::run(&ctx),
         Command::Update {
             legacy_target: Some(target),
+            ..
         } => Err(anyhow::anyhow!(
             "`dotfiles update` updates the CLI and dotfiles; for packages run: dotfiles package update {target}"
         )),
         Command::Update {
             legacy_target: None,
-        } => commands::update_all(&ctx),
+            resume,
+        } => commands::update_all(&ctx, resume),
         Command::SelfUpdate => commands::self_update(),
         Command::Version => {
             println!("dotfiles v{}", env!("CARGO_PKG_VERSION"));

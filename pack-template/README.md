@@ -23,7 +23,7 @@ dotfiles pack add git@github.com:acme/dev-setup.git//base \
 dotfiles pack list
 ```
 
-`<url>//<folder>` (Terraform's module syntax) reads one folder of a repo; the repo is cloned once to `~/.config/packs/<repo>` and fast-forwarded at most daily. A plain git URL makes the whole repo one pack, and a local folder (`~/my-overrides`) is used in place. `chezmoi init` also asks for the list on a work machine. `owner/repo[//folder]` is short for a GitHub repo over HTTPS.
+`<url>//<folder>` (Terraform's module syntax) reads one folder of a repo; the repo is cloned once to `~/.config/packs/<repo>` and fast-forwarded at most daily. A plain git URL makes the whole repo one pack, and a local folder (`~/my-overrides`) is used in place. `dotfiles config` also asks for the list on a work machine. `owner/repo[//folder]` is short for a GitHub repo over HTTPS.
 
 Only packs from the person's own GitHub account, their orgs, or a local folder take effect, so a company pack in the company's GitHub org works for every employee as is. Anything else needs `--allow-dangerous`.
 
@@ -65,4 +65,4 @@ A clone that fails (for example a private repo before the machine's SSH key is o
 
 Every file is optional; delete the ones a pack does not need. Each is a no-op until it has content. In `catalog.toml`, `required = true` installs a package for everyone on that pack; without it, people opt in with `dotfiles package add <id>`. Every entry needs a `category` (free text that groups the picker; reuse `productivity`, `chat`, `editors`, `notes`, `ai`, or `media` for apps). For a GUI app, map each cask to its app bundle with `apps = { "<cask>" = "<App>.app" }`: an app already in `/Applications` is then skipped instead of failing the install. Casks in the pack `Brewfile` get the same check from Homebrew's metadata.
 
-Keep secrets out: no tokens or keys in any of these files. Personal signing keys belong in each person's local `chezmoi.toml`, never here.
+Keep secrets out: no tokens or keys in any of these files. Personal signing keys belong in each person's `~/.config/dotfiles/config.toml`, never here.

@@ -5,9 +5,9 @@ description: >
   doc coverage, version discipline, canonical skill coverage) and emit a read-only drift
   report. Use when onboarding a repo, auditing convention drift, or checking ecosystem
   consistency after a refactor. This skill only reports; it never edits the target repo or
-  the skill store. Do NOT use for applying fixes back into the chezmoi-managed canonical
-  store; use sync-ecosystem-to-chezmoi for that.
-allowed-tools: Read, Grep, Glob, Bash(git *), Bash(chezmoi *)
+  the skill store. Do NOT use for applying fixes back into the canonical
+  store in the dotfiles checkout; use sync-ecosystem-to-dotfiles for that.
+allowed-tools: Read, Grep, Glob, Bash(git *), Bash(dotfiles *)
 user-invocable: true
 license: Apache-2.0
 metadata:
@@ -18,7 +18,7 @@ metadata:
 
 # Ecosystem Sync
 
-Audit one repository for consistency with the rest of the ecosystem and emit a drift report. To push the report back into the canonical skill store, chain with sync-ecosystem-to-chezmoi (or your equivalent).
+Audit one repository for consistency with the rest of the ecosystem and emit a drift report. To push the report back into the canonical skill store, chain with sync-ecosystem-to-dotfiles (or your equivalent).
 
 **Usage:** `/sync-ecosystem <repo-path>`
 
@@ -70,15 +70,15 @@ Run generic drift checks against what you discovered:
 
 ### 4. Canonical skill coverage
 
-Locate the canonical skill source (chezmoi users: `chezmoi source-path`; others: `${CLAUDE_SKILL_DIR:-$HOME/.agents/skills}`):
+Locate the canonical skill source (dotfiles users: `dotfiles source-path`; others: `${CLAUDE_SKILL_DIR:-$HOME/.agents/skills}`):
 
 ```sh
-chezmoi source-path
+dotfiles source-path
 ```
 
 For each skill the target repo exposes under `skills/` (if any), verify:
 
-- A counterpart exists in the canonical skill source (`<source>/dot_agents/skills/` for chezmoi, or `${CLAUDE_SKILL_DIR:-$HOME/.agents/skills}/`)
+- A counterpart exists in the canonical skill source (`<source>/dot_agents/skills/` for the dotfiles checkout, or `${CLAUDE_SKILL_DIR:-$HOME/.agents/skills}/`)
 - The counterpart's body matches the repo's current state (commands, file paths, feature list)
 - Frontmatter is valid **name matches directory, description is specific and imperative, `allowed-tools` lists only what the skill uses, body is under ~500 lines**
 
@@ -116,20 +116,20 @@ X checks run. Y issues found.
 |-------|--------|
 | Missing artifact | Run the owning skill (`configure-ai`, `create-llms-txt`, etc.) against the repo |
 | Content drift | Edit the offending file to match current state; propagate to dependents |
-| Skill in repo but not in canonical store | Copy skill dir into the canonical source (`<chezmoi-source>/dot_agents/skills/` or equivalent) |
+| Skill in repo but not in canonical store | Copy skill dir into the canonical source (`<checkout>/dot_agents/skills/` or equivalent) |
 | Stale canonical skill | Fix frontmatter or body in the canonical source (not the deployed copy) |
-| Drift report needs to push back to chezmoi | Hand off to `sync-ecosystem-to-chezmoi` |
+| Drift report needs to push back to the dotfiles checkout | Hand off to `sync-ecosystem-to-dotfiles` |
 
-After editing any canonical skill (chezmoi users only):
+After editing any canonical skill (dotfiles users only):
 
 ```sh
-chezmoi apply
+dotfiles apply
 agentspec sync --fast
 ```
 
 ## Gotchas
 
-- Edit skills in the **canonical source** (for chezmoi users, the chezmoi source dir). Deployed copies under `${CLAUDE_SKILL_DIR:-$HOME/.agents/skills}/` are overwritten on the next sync.
+- Edit skills in the **canonical source** (for dotfiles users, the checkout). Deployed copies under `${CLAUDE_SKILL_DIR:-$HOME/.agents/skills}/` are overwritten on the next sync.
 - Only repos with user-facing agent capabilities need a `skills/` directory. Libraries and protocol specs do not.
 - Don't auto-execute consolidation plans found in planning docs -- **flag them for user decision**.
 - Report version/tag mismatches but do not bump versions automatically.

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-{{ includeTemplate "bash-modern.sh" . }}
+{% include "bash-modern.sh" %}
 # Configure macOS Terminal.app font
-{{- if .is_macos }}
-{{ includeTemplate "ui.sh" . }}
+{%- if is_macos %}
+{% include "ui.sh" %}
 ui_section "Terminal.app"
 
 if osascript -e 'tell application "Terminal" to set font name of default settings to "MonaspiceNe Nerd Font"' >/dev/null 2>&1 \
@@ -12,4 +12,4 @@ else
     ui_warn "could not set the Terminal.app font (AppleScript error)"
     ui_hint "set it by hand: Terminal > Settings > Profiles > Text"
 fi
-{{- end }}
+{%- endif %}

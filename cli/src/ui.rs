@@ -1,9 +1,9 @@
-//! Human output, matching `.chezmoitemplates/ui.sh` in this repo so the
-//! CLI and `chezmoi apply` read as one program. Everything goes to stderr;
+//! Human output, matching `.dotfiles/templates/ui.sh` in this repo so the
+//! CLI and the hooks read as one program. Everything goes to stderr;
 //! stdout is reserved for `--format json` data.
 //!
 //! Symbols and colors come from the machine's theme: `[ui]` in
-//! `~/.config/dotfiles/theme.toml` (rendered by chezmoi, see `dotfiles
+//! `~/.config/dotfiles/theme.toml` (rendered by the apply, see `dotfiles
 //! theme`), then the same environment overrides `ui.sh` reads:
 //! `DOTFILES_UI_THEME=default|ascii|plain`, `DOTFILES_UI_<ROLE>` for a
 //! symbol and `DOTFILES_UI_COLOR_<ROLE>` for a color (an ANSI SGR code such

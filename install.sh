@@ -14,6 +14,10 @@
 # folder take effect. --allow-dangerous also takes the --pack entries that
 # are from anyone else.
 #
+# It installs Homebrew (macOS), clones the dotfiles to ~/.dotfiles, installs
+# the dotfiles CLI (one binary), then runs `dotfiles config`: the setup
+# questions, followed by the first apply.
+#
 # Private (SSH or HTTPS) pack repos work on a fresh laptop: when a pack cannot
 # be fetched after the first apply, this runs `dotfiles identity` (gh sign-in,
 # SSH key uploaded to GitHub), loads the key into ssh-agent, and applies again
@@ -29,13 +33,13 @@ while [ $# -gt 0 ]; do
         --pack) PACKS+=("${2:?--pack needs a value}"); shift 2 ;;
         --pack=*) PACKS+=("${1#--pack=}"); shift ;;
         --allow-dangerous) ALLOW_DANGEROUS=1; shift ;;
-        -h | --help) sed -n '2,20p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h | --help) sed -n '2,24p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//'; exit 0 ;;
         -*) printf 'unknown option: %s\n' "$1" >&2; exit 1 ;;
         *) GITHUB_USER="$1"; shift ;;
     esac
 done
 
-# Same output vocabulary as .chezmoitemplates/ui.sh (inlined: this file is
+# Same output vocabulary as .dotfiles/templates/ui.sh (inlined: this file is
 # fetched alone with curl, before the repo exists locally).
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
     _c=$'\033[36m'; _g=$'\033[32m'; _b=$'\033[1m'; _d=$'\033[2m'; _o=$'\033[0m'
@@ -63,9 +67,9 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
             [ -s "$brew_installer" ]; then
             if { exec 3</dev/tty; } 2>/dev/null; then
                 exec 3<&-
-                /bin/bash "$brew_installer" </dev/tty || ui_skip "Homebrew install failed; chezmoi falls back to its own installer"
+                /bin/bash "$brew_installer" </dev/tty || ui_skip "Homebrew install failed; the first apply retries it"
             else
-                NONINTERACTIVE=1 /bin/bash "$brew_installer" </dev/null || ui_skip "Homebrew install failed; chezmoi falls back to its own installer"
+                NONINTERACTIVE=1 /bin/bash "$brew_installer" </dev/null || ui_skip "Homebrew install failed; the first apply retries it"
             fi
         else
             ui_skip "could not download the Homebrew installer; continuing without it"
@@ -83,12 +87,39 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
     fi
 fi
 
-# ---- 2. Bring an existing checkout up to date --------------------------------
-# `chezmoi init --apply` reuses an existing source directory as-is and does not
-# pull, so re-running this on a machine bootstrapped earlier applied stale
-# scripts (an old Codex merge script failed under bash 3.2 with "line 207:
-# unexpected EOF"). Fast-forward first; stop rather than apply stale code.
-SOURCE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/chezmoi"
+# ---- 2. git ------------------------------------------------------------------
+# The dotfiles are a git checkout. macOS has git once the Command Line Tools
+# are in (Homebrew installs them); on Linux, install it when it is missing.
+if ! command -v git >/dev/null 2>&1; then
+    ui_step "installing git"
+    if command -v apt-get >/dev/null 2>&1; then
+        sudo apt-get update -qq && sudo apt-get install -y -qq git
+    elif command -v dnf >/dev/null 2>&1; then
+        sudo dnf install -y -q git
+    elif command -v pacman >/dev/null 2>&1; then
+        sudo pacman -S --noconfirm --needed git
+    elif command -v brew >/dev/null 2>&1; then
+        brew install git
+    fi
+    if ! command -v git >/dev/null 2>&1; then
+        printf '  ✗ git is not installed and could not be installed\n' >&2
+        printf '    install git, then rerun this installer\n' >&2
+        exit 1
+    fi
+fi
+
+# ---- 3. The checkout ---------------------------------------------------------
+# New machines keep it at ~/.dotfiles. A machine set up before v0.41 keeps the
+# checkout it has (~/.local/share/chezmoi): nothing depends on the folder name.
+# An existing checkout is fast-forwarded; stop rather than apply stale code.
+LEGACY_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/chezmoi"
+if [ -n "${DOTFILES_SOURCE:-}" ]; then
+    SOURCE_DIR="$DOTFILES_SOURCE"
+elif [ ! -d "$HOME/.dotfiles" ] && [ -d "$LEGACY_DIR/.git" ]; then
+    SOURCE_DIR="$LEGACY_DIR"
+else
+    SOURCE_DIR="$HOME/.dotfiles"
+fi
 if [ -d "$SOURCE_DIR/.git" ]; then
     if git -C "$SOURCE_DIR" -c advice.diverging=false pull --ff-only --quiet; then
         ui_ok "updated the existing dotfiles checkout to $(git -C "$SOURCE_DIR" rev-parse --short HEAD)"
@@ -97,39 +128,45 @@ if [ -d "$SOURCE_DIR/.git" ]; then
         printf '    resolve it with: git -C %s status, then rerun this installer\n' "$SOURCE_DIR" >&2
         exit 1
     fi
-fi
-
-# ---- 3. chezmoi: chezmoi's own installer, else Homebrew ----------------------
-# Reuse a chezmoi already on PATH. Otherwise download chezmoi's installer
-# (checked separately: `sh -c "$(curl ...)"` succeeds on an EMPTY script when
-# the download fails) and fall back to Homebrew if get.chezmoi.io or its
-# GitHub release is unavailable.
-CHEZMOI_BIN_DIR="${HOME}/.local/bin"
-mkdir -p "$CHEZMOI_BIN_DIR"
-export PATH="$CHEZMOI_BIN_DIR:$PATH"
-if command -v chezmoi >/dev/null 2>&1; then
-    ui_skip "chezmoi already installed ($(command -v chezmoi))"
-elif chezmoi_installer="$(curl -fsLS https://get.chezmoi.io)" && [ -n "$chezmoi_installer" ] &&
-    sh -c "$chezmoi_installer" -- -b "$CHEZMOI_BIN_DIR" >/dev/null; then
-    ui_ok "installed chezmoi into $CHEZMOI_BIN_DIR"
-elif command -v brew >/dev/null 2>&1 && brew install chezmoi; then
-    ui_ok "installed chezmoi with Homebrew (get.chezmoi.io unavailable)"
 else
-    printf '  ✗ could not install chezmoi (get.chezmoi.io and Homebrew both failed)\n' >&2
-    printf '    check the network, then rerun this installer\n' >&2
+    ui_step "cloning github.com/${GITHUB_USER}/dotfiles into $SOURCE_DIR"
+    if ! git clone --quiet "https://github.com/${GITHUB_USER}/dotfiles.git" "$SOURCE_DIR"; then
+        printf '  ✗ could not clone github.com/%s/dotfiles\n' "$GITHUB_USER" >&2
+        printf '    check the network and the account name, then rerun this installer\n' >&2
+        exit 1
+    fi
+    ui_ok "cloned the dotfiles to $SOURCE_DIR"
+fi
+export DOTFILES_SOURCE="$SOURCE_DIR"
+
+# ---- 4. The dotfiles CLI -----------------------------------------------------
+# One binary renders the templates, writes the files and runs the hooks. Its
+# installer downloads the newest release for this platform (checksum verified)
+# and builds from the checkout with cargo when no release can be fetched.
+BIN_DIR="${HOME}/.local/bin"
+mkdir -p "$BIN_DIR"
+export PATH="$BIN_DIR:$PATH"
+# `dotfiles source-path` exists from v0.41, the first CLI that applies files
+# itself; an older binary is replaced.
+if dotfiles source-path >/dev/null 2>&1; then
+    ui_skip "dotfiles CLI already installed ($(dotfiles version 2>/dev/null))"
+elif sh "$SOURCE_DIR/cli/install.sh" >/dev/null && dotfiles source-path >/dev/null 2>&1; then
+    ui_ok "installed the dotfiles CLI ($(dotfiles version 2>/dev/null)) into $BIN_DIR"
+else
+    printf '  ✗ could not install the dotfiles CLI\n' >&2
+    printf '    see the reason with: sh %s/cli/install.sh\n' "$SOURCE_DIR" >&2
+    printf '    (no release for this platform yet? install Rust from https://rustup.rs and rerun; it then builds from source)\n' >&2
     exit 1
 fi
 
-# ---- 4. apply ---------------------------------------------------------------
-# --keep-going: chezmoi otherwise stops at the first failing script and skips
-# every later one. With it, all steps run, failures are listed at the end, and
-# a failed run_once/run_onchange script is not recorded, so the next apply
-# retries it.
+# ---- 5. Configure and apply --------------------------------------------------
+# `dotfiles config` asks the setup questions that have no saved answer, saves
+# them to ~/.config/dotfiles/config.toml, and applies. Every step runs: a
+# failed hook is listed at the end and retried by the next apply.
 #
-# When this script is piped (curl | bash), stdin is the script itself, so
-# chezmoi's first-run prompts would read garbage. Reattach stdin to the
-# terminal when one exists; otherwise run headless (promptOnce values are
-# skipped anyway once a config exists).
+# When this script is piped (curl | bash), stdin is the script itself, so the
+# first-run questions would read garbage. Reattach stdin to the terminal when
+# one exists; otherwise take every default.
 has_tty=0
 if [ -t 0 ]; then
     has_tty=1
@@ -144,15 +181,15 @@ interactive() { # <command...>: run with the terminal as stdin
         *) return 1 ;;
     esac
 }
-chezmoi_run() { # <chezmoi args...>
+dotfiles_run() { # <dotfiles args...>
     if [ "$has_tty" -ne 0 ]; then
-        interactive chezmoi "$@"
+        interactive dotfiles "$@"
     else
-        chezmoi "$@" --no-tty </dev/null
+        dotfiles "$@" </dev/null
     fi
 }
 
-# First init only: packs from --pack are saved without the packs question.
+# First setup only: packs from --pack are saved without the packs question.
 if [ "${#PACKS[@]}" -gt 0 ]; then
     DOTFILES_PACKS="$(IFS=,; printf '%s' ${PACKS[*]+"${PACKS[*]}"})"
     export DOTFILES_PACKS
@@ -162,33 +199,32 @@ if [ "$ALLOW_DANGEROUS" -eq 1 ]; then
 fi
 
 ui_step "applying github.com/${GITHUB_USER}/dotfiles"
-[ "$has_tty" -ne 0 ] || ui_skip "no TTY; running without prompts"
 apply_ok=1
-chezmoi_run init --apply --keep-going "$GITHUB_USER" || apply_ok=0
+if [ "$has_tty" -ne 0 ]; then
+    dotfiles_run config || apply_ok=0
+else
+    ui_skip "no TTY; taking the default for every question"
+    dotfiles_run config --defaults || apply_ok=0
+fi
 
 if [ "$apply_ok" -eq 0 ]; then
     ui_skip "some steps failed (listed above); everything else was applied"
-    ui_skip "they retry on the next: chezmoi apply --keep-going"
+    ui_skip "they retry on the next: dotfiles apply --hooks"
 fi
 
-# ---- 5. packs ---------------------------------------------------------------
-# The first apply installs git, gh, gpg, and the dotfiles CLI, and tries to
-# clone each pack. A private pack fails on a fresh laptop (gh signed out, no
-# SSH key on GitHub), which only warns. Set up access once, then apply twice:
-# the first apply clones, the second renders what the packs contain.
-export PATH="$HOME/.local/bin:$PATH"
+# ---- 6. packs ---------------------------------------------------------------
+# The first apply installs gh and gpg and tries to clone each pack. A private
+# pack fails on a fresh laptop (gh signed out, no SSH key on GitHub), which
+# only warns. Set up access once, then apply twice: the first apply clones,
+# the second renders what the packs contain.
 
 # Re-run on a machine that already had a config: --pack was not seeded by
-# init, so add it now (a no-op when it is already in the list).
-if [ "${#PACKS[@]}" -gt 0 ] && command -v dotfiles >/dev/null 2>&1; then
+# the setup questions, so add it now (a no-op when it is already in the list).
+if [ "${#PACKS[@]}" -gt 0 ]; then
     rc=0
     allow=()
     [ "$ALLOW_DANGEROUS" -eq 0 ] || allow=(--allow-dangerous)
-    if [ "$has_tty" -ne 0 ]; then
-        interactive dotfiles pack add ${allow[@]+"${allow[@]}"} ${PACKS[@]+"${PACKS[@]}"} || rc=$?
-    else
-        dotfiles pack add ${allow[@]+"${allow[@]}"} ${PACKS[@]+"${PACKS[@]}"} </dev/null || rc=$?
-    fi
+    dotfiles_run pack add ${allow[@]+"${allow[@]}"} ${PACKS[@]+"${PACKS[@]}"} || rc=$?
     [ "$rc" -eq 0 ] || [ "$rc" -eq 2 ] || ui_warn "could not add packs: ${PACKS[*]}"
 fi
 
@@ -197,21 +233,15 @@ fi
 # looks untrusted until `dotfiles identity` runs. With `trusted`, only the
 # packs that take effect (the ones an apply fetches).
 missing_packs() {
-    local line url dir tpl=packs-all
-    [ "${1:-}" != trusted ] || tpl=packs
-    { chezmoi execute-template '{{ range (includeTemplate "'"$tpl"'" . | fromJson) }}{{ if .url }}{{ .url }} {{ .repo_dir }}{{ "\n" }}{{ end }}{{ end }}' 2>/dev/null || true; } |
-        while IFS= read -r line; do
-            url="${line%% *}"
-            dir="${line#* }"
-            if [ -n "$url" ] && [ ! -d "$dir/.git" ]; then
-                printf '%s\n' "$url"
-            fi
-        done
-    return 0
+    if [ "${1:-}" = trusted ]; then
+        dotfiles pack list --missing --trusted 2>/dev/null || true
+    else
+        dotfiles pack list --missing 2>/dev/null || true
+    fi
 }
 
 # The signed-in gh account and its orgs, whose packs are trusted (same file
-# run_after_sync-packs refreshes; written here so the next apply sees it).
+# the sync-packs hook refreshes; written here so the next apply sees it).
 refresh_owners() {
     local owners="$HOME/.local/share/dotfiles/github-owners" user orgs
     command -v gh >/dev/null 2>&1 || return 0
@@ -251,10 +281,7 @@ if [ -n "$missing" ]; then
     printf '%s\n' "$missing" | while IFS= read -r url; do ui_step "not fetched yet: $url"; done
     if [ "$has_tty" -eq 0 ]; then
         ui_warn "packs need GitHub access, which needs a terminal"
-        ui_hint "run in a terminal: dotfiles identity && chezmoi apply && chezmoi apply"
-    elif ! command -v dotfiles >/dev/null 2>&1; then
-        ui_warn "the dotfiles CLI is not installed, so access cannot be set up here"
-        ui_hint "set up gh + an SSH key (gh auth login), then: chezmoi apply && chezmoi apply"
+        ui_hint "run in a terminal: dotfiles identity && dotfiles apply --hooks && dotfiles apply --hooks"
     else
         ui_step "setting up GitHub access for the packs (opens a browser to sign in)"
         rc=0
@@ -262,13 +289,13 @@ if [ -n "$missing" ]; then
         if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then
             ui_warn "dotfiles identity did not finish; trying the packs anyway"
         fi
-        load_ssh_key
         refresh_owners
+        load_ssh_key
         ui_step "applying again to fetch and install the packs"
-        chezmoi_run apply --keep-going || true
-        chezmoi_run apply --keep-going || apply_ok=0
+        dotfiles_run apply --yes --hooks || true
+        dotfiles_run apply --yes --hooks || apply_ok=0
         still="$(missing_packs trusted)"
-        ignored="$(chezmoi execute-template '{{ range (includeTemplate "packs-all" . | fromJson) }}{{ if not .trusted }}{{ .spec }}{{ "\n" }}{{ end }}{{ end }}' 2>/dev/null || true)"
+        ignored="$(dotfiles pack list --untrusted 2>/dev/null || true)"
         if [ -n "$ignored" ]; then
             printf '%s\n' "$ignored" | while IFS= read -r spec; do
                 [ -n "$spec" ] || continue
@@ -282,7 +309,7 @@ if [ -n "$missing" ]; then
             printf '%s\n' "$still" | while IFS= read -r url; do ui_warn "still cannot fetch $url"; done
             ui_hint "check this account can read it: git ls-remote <url>"
             ui_hint "org with SAML SSO: authorize the SSH key at https://github.com/settings/keys (Configure SSO)"
-            ui_hint "then: chezmoi apply && chezmoi apply"
+            ui_hint "then: dotfiles apply --hooks && dotfiles apply --hooks"
         fi
     fi
     if [ "$started_agent" -eq 1 ]; then

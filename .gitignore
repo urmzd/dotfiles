@@ -92,10 +92,6 @@ passwd*
 # TEMPORARY AND CACHE FILES
 # =============================================================================
 
-# Chezmoi
-.chezmoistate
-chezmoi-*temp*
-
 # Nix
 result
 result-*
@@ -248,7 +244,7 @@ node_modules
 cli/target/
 .worktrees/
 
-# Managed scripts for ~/.local/bin (chezmoi dot_local/bin).
+# Managed scripts for ~/.local/bin (deployed to ~/.local/bin).
 !dot_local/
 !dot_local/bin/
 !dot_local/bin/executable_go

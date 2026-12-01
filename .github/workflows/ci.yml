@@ -45,8 +45,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install chezmoi
-        run: sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
+      # The dotfiles CLI (cli/) is the renderer; check.sh builds it.
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: cli
 
-      - name: Render personal and work machines
-        run: PATH="$HOME/.local/bin:$PATH" .github/scripts/check.sh
+      - name: Render personal and work machines, macOS and Linux
+        run: .github/scripts/check.sh

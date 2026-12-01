@@ -1,6 +1,6 @@
-# ---- Shared terminal output (.chezmoitemplates/ui.sh) ----------------------
+# ---- Shared terminal output (.dotfiles/templates/ui.sh) ----------------------
 # One vocabulary for every run_ script and the `dotfiles` shell command, so a
-# `chezmoi apply` reads as one program instead of a dozen. Works in bash and zsh.
+# `dotfiles apply` reads as one program instead of a dozen. Works in bash and zsh.
 #
 #   ui_section "Homebrew"    ==> Homebrew      one per script, before any work
 #   ui_step    "msg"           → msg           slow work starting

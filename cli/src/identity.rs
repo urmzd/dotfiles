@@ -1,7 +1,7 @@
 //! `dotfiles identity`: make this machine's GitHub identity complete, so its
 //! commits push over SSH and show as verified.
 //!
-//! The account and email come from the chezmoi config (`machine`,
+//! The account and email come from the dotfiles config (`machine`,
 //! `github_username`, `email` / `work_email`), so a work laptop gets the work
 //! account and work key and never a personal one. Every step checks first and
 //! does nothing when already done, so it is safe to re-run.
@@ -11,8 +11,8 @@ use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result, bail};
 
-use crate::chezmoi::{self, Config, Paths};
 use crate::commands::{Ctx, require_tty};
+use crate::config::{Config, Paths};
 use crate::{Outcome, ui};
 
 /// gh token scopes needed to upload keys and read email verification. Each
@@ -34,7 +34,7 @@ struct Identity {
     name: String,
     email: String,
     account: String,
-    /// chezmoi data key the signing key is saved under.
+    /// Config key the signing key is saved under.
     key_field: &'static str,
 }
 
@@ -47,7 +47,7 @@ impl Identity {
             ("email", "gpg_signing_key")
         };
         let email = config.data_str(email_field).with_context(|| {
-            format!("no `{email_field}` in the chezmoi config; run `dotfiles config` first")
+            format!("no `{email_field}` in the dotfiles config; run `dotfiles config` first")
         })?;
         Ok(Self {
             work,
@@ -55,15 +55,14 @@ impl Identity {
             email,
             account: config
                 .data_str("github_username")
-                .context("no `github_username` in the chezmoi config; run `dotfiles config`")?,
+                .context("no `github_username` in the dotfiles config; run `dotfiles config`")?,
             key_field,
         })
     }
 }
 
 pub fn run(ctx: &Ctx, account: Option<String>) -> Result<Outcome> {
-    let paths = Paths::discover()?;
-    let mut config = Config::load(&paths.config)?;
+    let (paths, mut config) = crate::adopt::open()?;
     // --account overrides github_username: in memory for a dry run (so the
     // plan shows the new account), saved otherwise.
     let mut account_changed = false;
@@ -93,7 +92,7 @@ pub fn run(ctx: &Ctx, account: Option<String>) -> Result<Outcome> {
     for tool in ["gh", "gpg", "ssh-keygen", "git"] {
         if !on_path(tool) {
             bail!(
-                "`{tool}` is not installed; run `chezmoi apply` (it installs the core tools) first"
+                "`{tool}` is not installed; run `dotfiles apply --hooks` (it installs the core tools) first"
             );
         }
     }
@@ -107,17 +106,14 @@ pub fn run(ctx: &Ctx, account: Option<String>) -> Result<Outcome> {
             "this machine now pushes as {} (saved as github_username)",
             id.account
         ));
-        let gitconfig = home.join(".gitconfig");
-        if !chezmoi::run(&["apply", "--no-tty", &gitconfig.to_string_lossy()])?.success() {
-            bail!("chezmoi apply ~/.gitconfig failed");
-        }
+        crate::commands::apply_targets(&paths, &config, &[".gitconfig"])?;
     }
     changed |= ensure_gh(ctx, &mut id, &mut config, &paths)?;
     changed |= ensure_ssh(ctx, &id, &home)?;
     let fingerprint = ensure_gpg(ctx, &id)?;
     check_email_verified(&id);
 
-    // Save the signing key where chezmoi's gitconfig template reads it.
+    // Save the signing key where the gitconfig template reads it.
     match &fingerprint {
         Some(fpr) if config.data_str(id.key_field).as_deref() != Some(fpr.as_str()) => {
             if ctx.dry_run {
@@ -133,10 +129,7 @@ pub fn run(ctx: &Ctx, account: Option<String>) -> Result<Outcome> {
                     id.key_field,
                     paths.config.display()
                 ));
-                let gitconfig = home.join(".gitconfig");
-                if !chezmoi::run(&["apply", "--no-tty", &gitconfig.to_string_lossy()])?.success() {
-                    bail!("chezmoi apply ~/.gitconfig failed");
-                }
+                crate::commands::apply_targets(&paths, &config, &[".gitconfig"])?;
                 ui::ok("re-applied ~/.gitconfig with the signing key");
                 changed = true;
             }
@@ -245,13 +238,7 @@ fn resolve_account(
             "this machine now pushes as {new_account} (saved in {})",
             paths.config.display()
         ));
-        let home = std::env::var_os("HOME")
-            .map(PathBuf::from)
-            .context("HOME is not set")?;
-        let gitconfig = home.join(".gitconfig");
-        if !chezmoi::run(&["apply", "--no-tty", &gitconfig.to_string_lossy()])?.success() {
-            bail!("chezmoi apply ~/.gitconfig failed");
-        }
+        crate::commands::apply_targets(paths, config, &[".gitconfig"])?;
         id.account = new_account;
         return Ok(true);
     }

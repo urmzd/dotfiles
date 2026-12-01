@@ -8,8 +8,8 @@ use anyhow::Result;
 use serde::Serialize;
 
 use crate::catalog::Catalog;
-use crate::chezmoi::{self, Config, Pack, Paths};
 use crate::commands::Ctx;
+use crate::config::{Config, Pack, Paths};
 use crate::identity::{gh_login, output};
 use crate::migrate;
 use crate::state::{self, Inventory, Managed};
@@ -76,10 +76,16 @@ const SHADOW_CANDIDATES: &[&str] = &[
 
 pub fn run(ctx: &Ctx) -> Result<Outcome> {
     let mut r = Report::default();
-    let paths = Paths::discover()?;
+    // The first command on a machine chezmoi set up moves it over.
+    let (paths, config) = match crate::adopt::open() {
+        Ok((paths, config)) => (paths, Some(config)),
+        Err(err) => {
+            r.fail("config", format!("{err:#}"), "dotfiles config");
+            (Paths::discover()?, None)
+        }
+    };
 
-    check_chezmoi(&mut r);
-    let config = Config::load(&paths.config).ok();
+    check_source(&mut r, &paths);
     let packs = config
         .as_ref()
         .map(|c| c.packs(&paths.home))
@@ -91,7 +97,9 @@ pub fn run(ctx: &Ctx) -> Result<Outcome> {
     }
     check_catalog(&mut r, catalog.as_ref(), config.as_ref());
     check_cli_version(&mut r);
-    check_pending(&mut r);
+    if let Some(config) = &config {
+        check_pending(&mut r, &paths, config);
+    }
     check_python(&mut r);
     if let Some(config) = &config {
         check_gh_account(&mut r, config);
@@ -122,10 +130,7 @@ pub fn run(ctx: &Ctx) -> Result<Outcome> {
         if warns + fails == 0 {
             ui::ok("everything looks healthy");
         } else {
-            ui::hint(&format!(
-                "{fails} failing, {}; full chezmoi report: chezmoi doctor",
-                ui::count(warns, "warning")
-            ));
+            ui::hint(&format!("{fails} failing, {}", ui::count(warns, "warning")));
         }
     }
     let failing = r.0.iter().any(|f| f.level == Level::Fail);
@@ -135,58 +140,55 @@ pub fn run(ctx: &Ctx) -> Result<Outcome> {
     Ok(Outcome::Done)
 }
 
-/// Only chezmoi doctor's warnings and errors; its full table is long.
-fn check_chezmoi(r: &mut Report) {
-    let Ok(out) = Command::new("chezmoi")
-        .arg("doctor")
-        .stderr(Stdio::null())
-        .output()
-    else {
-        r.fail(
-            "chezmoi",
-            "chezmoi is not installed",
-            "rerun the bootstrap (install.sh)",
-        );
-        return;
+/// The checkout: present, in a layout this CLI reads, and clean.
+fn check_source(r: &mut Report, paths: &Paths) {
+    let source = crate::config::tilde(&paths.source, &paths.home);
+    match crate::engine::format_of(&paths.source) {
+        Err(err) => {
+            r.fail("source", format!("{err:#}"), "dotfiles update");
+            return;
+        }
+        Ok(format) if format > crate::engine::FORMAT => {
+            r.fail(
+                "source",
+                format!("{source} needs a newer dotfiles CLI (source format {format})"),
+                "dotfiles self-update",
+            );
+            return;
+        }
+        Ok(_) => {}
+    }
+    let git = |args: &[&str]| {
+        output(
+            "git",
+            &[&["-C", &paths.source.to_string_lossy()], args].concat(),
+        )
     };
-    let text = String::from_utf8_lossy(&out.stdout);
-    let mut problems = 0;
-    for line in text.lines() {
-        let mut cols = line.split_whitespace();
-        let (Some(level), Some(name)) = (cols.next(), cols.next()) else {
-            continue;
-        };
-        let message = cols.collect::<Vec<_>>().join(" ");
-        match level {
-            "warning" if name == "latest-version" => {
-                r.warn(
-                    "chezmoi",
-                    format!("newer chezmoi available ({message})"),
-                    "brew upgrade chezmoi",
-                );
-                problems += 1;
-            }
-            "warning" if message.contains("dirty") => {
-                r.warn(
-                    "chezmoi",
-                    format!("{name}: {message}"),
-                    "commit or stash the changes in ~/.local/share/chezmoi",
-                );
-                problems += 1;
-            }
-            "warning" => {
-                r.warn("chezmoi", format!("{name}: {message}"), "chezmoi doctor");
-                problems += 1;
-            }
-            "error" | "failed" => {
-                r.fail("chezmoi", format!("{name}: {message}"), "chezmoi doctor");
-                problems += 1;
-            }
-            _ => {}
+    match git(&["status", "--porcelain"]) {
+        None => r.warn(
+            "source",
+            format!("{source} is not a git checkout, so `dotfiles update` cannot pull"),
+            "clone github.com/urmzd/dotfiles there, or set `source` in ~/.config/dotfiles/config.toml",
+        ),
+        Some(dirty) if !dirty.trim().is_empty() => r.warn(
+            "source",
+            format!("{source} has uncommitted changes"),
+            format!("commit or stash the changes in {source}"),
+        ),
+        Some(_) => {
+            let commit = git(&["rev-parse", "--short", "HEAD"]).unwrap_or_default();
+            r.ok("source", format!("{source} at {}", commit.trim()));
         }
     }
-    if problems == 0 {
-        r.ok("chezmoi", "chezmoi doctor reports no problems");
+    let leftovers = crate::adopt::leftovers(paths);
+    if !leftovers.is_empty() {
+        r.ok(
+            "chezmoi",
+            format!(
+                "no longer used; safe to delete when you are ready: {} (and `brew uninstall chezmoi` or ~/.local/bin/chezmoi)",
+                leftovers.join(", ")
+            ),
+        );
     }
 }
 
@@ -195,12 +197,12 @@ fn check_catalog(r: &mut Report, catalog: Option<&Catalog>, config: Option<&Conf
         r.fail(
             "catalog",
             "catalog.toml is missing or invalid",
-            "git -C ~/.local/share/chezmoi pull",
+            "dotfiles update",
         );
         return;
     };
     let Some(config) = config else {
-        r.fail("config", "no chezmoi config", "chezmoi init");
+        r.fail("config", "no dotfiles config", "dotfiles config");
         return;
     };
     let unknown: Vec<String> = config
@@ -360,33 +362,43 @@ fn newer(a: &str, b: &str) -> bool {
     parse(a) > parse(b)
 }
 
-/// Unapplied file changes and a changed setup template, as one finding:
-/// `dotfiles config` (chezmoi init, then apply) fixes both at once.
-fn check_pending(r: &mut Report) {
-    let questions = chezmoi::config_template_changed();
-    let files = chezmoi::pending_files().map(|f| f.len());
-    match (questions, files) {
-        (true, Ok(0)) => r.warn(
+/// Files that differ from the checkout, hooks that are due, and sources
+/// that do not render.
+fn check_pending(r: &mut Report, paths: &Paths, config: &Config) {
+    let pending = match crate::engine::Engine::load(paths.clone(), config) {
+        Ok(engine) => engine.pending(&[]),
+        Err(err) => {
+            r.fail("apply", format!("{err:#}"), "dotfiles update");
+            return;
+        }
+    };
+    for (target, error) in &pending.problems {
+        r.fail(
             "apply",
-            "the setup questions changed since this config was generated",
-            "dotfiles config (saved answers are kept)",
-        ),
-        (true, Ok(n)) => r.warn(
+            format!("{target} does not render: {error}"),
+            "dotfiles diff",
+        );
+    }
+    let edited = pending.changes.iter().filter(|c| c.edited).count();
+    let behind = pending.changes.len() - edited;
+    if edited > 0 {
+        r.warn(
             "apply",
-            format!("the setup questions changed, and {n} file(s) are not applied"),
-            "dotfiles config (saved answers are kept; applies after)",
-        ),
-        (false, Ok(0)) => r.ok("apply", "everything is applied"),
-        (false, Ok(n)) => r.warn(
+            format!("{edited} file(s) were edited on this machine and differ from the dotfiles"),
+            "dotfiles diff, then move the edit into the dotfiles or: dotfiles apply --force",
+        );
+    }
+    if behind > 0 || !pending.hooks.is_empty() {
+        r.warn(
             "apply",
-            format!("{n} file(s) not applied yet (dotfiles plan lists them)"),
+            format!(
+                "{behind} file(s) not applied yet, {} hook(s) to run (dotfiles plan lists them)",
+                pending.hooks.len()
+            ),
             "dotfiles apply",
-        ),
-        (_, Err(_)) => r.warn(
-            "apply",
-            "could not compute pending changes",
-            "chezmoi diff --use-builtin-diff",
-        ),
+        );
+    } else if edited == 0 && pending.problems.is_empty() {
+        r.ok("apply", "everything is applied");
     }
 }
 
@@ -402,13 +414,13 @@ fn check_python(r: &mut Report) {
         r.warn(
             "python",
             "python3 not found",
-            "chezmoi apply (installs the default Python with uv)",
+            "dotfiles apply --hooks (installs the default Python with uv)",
         );
     } else if (numbers[0], numbers[1]) < (3, 12) {
         r.warn(
             "python",
             format!("python3 is {version}; gcloud components need 3.12+"),
-            "open a new shell, or chezmoi apply (default Python via uv)",
+            "open a new shell, or dotfiles apply --hooks (default Python via uv)",
         );
     } else {
         r.ok(
@@ -423,7 +435,7 @@ fn check_python(r: &mut Report) {
         Ok(p) => r.warn(
             "gcloud",
             format!("CLOUDSDK_PYTHON points at a missing file: {p}"),
-            "chezmoi apply",
+            "dotfiles apply --hooks",
         ),
         Err(_) if on_path("gcloud") => r.warn(
             "gcloud",
@@ -514,7 +526,7 @@ fn check_shadowing(r: &mut Report) {
         r.warn(
             "path",
             format!("installed more than once: {}", shadowed.join("; ")),
-            "remove the stale copy (often an npm global in fnm's Node); chezmoi apply migrates known ones",
+            "remove the stale copy (often an npm global in fnm's Node); dotfiles apply --hooks migrates known ones",
         );
     }
 }

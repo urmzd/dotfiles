@@ -44,18 +44,18 @@ agentspec status                   # Show managed vs unmanaged inventory
 
 ## Editing Agents and Skills
 
-For users of this repo, the **source** for agents and skills lives in chezmoi at `~/.local/share/chezmoi/dot_agents/`. Edit there, then:
+For users of this repo, the **source** for agents and skills lives in the dotfiles checkout under `dot_agents/` (find the checkout with `dotfiles source-path`). Edit there, then:
 
 ```bash
-chezmoi apply    # Deploy to ~/.agents/
+dotfiles apply   # Deploy to ~/.agents/
 agentspec sync   # Re-discover, adopt, and link
 ```
 
-If you maintain agents/skills outside chezmoi (different dotfile manager, no manager at all, or another git repo), `~/.agents/` is still the canonical deployed location. Point your own sync mechanism at it, then run `agentspec sync`.
+If you maintain agents/skills outside the dotfiles checkout (different dotfile manager, no manager at all, or another git repo), `~/.agents/` is still the canonical deployed location. Point your own sync mechanism at it, then run `agentspec sync`.
 
 ## Using Agents in Other Projects
 
-After `chezmoi apply` (or however you populate `~/.agents/`), the agents and skills are available globally. From inside any other project:
+After `dotfiles apply` (or however you populate `~/.agents/`), the agents and skills are available globally. From inside any other project:
 
 ```bash
 # Inside ~/work/some-other-project

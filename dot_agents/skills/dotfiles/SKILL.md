@@ -1,88 +1,101 @@
 ---
 name: dotfiles
-description: "Chezmoi dotfiles conventions and patterns. Use when modifying dotfiles, adding new managed files, working with chezmoi templates, or syncing agent skills and subagents through agentspec. Do NOT use for installing tools, running doctor, or updating a machine through the `dotfiles` CLI; use manage-machine."
-allowed-tools: Read, Grep, Glob, Bash(chezmoi *), Bash(agentspec *)
+description: "Conventions for the dotfiles source tree as applied by the `dotfiles` CLI: file naming, Jinja templates, hooks, modify scripts, ignore and remove lists, the edit loop, and syncing agent skills and subagents through agentspec. Use when modifying dotfiles, adding new managed files, writing templates or hooks, or checking a change before a pull request. Do NOT use for installing tools, running doctor, or updating a machine through the `dotfiles` CLI; use manage-machine. Do NOT use for moving a machine off chezmoi or carrying it across an update with preview and rollback; use migrate-machine."
+allowed-tools: Read, Grep, Glob, Bash(dotfiles *), Bash(agentspec *)
 ---
 
-# Chezmoi Dotfiles Conventions
+# Dotfiles Source Conventions
 
-Chezmoi is a general-purpose dotfile manager. This skill documents naming, templating, and agent-resource patterns that apply to any chezmoi-managed dotfiles repo. Substitute paths to your own chezmoi source directory wherever examples reference `~/.local/share/chezmoi`.
+The `dotfiles` CLI reads the checkout, renders the templates, writes the files into `$HOME`, and runs the hooks. Find the checkout with `dotfiles source-path`. Never hard-code its location: new machines use `~/.dotfiles`, older ones keep `~/.local/share/chezmoi`.
 
 ## File Naming
 
-- `dot_` prefix maps to `.`. Example: `dot_zshrc` becomes `~/.zshrc`.
-- `private_` prefix sets restrictive permissions. Example: `private_dot_ssh/`.
-- `.tmpl` suffix indicates a chezmoi template using Go `text/template`.
-- `run_once_before_` and `run_once_after_` scripts run once during `chezmoi apply`.
-- `run_onchange_` scripts re-run when their content changes.
+| Prefix or suffix | Meaning |
+| --- | --- |
+| `dot_` | Maps to `.`: `dot_zshrc` becomes `~/.zshrc` |
+| `private_` | Owner-only permissions (0600 files, 0700 directories) |
+| `executable_` | Executable file |
+| `empty_` | Keep the file even when it renders empty |
+| `literal_` | Stop parsing prefixes (a target really named `dot_x`) |
+| `modify_` | Modify script, see below |
+| `run_before_`, `run_after_` | Hook that runs on every apply |
+| `run_once_before_`, `run_once_after_` | Hook that runs once per distinct rendered content |
+| `run_onchange_before_`, `run_onchange_after_` | Hook that re-runs when its rendered content changes |
+| `.tmpl` | Render as a template first |
+
+- A hook must say when it runs: `before_` or `after_`.
+- Names that start with `.` are never deployed.
+- The CLI stops with an error on `create_`, `encrypted_`, `exact_`, `external_`, `readonly_`, `remove_`, and `symlink_`.
 
 ## Templates
 
-Templates use Go `text/template` with chezmoi data from `~/.config/chezmoi/chezmoi.toml`:
+Templates are **Jinja** (the `minijinja` crate), not Go templates.
 
-```gotemplate
-{{ .chezmoi.os }}
-{{ .chezmoi.hostname }}
-{{ if eq .chezmoi.os "darwin" }}macOS-specific{{ end }}
+```jinja
+{% if os == "darwin" %}macOS-specific{% endif %}
+{% include "ui.sh" %}
+{{ email | default("") }}
+{## a comment: two hashes, because ${#array[@]} is everyday bash ##}
 ```
 
-Use `{{ .chezmoi.os }}` guards for platform-specific blocks.
+- **Variables:** the config keys (`name`, `email`, `machine`, `packages`, and others), detected values (`os`, `arch`, `home`, `source_dir`, `is_macos`, `is_linux`, `is_work`, `is_personal`, `has_homebrew`), and computed values (`packs`, `catalog`, `skills`, `theme`).
+- **Partials** live in `.dotfiles/templates/`. Pull one in with `{% include "ui.sh" %}`. Read a raw file with `{{ include("path") }}`, relative to the checkout.
+- **Undefined names are errors**, in output and in `if`. Write `{{ x | default("") }}` for a key that may be missing.
+- **Loops do not leak values.** To collect across a loop, use `{% set ns = namespace(items=[]) %}` and `{% set ns.items = ns.items + [x] %}`.
+- **Functions:** `look_path`, `stat`, `join_path`, `output`, `env`. Filters: `quote`, `squote`, `sha256sum`, `b64enc`, `to_json`, `to_toml`.
+- `.dotfiles/ignore` is also a template: one target path or glob per line.
 
-## Structure
+## Hooks
 
-Typical source paths inside a chezmoi repo:
+- Every hook starts with `{% include "bash-modern.sh" %}` and `{% include "ui.sh" %}`, and prints only through `ui_*` helpers.
+- A once or on-change hook re-runs when its **rendered** content changes, so a bumped version pin triggers it.
+- A failed once or on-change hook is not recorded, so the next apply retries it.
+- `dotfiles apply --hooks` runs the every-apply hooks when nothing else is pending. `--no-hooks` or `DOTFILES_NO_HOOKS=1` skips them.
 
-| Source path | Target path | Purpose |
-| ----------- | ----------- | ------- |
-| `dot_config/` | `~/.config/` | App configs such as Neovim, Ghostty, Tmux, and direnv |
-| `dot_zsh/` | `~/.zsh/` | Zsh functions and shell customizations |
-| `dot_agents/` | `~/.agents/` | Cross-tool agent skills and subagents |
-| `dot_agents/skills/` | `~/.agents/skills/` | Portable agent skills |
-| `dot_agents/agents/` | `~/.agents/agents/` | Agent personas and subagents |
-| `dot_codex/` | `~/.codex/` | Codex config, profiles, and agents |
-| `dot_claude/` | `~/.claude/` | Claude Code config and project-scoped skills |
-| `Brewfile.tmpl` | generated Brewfile | Homebrew package source of truth |
-| `run_onchange_after_install-*.sh.tmpl` | chezmoi script | Pinned upstream installers |
+## Modify Scripts
 
-## Workflow
+A `modify_` script reads the live file on stdin and prints the new content. Print nothing to leave the file alone. Merge into co-owned config files and let live values win: never overwrite them.
 
-1. Edit source files in the chezmoi source directory. Run `chezmoi source-path` to find it.
-2. Preview changes with `chezmoi diff`.
-3. Apply changes with `chezmoi apply`.
-4. Track existing home files with `chezmoi add <file>`.
+## Ignore and Remove
+
+- `.dotfiles/ignore` lists targets to skip, for example skills of deselected skill packs.
+- `.dotfiles/remove` is a plain list of target paths to delete.
+
+## Edit Loop
+
+1. Edit the file in the checkout, or run `dotfiles edit <file>` (no argument opens the whole checkout).
+2. Run `dotfiles diff` (optionally `dotfiles diff ~/.zshrc`) to preview.
+3. Run `dotfiles render <dir>` to write every rendered file and hook into `<dir>` and read the output.
+4. Run `dotfiles apply`. It asks first; `--yes` skips the question.
+5. Run `dotfiles track <file>` to start managing an existing file from `$HOME`.
+
+An apply keeps files that were hand-edited on the machine and warns. `--force` replaces them. The previous version of every replaced or removed file is saved to `~/.local/state/dotfiles/backups/<run>/`. Make an edit permanent by putting it in the checkout.
+
+## Checks Before a Pull Request
+
+```sh
+.github/scripts/check.sh   # render personal and work machines, bash -n every hook, lint shell
+cd cli && cargo fmt --all -- --check && cargo clippy --all-targets -- -D warnings && cargo test
+```
 
 ## Agent Resources
 
 - **Agents** live in `dot_agents/agents/*.md` and define how to think.
 - **Skills** live in `dot_agents/skills/*/SKILL.md` and define what to do.
-- Both deploy to `~/.agents/` and are linked into tools with `agentspec`.
-- Edit the chezmoi source, not deployed copies under `~/.agents/`.
-
-## Managing Resources
-
-Use `agentspec` for skills and agents:
+- Both deploy to `~/.agents/`. Edit the checkout, not the deployed copies.
+- The `run_after_sync-agent-resources.sh.tmpl` hook adopts, verifies, and links them with `agentspec` on every apply.
 
 ```sh
-agentspec manage add "$(chezmoi source-path)/dot_agents" --all-tools
 agentspec manage validate dot_agents/skills/<name>/SKILL.md
 agentspec manage validate dot_agents/agents/<name>.md
-agentspec manage verify --accept --name <name>
-agentspec sync --fast
 agentspec status
 ```
 
-After editing a local skill or agent:
-
-1. Run `chezmoi apply ~/.agents`.
-2. Run `agentspec manage add "$(chezmoi source-path)/dot_agents" --all-tools`.
-3. Run `agentspec manage verify --accept --name <name>` for each changed local resource.
-4. Run `agentspec sync --fast`.
+After editing a skill or agent: run `dotfiles apply`, then `agentspec status`.
 
 ## Gotchas
 
-- Do not edit deployed copies under `~/.agents/skills/` or `~/.agents/agents/`; chezmoi overwrites them.
-- Do not hard-code one user's source path in reusable docs. Use `chezmoi source-path`.
+- Do not edit deployed copies under `~/.agents/skills/` or `~/.agents/agents/`; the next apply replaces them.
 - When a new skill exists in `dot_agents/skills/` but appears unmanaged, adopt it with `agentspec manage add <name> --all-tools`.
-- Use `private_` for sensitive configs. Do not manage SSH keys, API keys, or tokens in chezmoi.
-- When `diff.command` is an editor such as `nvim`, `chezmoi diff` hangs without a TTY (agents, CI, captured output). Pass `--use-builtin-diff`.
-- On a fresh Mac, `#!/usr/bin/env bash` scripts run under `/bin/bash` 3.2 until Homebrew installs bash 5. Check rendered scripts with `/bin/bash -n`; 3.2 misparses a heredoc inside `$(...)` when the text contains parentheses.
+- Use `private_` for sensitive configs. Do not manage SSH keys, API keys, or tokens.
+- On a fresh Mac, `#!/usr/bin/env bash` hooks run under `/bin/bash` 3.2 until Homebrew installs bash 5. Check rendered hooks with `/bin/bash -n`; 3.2 misparses a heredoc inside `$(...)`.

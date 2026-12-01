@@ -8,8 +8,8 @@
 #   - pack tools         -> <pack>/Brewfile (each optional pack, appended at install time)
 #   - Python / Rust      -> uv / rustup (curl-installed in run_once_before_install-packages-v2.sh.tmpl)
 #
-# Optional packages come from catalog.toml: the ids listed in [data].packages
-# (local chezmoi.toml, edited with `dotfiles package`) are rendered at the end
+# Optional packages come from catalog.toml: the ids listed in `packages`
+# (~/.config/dotfiles/config.toml, edited with `dotfiles package`) are rendered at the end
 # of this file. `pkg_exclude` drops individual packages by name at install time.
 
 # Core CLI
@@ -23,7 +23,6 @@ brew "jq"
 brew "yq"
 brew "just"
 brew "direnv"
-brew "chezmoi"
 brew "tmux"
 brew "gnupg"
 brew "pinentry-mac"  # GUI passphrase prompt so commit signing works without a TTY (editors, agents)
@@ -33,11 +32,11 @@ brew "tealdeer"
 brew "coreutils"  # Provides gls/gdircolors used in dot_zshrc.tmpl color setup
 brew "reattach-to-user-namespace"  # tmux clipboard integration on macOS
 
-{{- if .use_secrets }}
+{%- if use_secrets %}
 
 # Secrets
 cask "1password-cli"  # `op` CLI; pairs with manage-secrets skill (1Password desktop app needed for biometric unlock)
-{{- end }}
+{%- endif %}
 
 # Runtimes / language tooling
 brew "fnm"            # Node version manager
@@ -60,32 +59,31 @@ brew "gettext"  # GNU internationalization and localization support
 # Terminal: ghostty (installed outside Homebrew)
 
 # Optional packages selected from catalog.toml, plus required pack entries
-{{- $selected := get . "packages" | default list }}
-{{- range (includeTemplate "catalog" . | fromJson).package }}
-{{-   if and (or (has .id $selected) (get . "required")) (or (get . "brew") (get . "cask") (get . "npm") (get . "uv")) }}
+{%- for p in catalog.package %}
+{%- if (p.id in packages or p.required | default(false)) and (p.brew | default([]) or p.cask | default([]) or p.npm | default([]) or p.uv | default([])) %}
 
-# {{ .name }} ({{ .id }}): {{ .description }}
-{{-     range (get . "tap" | default list) }}
-tap {{ . | quote }}
-{{-     end }}
-{{-     range (get . "brew" | default list) }}
-brew {{ . | quote }}
-{{-     end }}
-{{-     $adopt := get . "adopt" }}
-{{-     $apps := get . "apps" | default dict }}
-{{-     range (get . "cask" | default list) }}
-{{-       $app := get $apps . | default "" }}
-{{-       if and $app (or (stat (joinPath "/Applications" $app)) (stat (joinPath $.chezmoi.homeDir "Applications" $app))) }}
-# cask {{ . | quote }}: {{ $app }} is already installed (outside Homebrew); skipped
-{{-       else }}
-cask {{ . | quote }}{{ if $adopt }}, args: { adopt: true }{{ end }}
-{{-       end }}
-{{-     end }}
-{{-     range (get . "npm" | default list) }}
-npm {{ . | quote }}
-{{-     end }}
-{{-     range (get . "uv" | default list) }}
-uv {{ . | quote }}
-{{-     end }}
-{{-   end }}
-{{- end }}
+# {{ p.name }} ({{ p.id }}): {{ p.description }}
+{%- for item in p.tap | default([]) %}
+tap {{ item | quote }}
+{%- endfor %}
+{%- for item in p.brew | default([]) %}
+brew {{ item | quote }}
+{%- endfor %}
+{%- set adopt = p.adopt | default(false) %}
+{%- set apps = p.apps | default({}) %}
+{%- for item in p.cask | default([]) %}
+{%- set app = apps[item] | default("") %}
+{%- if app and (stat(join_path("/Applications", app)) or stat(join_path(home, "Applications", app))) %}
+# cask {{ item | quote }}: {{ app }} is already installed (outside Homebrew); skipped
+{%- else %}
+cask {{ item | quote }}{% if adopt %}, args: { adopt: true }{% endif %}
+{%- endif %}
+{%- endfor %}
+{%- for item in p.npm | default([]) %}
+npm {{ item | quote }}
+{%- endfor %}
+{%- for item in p.uv | default([]) %}
+uv {{ item | quote }}
+{%- endfor %}
+{%- endif %}
+{%- endfor %}

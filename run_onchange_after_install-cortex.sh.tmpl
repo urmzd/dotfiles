@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-{{ includeTemplate "bash-modern.sh" . }}
+{% include "bash-modern.sh" %}
 # Install Snowflake Cortex Code CLI pinned to a specific upstream version.
-# Bump CORTEX_VERSION below and `chezmoi apply` to upgrade.
+# Bump CORTEX_VERSION below and `dotfiles apply` to upgrade.
 #
 # Why not the upstream `curl ... | sh` installer?
 #   1. It always tracks moving channel head. No `--version` argument.
@@ -9,13 +9,13 @@
 #      collides with the dotfiles owning shell wiring.
 # Same shape as run_onchange_after_install-cloud-clis.sh.tmpl.
 #
-# Gated on the install_cortex chezmoi feature flag. No-op if false or unset.
-{{- if hasKey . "install_cortex" -}}
-{{ if .install_cortex -}}
+# Gated on the install_cortex setting. No-op if false or unset.
+{%- if install_cortex is defined -%}
+{% if install_cortex -%}
 set -euo pipefail
-{{ includeTemplate "ui.sh" . }}
+{% include "ui.sh" %}
 ui_section "Cortex Code CLI"
-trap 'ui_fail "stopped at line $LINENO"; ui_hint "fix the cause, then rerun: chezmoi apply"' ERR
+trap 'ui_fail "stopped at line $LINENO"; ui_hint "fix the cause, then rerun: dotfiles apply --hooks"' ERR
 
 # Version pin: bump to upgrade. Find current channel heads at:
 #   https://sfc-repo.snowflakecomputing.com/cortex-code-cli/a4643c4278/stable_version.txt
@@ -27,19 +27,19 @@ S3_BASE="https://sfc-repo.snowflakecomputing.com/cortex-code-cli/a4643c4278"
 
 mkdir -p "$LOCAL_BIN"
 
-{{- if .is_macos }}
-  {{- if eq .chezmoi.arch "arm64" }}
+{%- if is_macos %}
+  {%- if arch == "arm64" %}
 CORTEX_OS="darwin"; CORTEX_ARCH="arm64"
-  {{- else }}
+  {%- else %}
 CORTEX_OS="darwin"; CORTEX_ARCH="amd64"
-  {{- end }}
-{{- else if .is_linux }}
-  {{- if eq .chezmoi.arch "arm64" }}
+  {%- endif %}
+{%- elif is_linux %}
+  {%- if arch == "arm64" %}
 CORTEX_OS="linux"; CORTEX_ARCH="arm64"
-  {{- else }}
+  {%- else %}
 CORTEX_OS="linux"; CORTEX_ARCH="amd64"
-  {{- end }}
-{{- end }}
+  {%- endif %}
+{%- endif %}
 
 installed_cortex=""
 if [[ -x "${LOCAL_BIN}/cortex" && -d "${CORTEX_HOME}" ]]; then
@@ -108,5 +108,5 @@ mv "$extracted" "$CORTEX_HOME"
 ln -sf "${CORTEX_HOME}/cortex" "${LOCAL_BIN}/cortex"
 
 ui_ok "installed cortex ${CORTEX_VERSION}"
-{{- end }}
-{{- end }}
+{%- endif %}
+{%- endif %}

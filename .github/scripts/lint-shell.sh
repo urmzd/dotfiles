@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Shell compatibility gate for every script this repo ships.
 #
-# Usage: lint-shell.sh <chezmoi-config>     (called by check.sh per machine)
+# Usage: lint-shell.sh <render-dir> <managed.json>
+#   (called by check.sh per machine and platform, with the output of
+#   `dotfiles render <render-dir>` and `dotfiles --format json managed`)
 #
 # The floor is bash 3.2: `#!/usr/bin/env bash` resolves to macOS's /bin/bash
-# on a fresh Mac, before Homebrew installs bash 5. .chezmoitemplates/
+# on a fresh Mac, before Homebrew installs bash 5. .dotfiles/templates/
 # bash-modern.sh switches to a newer bash when one exists, so every script
 # must still work on 3.2 itself. This script enforces that:
 #   1. parse each rendered script with the shell that will run it
@@ -15,7 +17,8 @@
 #      empty and an existing target, and require valid, key-preserving output
 set -euo pipefail
 
-cfg="${1:?usage: lint-shell.sh <chezmoi-config>}"
+rendered="${1:?usage: lint-shell.sh <render-dir> <managed.json>}"
+managed="${2:?usage: lint-shell.sh <render-dir> <managed.json>}"
 src="$(cd "$(dirname "$0")/../.." && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -25,19 +28,31 @@ floor=bash
 failures=0
 fail() { printf '  ✗ %s\n' "$*" >&2; failures=$((failures + 1)); }
 
+# The rendered copy of a managed source file; a file the tree does not deploy
+# (install.sh, pack-template/) is checked as it is. Returns 2 for a source
+# that renders to nothing on this platform: there is nothing to check.
 render() { # <source file> <output>
-    case "$1" in
-        *.tmpl | run_* | .chezmoitemplates/*) chezmoi --config "$cfg" --source "$src" execute-template <"$src/$1" >"$2" ;;
-        *) cp "$src/$1" "$2" ;;
-    esac
+    local out
+    out="$(jq -r --arg s "$1" 'first(.[] | select(.source == $s) | .rendered) // empty' "$managed")"
+    if [ -n "$out" ]; then
+        [ -f "$rendered/$out" ] || return 2
+        cp "$rendered/$out" "$2"
+    else
+        case "$1" in
+            *.tmpl) return 2 ;; # not deployed on this machine type
+            *) cp "$src/$1" "$2" ;;
+        esac
+    fi
 }
 
 # Constructs bash 3.2 lacks or misparses. Comment lines are skipped. The last
 # pattern is a heredoc (<<EOF, not a <<< here-string) inside $(...).
 bash4='(declare|local|typeset) -[A-Za-z]*[An]\b|\bmapfile\b|\breadarray\b|\$\{[A-Za-z_][A-Za-z0-9_]*(,,|\^\^|,|\^)\}|\|&|&>>|\[\[ -v |\bwait -n\b|\bcoproc\b|globstar|\$\([^)]*<<-?[[:space:]]*'"[\"']?"'[A-Za-z_]'
 
+# Partials (.dotfiles/templates/*.sh) are checked inside every hook that
+# includes them.
 files=$(cd "$src" && git ls-files |
-    grep -vE '^(cli|\.github)/' |
+    grep -vE '^(cli|\.github|\.dotfiles)/' |
     grep -E '(^|/)(run_|modify_)|\.sh(\.tmpl)?$|\.zsh(\.tmpl)?$|(^|/)dot_z(shrc|shenv|profile)')
 
 # Split file lists on newlines only: managed paths can contain spaces
@@ -47,7 +62,10 @@ IFS=$'\n'
 count=0
 for f in $files; do
     out="$work/$(printf '%s' "$f" | tr '/' '_')"
-    if ! render "$f" "$out" 2>"$out.err"; then
+    rc=0
+    render "$f" "$out" 2>"$out.err" || rc=$?
+    [ "$rc" -eq 2 ] && continue
+    if [ "$rc" -ne 0 ]; then
         fail "$f: render failed: $(head -1 "$out.err")"
         continue
     fi
@@ -97,7 +115,7 @@ echo "  ✓ $count scripts parse under their shells (bash floor: $("$floor" -c '
 modify_count=0
 for f in $(printf '%s\n' $files | grep -E '(^|/)modify_'); do
     script="$work/run.sh"
-    render "$f" "$script"
+    render "$f" "$script" || continue
     case "$f" in
         *.json*) existing='{"zz_live_key": 1}'
                  valid() { jq -e '.' >/dev/null 2>&1 <"$1"; }
@@ -111,8 +129,8 @@ for f in $(printf '%s\n' $files | grep -E '(^|/)modify_'); do
     if ! printf '' | DOTFILES_BASH_FLOOR=1 "$floor" "$script" >"$work/empty.out" 2>"$work/err"; then
         fail "$f: failed on an empty target under bash 3.2: $(head -1 "$work/err")"
     elif [ -s "$work/empty.out" ] && ! valid "$work/empty.out"; then
-        # Empty output for an empty target is fine (chezmoi then writes no
-        # file; e.g. the Docker merge passes through on Linux without brew).
+        # Empty output for an empty target is fine (e.g. the Docker merge
+        # passes through on Linux without brew).
         fail "$f: invalid output on an empty target"
     fi
     if ! printf '%s' "$existing" | DOTFILES_BASH_FLOOR=1 "$floor" "$script" >"$work/live.out" 2>"$work/err"; then

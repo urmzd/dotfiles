@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-{{ includeTemplate "bash-modern.sh" . }}
+{% include "bash-modern.sh" %}
 # Node for npm-based packages, plus one-time migrations from the old
 # hardcoded AI CLI installer. The AI CLIs themselves are catalog packages
 # (category "agents"): Homebrew casks/formulae via the Brewfile, installer
@@ -7,7 +7,7 @@
 #
 # Runs every apply and is silent unless something needs doing.
 set -u
-{{ includeTemplate "ui.sh" . }}
+{% include "ui.sh" %}
 
 shown=0
 say() { [ "$shown" -eq 1 ] || { ui_section "Node and npm"; shown=1; }; }
@@ -19,7 +19,7 @@ if command -v fnm >/dev/null 2>&1; then
     if ! fnm list 2>/dev/null | grep -q default; then
         say
         ui_run "installed Node LTS via fnm" sh -c 'fnm install --lts && fnm default lts-latest' ||
-            ui_hint "npm-based packages wait for Node; rerun: chezmoi apply"
+            ui_hint "npm-based packages wait for Node; rerun: dotfiles apply --hooks"
     fi
     fnm use default >/dev/null 2>&1 || true
 fi
@@ -53,7 +53,7 @@ fi
 # (~/.local/bin/codex, self-updating). The old Homebrew cask and npm copies
 # come first on PATH and shadow it, so remove them once it is present.
 if [ -x "$HOME/.local/bin/codex" ]; then
-{{- if .is_macos }}
+{%- if is_macos %}
     if command -v brew >/dev/null 2>&1 && brew list --cask codex >/dev/null 2>&1; then
         say
         if brew uninstall --cask codex >/dev/null 2>&1; then
@@ -63,7 +63,7 @@ if [ -x "$HOME/.local/bin/codex" ]; then
             ui_hint "remove it by hand: brew uninstall --cask codex"
         fi
     fi
-{{- end }}
+{%- endif %}
     for prefix in "$HOME/.local/npm" "${FNM_DIR:-$HOME/.local/share/fnm}"/node-versions/*/installation; do
         if [ -d "$prefix/lib/node_modules/@openai/codex" ]; then
             say
@@ -74,7 +74,7 @@ if [ -x "$HOME/.local/bin/codex" ]; then
     done
 fi
 
-{{- if .is_macos }}
+{%- if is_macos %}
 
 # One-time migration: Copilot moved from npm to a Homebrew cask. npm copies in
 # fnm's per-Node globals come first on PATH and shadow the cask (and vanish on
@@ -108,5 +108,5 @@ if [ -x "$HOME/.opencode/bin/opencode" ] && brew list --formula opencode >/dev/n
         ui_warn "could not remove the Homebrew opencode; two copies stay on PATH"
     fi
 fi
-{{- end }}
+{%- endif %}
 exit 0
