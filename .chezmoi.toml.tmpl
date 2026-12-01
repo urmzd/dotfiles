@@ -97,6 +97,29 @@
 {{-   end -}}
 {{-   $use_secrets = promptBoolOnce . "use_secrets" "Use age encryption + 1Password CLI for secrets (y/n)" false -}}
 {{- end -}}
+{{- /* Packs the dotfiles catalog offers ([[pack]]): asked one by one on first */}}
+{{- /* init. A "no" is kept in declined_packs; pack catalogs' offers are asked */}}
+{{- /* by the dotfiles CLI once the packs are fetched.                          */}}
+{{- $declined_packs := get . "declined_packs" | default list -}}
+{{- /* Packs allowed with --allow-dangerous though not from the user or     */}}
+{{- /* their GitHub orgs. A config from before the key keeps every pack it   */}}
+{{- /* lists; a first init starts empty, unless install.sh got              */}}
+{{- /* --allow-dangerous for its --pack list.                                */}}
+{{- $allowed_packs := list -}}
+{{- if hasKey . "allowed_packs" -}}
+{{-   $allowed_packs = .allowed_packs -}}
+{{- else if or (hasKey . "packs") $legacy_pack (env "DOTFILES_ALLOW_DANGEROUS") -}}
+{{-   $allowed_packs = $packs -}}
+{{- end -}}
+{{- if $ask_packs -}}
+{{-   range (get (include "catalog.toml" | fromToml) "pack" | default list) -}}
+{{-     if promptBool (printf "Add pack %s: %s (y/n)" .name .description) false -}}
+{{-       $packs = append $packs .spec -}}
+{{-     else -}}
+{{-       $declined_packs = append $declined_packs .id -}}
+{{-     end -}}
+{{-   end -}}
+{{- end -}}
 {{- /* SSH signing is never prompted; set ssh_signing_key in chezmoi.toml to use it. */}}
 {{- $ssh_signing_key := get . "ssh_signing_key" | default "" -}}
 
@@ -176,6 +199,12 @@ encryption = "age"
     # Packs (company, team, personal overlays), stacked in order: git URL,
     # URL//folder, or local folder. Edit with `dotfiles pack`.
     packs = [{{ range $i, $p := $packs }}{{ if $i }}, {{ end }}{{ $p | quote }}{{ end }}]
+    # Offered packs ([[pack]] in a catalog) answered "no"; offered again by
+    # `dotfiles pack add` with no specs.
+    declined_packs = {{ $declined_packs | uniq | toToml }}
+    # Packs not from you, your GitHub orgs, or a local folder are ignored
+    # unless listed here (`dotfiles pack add --allow-dangerous <spec>`).
+    allowed_packs = {{ $allowed_packs | uniq | toToml }}
     # Color theme for Ghostty, Neovim, tmux, and dotfiles output: a name from
     # themes/ or a pack; empty follows the last pack theme, else cyberdream.
     # Change with `dotfiles theme set <name>`.

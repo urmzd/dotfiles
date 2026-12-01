@@ -8,7 +8,7 @@ use anyhow::{Context, Result, bail};
 use inquire::{Confirm, InquireError, MultiSelect};
 use serde_json::json;
 
-use crate::catalog::{Bundle, Catalog, Package};
+use crate::catalog::{Bundle, Catalog, PackOffer, Package};
 use crate::chezmoi::{self, Config, Paths};
 use crate::migrate;
 use crate::state::{self, Inventory, Managed, Plan};
@@ -520,7 +520,8 @@ fn tag(p: &Package) -> String {
 
 pub fn pack_list(ctx: &Ctx) -> Result<Outcome> {
     let (paths, catalog, config) = load()?;
-    let packs = config.packs(&paths.home);
+    let packs = config.all_packs(&paths.home);
+    let owners = config.trusted_owners(&paths.home);
     let status = |spec: &str| catalog.packs.iter().find(|c| c.spec == spec);
     if ctx.format == Format::Json {
         let data: Vec<_> = packs
@@ -537,7 +538,9 @@ pub fn pack_list(ctx: &Ctx) -> Result<Outcome> {
                     .unwrap_or_default();
                 json!({
                     "spec": p.spec, "dir": p.dir, "url": p.url, "present": p.dir.is_dir(),
+                    "trusted": config.trusts(&p.spec, &owners),
                     "adds": c.map(|c| c.added.clone()).unwrap_or_default(),
+                    "offers": c.map(|c| c.offered.clone()).unwrap_or_default(),
                     "skipped": skipped,
                     "error": c.and_then(|c| c.error.clone()),
                 })
@@ -553,6 +556,10 @@ pub fn pack_list(ctx: &Ctx) -> Result<Outcome> {
     }
     for (i, p) in packs.iter().enumerate() {
         let head = format!("{}. {}", i + 1, p.spec);
+        if !config.trusts(&p.spec, &owners) {
+            warn_untrusted(&p.spec, &owners);
+            continue;
+        }
         if !p.dir.is_dir() {
             ui::warn(&format!("{head}  not fetched yet"));
             ui::hint(if p.url.is_some() {
@@ -585,35 +592,425 @@ pub fn pack_list(ctx: &Ctx) -> Result<Outcome> {
             format!("adds {}", adds.join(", "))
         };
         ui::ok(&format!("{head}  {}", ui::dim(&detail)));
+        if !c.offered.is_empty() {
+            ui::hint(&format!("offers packs: {}", c.offered.join(", ")));
+        }
         if !c.skipped.is_empty() {
             ui::hint(&format!("skipped: {}", crate::doctor::taken(&c.skipped)));
         }
     }
+    offer_packs(ctx, false, false)?;
     Ok(Outcome::Done)
 }
 
-pub fn pack_add(ctx: &Ctx, specs: Vec<String>) -> Result<Outcome> {
+pub fn pack_add(ctx: &Ctx, specs: Vec<String>, allow_dangerous: bool) -> Result<Outcome> {
+    if specs.is_empty() {
+        return pick_offers(ctx, allow_dangerous);
+    }
+    add_packs(ctx, specs, &[], allow_dangerous)
+}
+
+// ---- Pack trust -------------------------------------------------------------------
+//
+// A pack runs code on the machine: its env.zsh in every shell, its Brewfile,
+// and its catalog installers. Only packs from the signed-in GitHub account,
+// its orgs, or a local folder take effect. Any other pack needs an explicit
+// --allow-dangerous, which records its spec in `allowed_packs`.
+
+/// Write the signed-in gh account and its orgs to `OWNERS_FILE`. Keeps the
+/// old file when gh is missing, signed out, or offline.
+fn refresh_owners(home: &std::path::Path) {
+    let run = |args: &[&str]| {
+        Command::new("gh")
+            .args(args)
+            .stderr(std::process::Stdio::null())
+            .output()
+            .ok()
+            .filter(|o| o.status.success())
+            .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+    };
+    let Some(user) = run(&["api", "user", "--jq", ".login"]) else {
+        return;
+    };
+    let orgs = run(&["api", "user/orgs", "--paginate", "--jq", ".[].login"]).unwrap_or_default();
+    let path = home.join(chezmoi::OWNERS_FILE);
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let _ = std::fs::write(path, format!("{}\n{}", user.trim(), orgs));
+}
+
+/// Add `specs` to `allowed_packs`. A config from before the key trusted every
+/// pack it listed, so the first write seeds it with the current list.
+fn allow_packs(home: &std::path::Path, config: &mut Config, specs: &[String]) -> Result<()> {
+    let mut allowed = if config.has_data("allowed_packs") {
+        config.data_list("allowed_packs")
+    } else {
+        config.pack_specs(home)
+    };
+    for s in specs {
+        if !allowed.contains(s) {
+            allowed.push(s.clone());
+        }
+    }
+    config.set_data_list("allowed_packs", &allowed)
+}
+
+fn warn_untrusted(spec: &str, owners: &[String]) {
+    let from = chezmoi::github_owner(spec).map_or_else(
+        || "a host whose owner cannot be checked".to_string(),
+        |o| format!("GitHub account `{o}`"),
+    );
+    ui::warn(&format!(
+        "{spec}: from {from}, not you or your orgs ({}); ignored",
+        if owners.is_empty() {
+            "unknown: sign in with dotfiles identity".into()
+        } else {
+            owners.join(", ")
+        }
+    ));
+    ui::hint(&format!(
+        "it would run code on this machine; review it, then: dotfiles pack add --allow-dangerous {spec}"
+    ));
+}
+
+/// Append `specs` to the pack list (skipping ones already there), clear
+/// `undecline` from `declined_packs`, fetch and apply, then ask about any
+/// packs the new ones offer. Untrusted specs are refused unless
+/// `allow_dangerous`; with it they are recorded in `allowed_packs`, including
+/// ones already in the list (that is how an ignored pack is turned on).
+fn add_packs(
+    ctx: &Ctx,
+    specs: Vec<String>,
+    undecline: &[String],
+    allow_dangerous: bool,
+) -> Result<Outcome> {
     let (paths, _, mut config) = load()?;
+    refresh_owners(&paths.home);
+    let owners = config.trusted_owners(&paths.home);
     let mut list = config.pack_specs(&paths.home);
-    let new: Vec<String> = specs
-        .into_iter()
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty() && !list.contains(s))
-        .collect();
-    if new.is_empty() {
-        ui::skip("already in the pack list");
+    let have: Vec<chezmoi::Pack> = config.all_packs(&paths.home);
+    let (mut new, mut allow, mut refused) = (Vec::new(), Vec::new(), 0);
+    for s in specs.into_iter().map(|s| s.trim().to_string()) {
+        if s.is_empty() || new.contains(&s) {
+            continue;
+        }
+        let dir = chezmoi::Pack::parse(&s, &paths.home).dir;
+        let listed = have.iter().find(|p| p.dir == dir).map(|p| p.spec.clone());
+        let spec = listed.clone().unwrap_or_else(|| s.clone());
+        if !config.trusts(&spec, &owners) {
+            if !allow_dangerous {
+                if refused == 0 {
+                    ui::section("Packs");
+                }
+                warn_untrusted(&spec, &owners);
+                refused += 1;
+                continue;
+            }
+            allow.push(spec.clone());
+        }
+        if listed.is_none() {
+            new.push(s);
+        }
+    }
+    if new.is_empty() && allow.is_empty() {
+        if refused == 0 {
+            ui::skip("already in the pack list");
+        }
         return Ok(Outcome::NoChange);
     }
     ui::section("Packs");
     for s in &new {
         ui::change('+', s);
     }
+    for s in &allow {
+        ui::warn(&format!(
+            "{s}: allowed with --allow-dangerous; it runs code on this machine"
+        ));
+    }
     if ctx.dry_run {
         ui::skip("dry run; nothing saved");
         return Ok(Outcome::Done);
     }
+    if !undecline.is_empty() {
+        let declined: Vec<String> = config
+            .data_list("declined_packs")
+            .into_iter()
+            .filter(|id| !undecline.contains(id))
+            .collect();
+        config.set_data_list("declined_packs", &declined)?;
+    }
+    if !allow.is_empty() {
+        allow_packs(&paths.home, &mut config, &allow)?;
+    }
     list.extend(new);
-    save_packs(&paths, &mut config, &list)
+    save_packs(&paths, &mut config, &list)?;
+    offer_packs(ctx, true, allow_dangerous)?;
+    Ok(Outcome::Done)
+}
+
+/// `dotfiles pack add` with no specs: pick from every offered pack not yet
+/// added, declined ones included.
+fn pick_offers(ctx: &Ctx, allow_dangerous: bool) -> Result<Outcome> {
+    let (paths, catalog, config) = load()?;
+    let packs = config.all_packs(&paths.home);
+    let offers = catalog.pending_offers(&packs, &[], &paths.home);
+    if offers.is_empty() {
+        ui::skip("no pack offers left");
+        ui::hint(
+            "find community packs: dotfiles pack search; or add by spec: dotfiles pack add <spec>",
+        );
+        return Ok(Outcome::NoChange);
+    }
+    require_tty("the pack picker (or pass specs: dotfiles pack add <spec>...)")?;
+    let choices: Vec<OfferChoice> = offers.iter().map(|&o| OfferChoice(o)).collect();
+    let picked = MultiSelect::new("Add packs", choices)
+        .with_formatter(&|picked| format!("{} selected", picked.len()))
+        .with_help_message("space to toggle, enter to add, esc to cancel")
+        .prompt()?;
+    if picked.is_empty() {
+        ui::skip("nothing picked");
+        return Ok(Outcome::NoChange);
+    }
+    let ids: Vec<String> = picked.iter().map(|c| c.0.id.clone()).collect();
+    let specs = picked.iter().map(|c| c.0.spec.clone()).collect();
+    add_packs(ctx, specs, &ids, allow_dangerous)
+}
+
+/// GitHub topic that marks a repo as a community pack.
+pub const PACK_TOPIC: &str = "dotfiles-pack";
+
+#[derive(serde::Deserialize, serde::Serialize)]
+struct RepoHit {
+    full_name: String,
+    description: Option<String>,
+    stargazers_count: u64,
+    html_url: String,
+}
+
+/// One community pack in the search picker: owner/repo, stars, description.
+struct HitChoice<'a>(&'a RepoHit);
+
+impl fmt::Display for HitChoice<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let desc = self.0.description.as_deref().unwrap_or("");
+        write!(
+            f,
+            "{}  {}  {}",
+            self.0.full_name,
+            ui::dim(&format!("★{}", self.0.stargazers_count)),
+            ui::dim(desc)
+        )
+    }
+}
+
+/// `dotfiles pack search [words]`: GitHub repos with the `dotfiles-pack`
+/// topic, most stars first, marked when added or untrusted. With a terminal,
+/// pick trusted ones to add (untrusted ones too with --allow-dangerous).
+pub fn pack_search(ctx: &Ctx, words: Vec<String>, allow_dangerous: bool) -> Result<Outcome> {
+    let q = format!("topic:{PACK_TOPIC} {}", words.join(" "));
+    let out = Command::new("gh")
+        .args(["api", "-X", "GET", "search/repositories"])
+        .args([
+            "-f",
+            &format!("q={}", q.trim()),
+            "-f",
+            "sort=stars",
+            "-f",
+            "per_page=30",
+        ])
+        .args(["--jq", ".items"])
+        .output()
+        .context("running gh (install it, then sign in: dotfiles identity)")?;
+    if !out.status.success() {
+        let err = String::from_utf8_lossy(&out.stderr);
+        bail!(
+            "GitHub search failed: {}; sign gh in: dotfiles identity",
+            err.lines().next().unwrap_or("no output").trim()
+        );
+    }
+    let hits: Vec<RepoHit> = serde_json::from_slice(&out.stdout).context("reading gh output")?;
+    let (paths, _, config) = load()?;
+    refresh_owners(&paths.home);
+    let owners = config.trusted_owners(&paths.home);
+    let have: Vec<PathBuf> = config
+        .all_packs(&paths.home)
+        .into_iter()
+        .map(|p| p.dir)
+        .collect();
+    let added = |h: &RepoHit| have.contains(&chezmoi::Pack::parse(&h.full_name, &paths.home).dir);
+    let trusted = |h: &RepoHit| config.trusts(&h.full_name, &owners);
+    if ctx.format == Format::Json {
+        let data: Vec<_> = hits
+            .iter()
+            .map(|h| {
+                json!({
+                    "spec": h.full_name, "url": h.html_url, "description": h.description,
+                    "stars": h.stargazers_count, "added": added(h), "trusted": trusted(h),
+                })
+            })
+            .collect();
+        println!("{}", serde_json::to_string_pretty(&data)?);
+        return Ok(Outcome::Done);
+    }
+    ui::section(&format!("Community packs (GitHub topic {PACK_TOPIC})"));
+    if hits.is_empty() {
+        ui::skip("none found");
+        ui::hint(&format!(
+            "publish one: add the `{PACK_TOPIC}` topic to a pack repo"
+        ));
+        return Ok(Outcome::NoChange);
+    }
+    let addable = |h: &RepoHit| !added(h) && (allow_dangerous || trusted(h));
+    let fresh: Vec<&RepoHit> = hits.iter().filter(|h| addable(h)).collect();
+    if ctx.dry_run || !std::io::stdin().is_terminal() || fresh.is_empty() {
+        for h in &hits {
+            let line = HitChoice(h).to_string();
+            if added(h) {
+                ui::ok(&format!("{line}  {}", ui::dim("(added)")));
+            } else if trusted(h) {
+                ui::skip(&line);
+            } else {
+                ui::skip(&format!("{line}  {}", ui::dim("(not you or your orgs)")));
+            }
+        }
+        ui::hint(
+            "add one: dotfiles pack add <owner/repo> (add --allow-dangerous for packs not from you or your orgs)",
+        );
+        return Ok(Outcome::Done);
+    }
+    let hidden = hits.iter().filter(|h| !added(h) && !addable(h)).count();
+    if hidden > 0 {
+        ui::skip(&format!(
+            "{hidden} packs not from you or your orgs are hidden; show them with --allow-dangerous"
+        ));
+    }
+    let choices: Vec<HitChoice> = fresh.iter().map(|&h| HitChoice(h)).collect();
+    let picked = MultiSelect::new("Add community packs", choices)
+        .with_page_size(15)
+        .with_formatter(&|picked| format!("{} selected", picked.len()))
+        .with_help_message("type to search, space to toggle, enter to add, esc to cancel")
+        .prompt()?;
+    if picked.is_empty() {
+        ui::skip("nothing picked");
+        return Ok(Outcome::NoChange);
+    }
+    ui::warn("packs run their env.zsh in every shell and install their Brewfile and catalog");
+    for c in &picked {
+        ui::hint(&format!("review first: {}", c.0.html_url));
+    }
+    if !confirm("Add these packs?", false)? {
+        ui::skip("cancelled; nothing added");
+        return Ok(Outcome::NoChange);
+    }
+    add_packs(
+        ctx,
+        picked.iter().map(|c| c.0.full_name.clone()).collect(),
+        &[],
+        allow_dangerous,
+    )
+}
+
+/// One offered pack in the picker: name, description, who offers it.
+struct OfferChoice<'a>(&'a PackOffer);
+
+impl fmt::Display for OfferChoice<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}  {}", self.0.name, ui::dim(&self.0.description))?;
+        write!(f, "  {}", ui::dim(&format!("from {}", offered_by(self.0))))
+    }
+}
+
+fn offered_by(o: &PackOffer) -> String {
+    o.from.clone().unwrap_or_else(|| "dotfiles".into())
+}
+
+/// Ask once about each offered pack this machine has neither added nor
+/// declined. Yes adds, fetches, and applies it; no goes to `declined_packs`.
+/// Packs added here can offer more, so it asks again (a few rounds at most).
+/// Without a terminal, or with `ask` false, it prints how to add each one.
+/// An offer of an untrusted pack is only listed unless `allow_dangerous`.
+pub fn offer_packs(ctx: &Ctx, ask: bool, allow_dangerous: bool) -> Result<()> {
+    if ctx.format == Format::Json {
+        return Ok(());
+    }
+    for _ in 0..5 {
+        let (paths, catalog, mut config) = load()?;
+        let owners = config.trusted_owners(&paths.home);
+        let packs = config.all_packs(&paths.home);
+        let mut declined = config.data_list("declined_packs");
+        let offers = catalog.pending_offers(&packs, &declined, &paths.home);
+        if offers.is_empty() {
+            return Ok(());
+        }
+        ui::section("Pack offers");
+        let interactive = ask && !ctx.dry_run && std::io::stdin().is_terminal();
+        let (askable, listed): (Vec<&PackOffer>, Vec<&PackOffer>) = offers
+            .into_iter()
+            .partition(|o| interactive && (allow_dangerous || config.trusts(&o.spec, &owners)));
+        for o in &listed {
+            let trusted = config.trusts(&o.spec, &owners);
+            ui::skip(&format!(
+                "{} offers {}: {}{}",
+                offered_by(o),
+                o.name,
+                o.description,
+                if trusted {
+                    ""
+                } else {
+                    " (not you or your orgs)"
+                }
+            ));
+            ui::hint(&format!(
+                "add it: dotfiles pack add {}{}",
+                if trusted { "" } else { "--allow-dangerous " },
+                o.spec
+            ));
+        }
+        if askable.is_empty() {
+            return Ok(());
+        }
+        let mut list = config.pack_specs(&paths.home);
+        let mut allow = Vec::new();
+        let before = list.len();
+        for o in askable {
+            let trusted = config.trusts(&o.spec, &owners);
+            let question = format!(
+                "Add pack {} ({}){}?",
+                o.name,
+                o.description,
+                if trusted {
+                    ""
+                } else {
+                    ", not from you or your orgs"
+                }
+            );
+            let yes = Confirm::new(&question)
+                .with_default(false)
+                .with_help_message(&format!("offered by {}: {}", offered_by(o), o.spec))
+                .prompt()?;
+            if yes {
+                ui::change('+', &o.spec);
+                list.push(o.spec.clone());
+                if !trusted {
+                    allow.push(o.spec.clone());
+                }
+            } else {
+                declined.push(o.id.clone());
+            }
+        }
+        config.set_data_list("declined_packs", &declined)?;
+        if !allow.is_empty() {
+            allow_packs(&paths.home, &mut config, &allow)?;
+        }
+        if list.len() == before {
+            config.save()?;
+            ui::hint("declined packs stay listed in: dotfiles pack add");
+            return Ok(());
+        }
+        save_packs(&paths, &mut config, &list)?;
+    }
+    Ok(())
 }
 
 pub fn pack_remove(ctx: &Ctx, specs: Vec<String>) -> Result<Outcome> {
@@ -646,7 +1043,7 @@ pub fn pack_remove(ctx: &Ctx, specs: Vec<String>) -> Result<Outcome> {
 
 /// Save the list and apply twice: the first apply fetches new packs, the
 /// second renders what they contain (AGENTS.md, Brewfile, catalog).
-fn save_packs(paths: &Paths, config: &mut Config, list: &[String]) -> Result<Outcome> {
+fn save_packs(paths: &Paths, config: &mut Config, list: &[String]) -> Result<()> {
     config.set_packs(list)?;
     config.save()?;
     ui::ok(&format!("saved to {}", paths.config.display()));
@@ -654,8 +1051,7 @@ fn save_packs(paths: &Paths, config: &mut Config, list: &[String]) -> Result<Out
     let (paths, catalog, config) = load()?;
     let second = chezmoi_apply();
     let packages = converge(&paths, &catalog, &config, false);
-    first.and(second).and(packages)?;
-    Ok(Outcome::Done)
+    first.and(second).and(packages)
 }
 
 // ---- Setup ----------------------------------------------------------------------
@@ -847,7 +1243,8 @@ pub fn plan(ctx: &Ctx, prune: bool) -> Result<Outcome> {
 
 /// Make the machine match the desired state: config migrations, managed
 /// files (chezmoi apply), then any selected package still missing.
-pub fn apply(ctx: &Ctx, yes: bool, prune: bool) -> Result<Outcome> {
+pub fn apply(ctx: &Ctx, yes: bool, prune: bool, allow_dangerous: bool) -> Result<Outcome> {
+    allow_listed_packs(ctx, allow_dangerous)?;
     let (paths, catalog, mut config) = load()?;
     let pending = Pending::compute(&paths, &catalog, &mut config)?;
     if !pending.has_work(prune) {
@@ -861,6 +1258,7 @@ pub fn apply(ctx: &Ctx, yes: bool, prune: bool) -> Result<Outcome> {
             managed.refresh(&catalog, &config.packages(), &Inventory::read(), &exclude);
             managed.save()?;
         }
+        offer_packs(ctx, !yes, allow_dangerous)?;
         return Ok(Outcome::NoChange);
     }
     pending.show(&catalog, prune);
@@ -883,7 +1281,40 @@ pub fn apply(ctx: &Ctx, yes: bool, prune: bool) -> Result<Outcome> {
     // Converge even when chezmoi reported a failed step: packages are independent.
     let packages = converge(&paths, &catalog, &config, prune);
     files.and(packages)?;
+    offer_packs(ctx, !yes, allow_dangerous)?;
     Ok(Outcome::Done)
+}
+
+/// Before an apply: refresh the trusted GitHub owners and report packs in
+/// the list that are ignored as untrusted. With `allow_dangerous`, record
+/// them in `allowed_packs` so this apply takes them in.
+fn allow_listed_packs(ctx: &Ctx, allow_dangerous: bool) -> Result<()> {
+    let paths = Paths::discover()?;
+    let mut config = Config::load(&paths.config)?;
+    refresh_owners(&paths.home);
+    let owners = config.trusted_owners(&paths.home);
+    let ignored: Vec<String> = config
+        .pack_specs(&paths.home)
+        .into_iter()
+        .filter(|s| !config.trusts(s, &owners))
+        .collect();
+    if ignored.is_empty() {
+        return Ok(());
+    }
+    ui::section("Packs");
+    if !allow_dangerous || ctx.dry_run {
+        for s in &ignored {
+            warn_untrusted(s, &owners);
+        }
+        return Ok(());
+    }
+    for s in &ignored {
+        ui::warn(&format!(
+            "{s}: allowed with --allow-dangerous; it runs code on this machine"
+        ));
+    }
+    allow_packs(&paths.home, &mut config, &ignored)?;
+    config.save()
 }
 
 /// Install what the plan says is missing (and, with `prune`, uninstall what
@@ -1176,7 +1607,7 @@ pub fn update_all(ctx: &Ctx) -> Result<Outcome> {
         ui::hint("check: git -C \"$(chezmoi source-path)\" status");
     }
     // A fresh process would load the pulled catalog; this one reads it now.
-    apply(ctx, true, false)
+    apply(ctx, true, false, false)
 }
 
 pub fn self_update() -> Result<Outcome> {

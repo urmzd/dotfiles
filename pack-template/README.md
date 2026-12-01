@@ -23,7 +23,23 @@ dotfiles pack add git@github.com:acme/dev-setup.git//base \
 dotfiles pack list
 ```
 
-`<url>//<folder>` (Terraform's module syntax) reads one folder of a repo; the repo is cloned once to `~/.config/packs/<repo>` and fast-forwarded at most daily. A plain git URL makes the whole repo one pack, and a local folder (`~/my-overrides`) is used in place. `chezmoi init` also asks for the list on a work machine.
+`<url>//<folder>` (Terraform's module syntax) reads one folder of a repo; the repo is cloned once to `~/.config/packs/<repo>` and fast-forwarded at most daily. A plain git URL makes the whole repo one pack, and a local folder (`~/my-overrides`) is used in place. `chezmoi init` also asks for the list on a work machine. `owner/repo[//folder]` is short for a GitHub repo over HTTPS.
+
+Only packs from the person's own GitHub account, their orgs, or a local folder take effect, so a company pack in the company's GitHub org works for every employee as is. Anything else needs `--allow-dangerous`.
+
+## Offer role folders
+
+Put a `catalog.toml` at the repo root that offers each folder. Add the root once (`dotfiles pack add acme/dev-setup`), and each person is asked which roles to add:
+
+```toml
+[[pack]]
+id = "backend-engineer"
+name = "Backend engineer"
+description = "Databases, cloud CLIs"
+spec = "//backend-engineer"   # a folder of this repo; or any full pack spec
+```
+
+A "no" is remembered; `dotfiles pack add` with no specs offers it again. To list a public pack in `dotfiles pack search`, add the `dotfiles-pack` topic to its GitHub repo.
 
 ## Create the repo
 

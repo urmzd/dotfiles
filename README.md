@@ -186,9 +186,20 @@ Company, team, and personal setup lives in optional **packs**: folders of plain 
 | ----- | --------------------- | -------- |
 | `git@github.com:acme/dev-setup.git//backend-engineer` | that folder of the repo | repo cloned once to `~/.config/packs/dev-setup`, fast-forwarded at most daily |
 | `https://github.com/acme/team.git` | the whole repo | cloned to `~/.config/packs/team` |
+| `acme/dev-setup//base` | GitHub shorthand for `https://github.com/acme/dev-setup//base` | as above |
 | `~/my-overrides` or `/path` | that folder, in place | none |
 
 `<url>//<folder>` is Terraform's module syntax: one company repo can hold `base/`, `engineer/`, `backend-engineer/`, and so on, and each person stacks the folders for their role. Fetching ([`run_after_sync-packs.sh.tmpl`](run_after_sync-packs.sh.tmpl)) never fails the apply: an unreachable or private repo (common on a new laptop before `dotfiles identity` adds its SSH key), a missing folder, or a non-git folder in the way only prints a warning with the next step. The bootstrap's `--pack` flag and its access setup cover a fresh laptop end to end (see [Quick Start](#quick-start)). Only the list is stored, in your local `chezmoi.toml`; nothing from a pack is tracked here. Configs from before the list keep their single `work_pack` as a one-pack list. To start one, copy [`pack-template/`](pack-template/); its README has the steps.
+
+**Trust.** A pack runs code: its `env.zsh` loads in every shell, and its Brewfile and catalog install software. So only these packs take effect:
+
+- local folders,
+- GitHub repos owned by your account or one of your orgs (`github_username`, plus the signed-in `gh` user and its orgs, cached in `~/.local/share/dotfiles/github-owners`),
+- specs added with `--allow-dangerous` (`dotfiles pack add`, `dotfiles apply`, `install.sh`), kept in `allowed_packs`.
+
+Any other pack in the list is not fetched or loaded; every apply warns about it with the command that allows it. Configs from before this rule keep trusting the packs they already list.
+
+**Offers and discovery.** A `catalog.toml` (this repo's or a pack's) can offer packs with `[[pack]]` entries. Each machine is asked once per offer, after `dotfiles pack add` and `dotfiles apply`; a "no" goes to `declined_packs`, and `dotfiles pack add` with no specs offers them again. A company repo can put a `catalog.toml` at its root that offers each role folder as `//backend-engineer`. Community packs are GitHub repos with the `dotfiles-pack` topic: `dotfiles pack search [words]` lists them and adds the ones you pick.
 
 Every file is optional, and each hook is a no-op when its file is missing:
 

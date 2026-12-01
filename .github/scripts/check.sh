@@ -61,13 +61,19 @@ done
 # Packs: render once more with a stacked list (a repo folder, a whole repo,
 # and a local folder), so every pack loop in the templates is exercised.
 echo "==> work + packs"
-packs='{"packs":["git@github.com:acme/dev-setup.git//backend-engineer","https://github.com/acme/team.git","~/my-overrides"]}'
+# acme is trusted as the machine's own account; stranger/evil is not (and
+# is not in allowed_packs), so it must not reach any rendered file.
+packs='{"github_username":"acme","allowed_packs":[],"packs":["git@github.com:acme/dev-setup.git//backend-engineer","https://github.com/acme/team.git","~/my-overrides","stranger/evil"]}'
 chezmoi --config "$work/work.toml" --source "$src" --destination "$work/home-packs" \
     --persistent-state "$work/work.boltdb" --no-tty --override-data "$packs" \
     archive --format tar --output "$work/packs.tar"
-tar -xOf "$work/packs.tar" ./.gitconfig 2>/dev/null | grep -q 'packs/dev-setup/backend-engineer/gitconfig' ||
-    tar -xOf "$work/packs.tar" .gitconfig | grep -q 'packs/dev-setup/backend-engineer/gitconfig'
-echo "  ✓ rendered with 3 packs"
+gitconfig="$(tar -xOf "$work/packs.tar" ./.gitconfig 2>/dev/null || tar -xOf "$work/packs.tar" .gitconfig)"
+printf '%s' "$gitconfig" | grep -q 'packs/dev-setup/backend-engineer/gitconfig'
+if printf '%s' "$gitconfig" | grep -q 'packs/evil'; then
+    echo "  ✗ untrusted pack stranger/evil reached .gitconfig" >&2
+    exit 1
+fi
+echo "  ✓ rendered with 3 trusted packs; the untrusted one is left out"
 
 # Themes: render every built-in theme, so a theme file that breaks a template
 # (Ghostty, tmux, Neovim, ui.sh) fails here instead of on a machine.

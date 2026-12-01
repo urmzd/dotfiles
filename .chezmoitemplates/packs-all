@@ -1,0 +1,61 @@
+{{- /* Every listed pack, in order, as JSON:                                 */ -}}
+{{- /* [{spec, dir, url, repo_dir, key, trusted}]. Most templates want only   */ -}}
+{{- /* the trusted ones: use `packs`.                                         */ -}}
+{{- /* `packs` (a list) holds one entry per pack, stacked in order:           */ -}}
+{{- /*   ~/folder or /folder       -> that folder, used in place               */ -}}
+{{- /*   <git url>                 -> the repo, cloned to ~/.config/packs/<repo> */ -}}
+{{- /*   <git url>//<folder>       -> one folder of that repo (Terraform's      */ -}}
+{{- /*                                module syntax): acme.git//backend-engineer */ -}}
+{{- /*   owner/repo[//folder]      -> https://github.com/owner/repo[//folder]  */ -}}
+{{- /*                                (mirrored by github_shorthand in the CLI) */ -}}
+{{- /* Configs from before keep working: a `work_pack` string becomes a       */ -}}
+{{- /* one-pack list, and an existing hand-made ~/.config/work on a work      */ -}}
+{{- /* machine with neither set is used as a pack.                            */ -}}
+{{- /* Trusted (mirrored by Config::trusts in the CLI): a local folder; a     */ -}}
+{{- /* GitHub repo owned by github_username or an account in                 */ -}}
+{{- /* ~/.local/share/dotfiles/github-owners (the gh user and its orgs); or a */ -}}
+{{- /* spec in allowed_packs (added with --allow-dangerous). A config from    */ -}}
+{{- /* before allowed_packs trusts every pack it lists.                       */ -}}
+{{- $home := .chezmoi.homeDir -}}
+{{- $owners := list (get . "github_username" | default "" | lower) -}}
+{{- $owners_file := joinPath $home ".local/share/dotfiles/github-owners" -}}
+{{- if stat $owners_file -}}
+{{-   range (include $owners_file | splitList "\n") }}{{ if trim . }}{{ $owners = append $owners (trim . | lower) }}{{ end }}{{ end -}}
+{{- end -}}
+{{- $legacy := not (hasKey . "allowed_packs") -}}
+{{- $allowed := get . "allowed_packs" | default list -}}
+{{- $specs := list -}}
+{{- if hasKey . "packs" -}}
+{{-   $specs = .packs -}}
+{{- else if (get . "work_pack" | default "") -}}
+{{-   $specs = list .work_pack -}}
+{{- else if and (get . "is_work") (stat (joinPath $home ".config/work")) -}}
+{{-   $specs = list "~/.config/work" -}}
+{{- end -}}
+{{- $out := list -}}
+{{- range $spec := $specs -}}
+{{-   $dir := "" -}}{{- $url := "" -}}{{- $repo_dir := "" -}}
+{{-   $trusted := or $legacy (has $spec $allowed) -}}
+{{-   if hasPrefix "~" $spec -}}
+{{-     $dir = joinPath $home (trimPrefix "~" $spec) -}}
+{{-     $trusted = true -}}
+{{-   else if hasPrefix "/" $spec -}}
+{{-     $dir = $spec -}}
+{{-     $trusted = true -}}
+{{-   else -}}
+{{-     $full := $spec -}}
+{{-     if regexMatch "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(//.*)?$" $spec }}{{ $full = printf "https://github.com/%s" $spec }}{{ end -}}
+{{-     $scheme := regexFind "^[A-Za-z][A-Za-z0-9+.-]*://" $full -}}
+{{-     $parts := splitList "//" (trimPrefix $scheme $full) -}}
+{{-     $url = printf "%s%s" $scheme (first $parts) -}}
+{{-     $repo_dir = joinPath $home ".config/packs" (base (first $parts) | trimSuffix ".git") -}}
+{{-     $dir = $repo_dir -}}
+{{-     if gt (len $parts) 1 }}{{ $dir = joinPath $repo_dir (rest $parts | join "/") }}{{ end -}}
+{{-     $owner := regexFind "^(https://(www\\.)?github\\.com/|http://github\\.com/|ssh://git@github\\.com/|git@github\\.com:)[^/]+/" $full -}}
+{{-     if $owner }}{{ $owner = regexReplaceAll "^.*[/:]([^/:]+)/$" $owner "${1}" | lower }}{{ end -}}
+{{-     if and $owner (has $owner $owners) }}{{ $trusted = true }}{{ end -}}
+{{-   end -}}
+{{-   $key := regexReplaceAll "[^A-Za-z0-9]+" (trimPrefix $home $dir) "-" | trimAll "-" -}}
+{{-   $out = append $out (dict "spec" $spec "dir" $dir "url" $url "repo_dir" $repo_dir "key" $key "trusted" $trusted) -}}
+{{- end -}}
+{{- $out | toJson -}}
