@@ -683,7 +683,7 @@ impl Engine {
                 if !overwrite {
                     ui::warn(&format!("{label}: edited on this machine; kept"));
                     ui::hint(&format!(
-                        "compare: dotfiles diff {label}   replace it: dotfiles apply --force   keep it: put the edit in the checkout (dotfiles edit {label})"
+                        "compare: dotfiles diff {label}   replace: dotfiles apply --force   keep: dotfiles edit {label}"
                     ));
                     report.kept.push(change.target.clone());
                     continue;
