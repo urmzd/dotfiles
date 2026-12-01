@@ -145,7 +145,7 @@ pub enum Presence {
     NotApplicable,
 }
 
-/// Names skipped by `pkg_exclude` in the chezmoi config (comma-separated).
+/// Names skipped by `pkg_exclude` in the machine config (comma-separated).
 pub fn excludes(raw: Option<String>) -> BTreeSet<String> {
     raw.unwrap_or_default()
         .split(',')

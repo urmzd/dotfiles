@@ -76,7 +76,7 @@ pub struct Tree {
     pub hooks: Vec<Entry>,
 }
 
-/// Prefixes chezmoi defined that this engine does not implement. A source
+/// Prefixes other dotfile managers define that this engine does not implement. A source
 /// name using one stops the run: skipping it would deploy something else.
 const UNSUPPORTED: [&str; 7] = [
     "create_",

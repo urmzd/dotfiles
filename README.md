@@ -44,7 +44,7 @@ curl -fsSL https://raw.githubusercontent.com/urmzd/dotfiles/main/install.sh | ba
     --pack git@github.com:acme/dev-setup.git//backend-engineer
 ```
 
-The bootstrap installs the `dotfiles` CLI, and the first apply installs git, gh, and gpg. If a pack cannot be fetched yet (a private repo before this machine has GitHub access), the installer runs `dotfiles identity` (browser sign-in to gh, an SSH key created and uploaded), loads the key into ssh-agent (on macOS, its passphrase is saved in Keychain), and applies twice more: once to clone the packs, once to install what they contain. SSH and HTTPS pack URLs both work: GitHub's host keys are added to `~/.ssh/known_hosts` from its API over HTTPS, and HTTPS clones of github.com use gh's token. Without a terminal it skips this and prints the commands to run.
+The bootstrap makes sure git is there and installs the `dotfiles` CLI; the first apply installs gh and gpg. If a pack cannot be fetched yet (a private repo before this machine has GitHub access), the installer runs `dotfiles identity` (browser sign-in to gh, an SSH key created and uploaded), loads the key into ssh-agent (on macOS, its passphrase is saved in Keychain), and applies twice more: once to clone the packs, once to install what they contain. SSH and HTTPS pack URLs both work: GitHub's host keys are added to `~/.ssh/known_hosts` from its API over HTTPS, and HTTPS clones of github.com use gh's token. Without a terminal it skips this and prints the commands to run.
 
 Or step by step:
 
@@ -52,8 +52,14 @@ Or step by step:
 # 1. Install Homebrew (macOS) or your distro's package manager (Linux)
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-# 2. Run the bootstrap
-curl -fsSL https://raw.githubusercontent.com/urmzd/dotfiles/main/install.sh | bash
+# 2. Clone the dotfiles
+git clone https://github.com/urmzd/dotfiles.git ~/.dotfiles
+
+# 3. Install the dotfiles CLI (a release binary; builds from cli/ with cargo when none can be fetched)
+sh ~/.dotfiles/cli/install.sh
+
+# 4. Answer the setup questions; the first apply follows
+dotfiles config
 ```
 
 `dotfiles apply` installs Brewfile/apt packages, sets up gcloud/aws/cortex from upstream, and installs the AI CLIs. Open a new terminal afterwards.
