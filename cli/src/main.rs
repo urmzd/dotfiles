@@ -6,6 +6,7 @@ mod identity;
 mod migrate;
 mod state;
 mod theme;
+mod tidy;
 mod ui;
 
 use std::process::ExitCode;
@@ -92,6 +93,8 @@ enum Command {
         #[arg(short, long)]
         yes: bool,
     },
+    /// Tidy the dotfiles source: sort skill lists, format the CLI, remove junk files
+    Tidy,
     /// Update everything: this CLI, then pull the dotfiles and apply
     Update {
         /// Old `dotfiles update <target>` form; points at `dotfiles package update`
@@ -251,6 +254,7 @@ fn main() -> ExitCode {
         Command::Doctor => doctor::run(&ctx),
         Command::Edit => commands::edit(),
         Command::Clean { yes } => commands::clean(&ctx, yes),
+        Command::Tidy => tidy::run(&ctx),
         Command::Update {
             legacy_target: Some(target),
         } => Err(anyhow::anyhow!(

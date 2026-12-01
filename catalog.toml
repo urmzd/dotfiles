@@ -537,11 +537,11 @@ name = "Scaffolding skills"
 description = "New repos and projects: scaffold-<lang>, repo-init, setup-ci, README, AGENTS.md, llms.txt"
 category = "skills"
 skills = [
-    "scaffold-project", "scaffold-go", "scaffold-node", "scaffold-python",
-    "scaffold-rust", "scaffold-terraform", "repo-init", "check-project",
-    "community-health", "setup-ci", "setup-devenv", "choose-stack", "build-cli",
-    "standardize-cli",
-    "write-readme", "create-llms-txt", "configure-ai", "update-repo-meta",
+    "build-cli", "check-project", "choose-stack", "community-health",
+    "configure-ai", "create-llms-txt", "repo-init", "scaffold-go",
+    "scaffold-node", "scaffold-project", "scaffold-python", "scaffold-rust",
+    "scaffold-terraform", "setup-ci", "setup-devenv", "standardize-cli",
+    "update-repo-meta", "write-readme",
 ]
 
 [[package]]
@@ -549,7 +549,7 @@ id = "skills-review"
 name = "Review skills"
 description = "Design and quality review, release and multi-repo audits, Simplified Technical English"
 category = "skills"
-skills = ["assess-quality", "review-design", "release-audit", "repo-status", "asd-ste100"]
+skills = ["asd-ste100", "assess-quality", "release-audit", "repo-status", "review-design"]
 
 [[package]]
 id = "skills-agent-dev"
@@ -564,8 +564,8 @@ name = "urmzd ecosystem skills"
 description = "urmzd/* conventions: brand and demos, ecosystem drift audits, portfolio machine setup"
 category = "skills"
 skills = [
-    "write-code-portfolio", "style-brand", "sync-ecosystem",
-    "sync-ecosystem-to-chezmoi", "setup-devenv-with-chezmoi", "align-readmes",
+    "align-readmes", "setup-devenv-with-chezmoi", "style-brand",
+    "sync-ecosystem", "sync-ecosystem-to-chezmoi", "write-code-portfolio",
 ]
 
 [[package]]
@@ -573,7 +573,7 @@ id = "skills-vercel"
 name = "Vercel skills"
 description = "Vercel platform, AI SDK, AI Elements, and Streamdown skills"
 category = "skills"
-skills = ["vercel-labs/skills", "vercel/ai-elements", "vercel/streamdown", "vercel/ai@skills/use-ai-sdk"]
+skills = ["vercel-labs/skills", "vercel/ai-elements", "vercel/ai@skills/use-ai-sdk", "vercel/streamdown"]
 
 [[package]]
 id = "skills-gemini"

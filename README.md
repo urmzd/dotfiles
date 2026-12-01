@@ -96,6 +96,7 @@ dotfiles update                  # Update everything: the CLI, pull the dotfiles
 dotfiles self-update             # Update only the CLI
 dotfiles edit                    # Open the dotfiles source in $EDITOR
 dotfiles clean                   # Prune build artifacts and caches under ~/github
+dotfiles tidy                    # Sort skill lists, format the CLI, remove junk files in the source
 ```
 
 **Desired state, like Terraform.** The desired packages are the selection plus required pack entries; what is installed is probed fresh every run (Homebrew, npm, uv, the Linux package manager, or a package's `check`), never remembered, so a failed install cannot be marked done. `dotfiles plan` shows the difference, `dotfiles apply` closes it, and `dotfiles update` runs both after pulling. Selection changes that ship in a release (for example, existing machines gaining Claude Code) run as migrations on the next apply instead of waiting for `chezmoi init`. Only packages the CLI has seen installed are offered for `--prune`; software installed by hand is listed, never removed. Ownership lives in `~/.local/state/dotfiles/managed.json`.
@@ -326,15 +327,15 @@ agentspec sync --fast                          # Discover, adopt, link, and veri
 | Skill | Purpose |
 | ----- | ------- |
 | assess-quality | Foundational quality framework. The "why" layer above review-design and write-code |
-| review-design | Pragmatic Programmer principles (DRY, orthogonality, design by contract) |
-| review-diff | Review staged, unstaged, and untracked changes using the assess-quality and review-design rubric |
-| write-code | Operational picks: error handling, testing strategy, commit conventions, interface design |
-| write-code-portfolio | Personal portfolio specifics (Nix Flakes, chezmoi machine polymorphism, Powerlevel10k, Neovim) |
-| test-code | Testing philosophy and per-language conventions |
 | build-cli | Design and audit CLI tools end-to-end (output modes, TTY, JSON piping, install.sh, portfolio self-update / `--format` requirements) |
 | check-project | Validate project structure against scaffold conventions |
 | choose-stack | Canonical tech stack reference by purpose |
+| review-design | Pragmatic Programmer principles (DRY, orthogonality, design by contract) |
+| review-diff | Review staged, unstaged, and untracked changes using the assess-quality and review-design rubric |
 | standardize-cli | Make a CLI meet the tool contract: standard verbs, bundled skill, `bootstrap`, MCP server, with an audit script |
+| test-code | Testing philosophy and per-language conventions |
+| write-code | Operational picks: error handling, testing strategy, commit conventions, interface design |
+| write-code-portfolio | Personal portfolio specifics (Nix Flakes, chezmoi machine polymorphism, Powerlevel10k, Neovim) |
 
 #### Scaffolding & setup
 
@@ -342,44 +343,44 @@ agentspec sync --fast                          # Discover, adopt, link, and veri
 
 | Skill | Purpose |
 | ----- | ------- |
-| scaffold-project | Project structure and standard files (canonical) |
+| community-health | GitHub Community Standards (CODE_OF_CONDUCT, SECURITY, ISSUE_TEMPLATE) with `$COMMUNITY_HEALTH_CONTACT` |
+| dotfiles | Chezmoi naming, templating, and agentspec resource management conventions |
+| repo-init | Full repo bootstrap (create, license, scaffold, push) |
 | scaffold-go | Go-specific deltas (toolchain, CI matrix, release publisher) |
 | scaffold-node | Node/TypeScript deltas |
+| scaffold-project | Project structure and standard files (canonical) |
 | scaffold-python | Python deltas |
 | scaffold-rust | Rust deltas |
 | scaffold-terraform | Terraform infra deltas |
 | setup-ci | CI/CD pipeline conventions |
 | setup-devenv | Per-language version manager + direnv pattern (portable) |
 | setup-devenv-with-chezmoi | Chezmoi-specific helpers for pinned installers and tracked `.envrc` |
-| dotfiles | Chezmoi naming, templating, and agentspec resource management conventions |
 | sync-release | End-to-end release pipeline (sr.yaml, CI, multi-platform builds) |
-| repo-init | Full repo bootstrap (create, license, scaffold, push) |
-| community-health | GitHub Community Standards (CODE_OF_CONDUCT, SECURITY, ISSUE_TEMPLATE) with `$COMMUNITY_HEALTH_CONTACT` |
 
 #### Workflow automation
 
 | Skill | Purpose |
 | ----- | ------- |
 | commit | Generate a conventional commit, then optionally push and watch CI until pass/fail |
-| pr | Create PRs with auto-generated summary from commits |
-| merge-ready | Drive an existing PR or MR to a mergeable state without merging it |
-| land | Take finished work to the default branch in one pass: commit, PR, green CI, squash-merge, clean up |
-| work-status | Read-only snapshot of in-flight work: open PRs, worktrees, tmux panes, dev servers, with the next three actions |
-| trending | No-login digest of what is trending: GitHub trending and new repos, Hacker News, Lobsters, with the themes across them |
 | diagnose-ci | Find failing remote CI pipelines, pull logs, identify root cause (local sibling: diagnose-runtime) |
 | diagnose-runtime | Triage local runtime errors, hangs, slowness, and hardware/serial issues (the local counterpart to diagnose-ci) |
-| manage-theme | Switch, create, or debug the machine theme (Ghostty, Neovim, tmux, dotfiles output) via `dotfiles theme` and theme files |
-| manage-machine | Operate a dotfiles machine through the `dotfiles` CLI: install or remove catalog tools, `dotfiles doctor` fixes, updates, and company tools in a pack catalog |
-| triage-dotfiles-env | Playbook of known dotfiles-stack failure modes (pipx shims, gpg signing, nix shellHook, P10k, nvim Lua APIs) with mandatory verification |
 | fix-and-retry | Diagnose CI failure, apply fix, commit, push, re-run |
-| repo-status | Scan a folder of git repos and report recent activity, branch divergence, and uncommitted state (renamed from `status`) |
+| land | Take finished work to the default branch in one pass: commit, PR, green CI, squash-merge, clean up |
+| manage-machine | Operate a dotfiles machine through the `dotfiles` CLI: install or remove catalog tools, `dotfiles doctor` fixes, updates, and company tools in a pack catalog |
+| manage-secrets | 1Password-based secret workflow (vault layout, `1p://` references, `op run`) |
+| manage-theme | Switch, create, or debug the machine theme (Ghostty, Neovim, tmux, dotfiles output) via `dotfiles theme` and theme files |
+| merge-ready | Drive an existing PR or MR to a mergeable state without merging it |
+| orchestrate-agents | Survey-first orchestration of agent CLIs (Claude, Codex, Antigravity) over tmux: adopt and extend existing sessions, spawn only what is missing |
+| pr | Create PRs with auto-generated summary from commits |
 | release-audit | Audit releases, tags, and assets for health |
+| repo-status | Scan a folder of git repos and report recent activity, branch divergence, and uncommitted state (renamed from `status`) |
 | sync-ecosystem | Audit one repository against ecosystem conventions and emit a drift report |
 | sync-ecosystem-to-chezmoi | Apply a sync-ecosystem drift report back into the chezmoi source tree |
+| trending | No-login digest of what is trending: GitHub trending and new repos, Hacker News, Lobsters, with the themes across them |
+| triage-dotfiles-env | Playbook of known dotfiles-stack failure modes (pipx shims, gpg signing, nix shellHook, P10k, nvim Lua APIs) with mandatory verification |
 | update-repo-meta | Update GitHub repo topics, description, homepage |
-| manage-secrets | 1Password-based secret workflow (vault layout, `1p://` references, `op run`) |
-| orchestrate-agents | Survey-first orchestration of agent CLIs (Claude, Codex, Antigravity) over tmux: adopt and extend existing sessions, spawn only what is missing |
 | use-worktrees | Create, enter, and clean up git worktrees under the standard `.worktrees/<name>` layout |
+| work-status | Read-only snapshot of in-flight work: open PRs, worktrees, tmux panes, dev servers, with the next three actions |
 
 #### AI & documentation
 
@@ -388,16 +389,16 @@ agentspec sync --fast                          # Discover, adopt, link, and veri
 | Skill | Purpose |
 | ----- | ------- |
 | agent-design-doctrine | House doctrine for LLM agent systems: safety in the harness, tools return results, minimal loop code, deterministic evals, POC scope discipline |
+| audit-security | Security auditing and threat detection |
 | clean-docs | Slash-invocable documentation cleanup: no em dashes, current facts, readable formatting, user-focused guidance |
 | configure-ai | AI tooling configuration, AGENTS.md, skills standard |
 | create-llms-txt | Generate llms.txt files |
 | create-oss-skill | Create portable agent skills (canonical spec) |
 | extend-oss-skills-to-claude | Claude-specific skill deltas (invocation control, subagent execution, model overrides) |
-| audit-security | Security auditing and threat detection |
 | run-eval-harness | Run a project's eval suite end to end: launch, monitor, parse the report, diff against the previous run (forks to a sonnet subagent) |
+| scaffold-docs | Root-file allowlist, `docs/` layout (architecture, adrs, rfcs, guides, reference, runbooks, plans) and templates |
 | style-brand | Design, refine or critique websites, product UI and brand identity: shared design standard, mishaps to check for, and the designers we study. Also terminal theme and teasr demo templates |
 | sync-docs | Audit and synchronize project documentation (canonical doc-drift skill) |
-| scaffold-docs | Root-file allowlist, `docs/` layout (architecture, adrs, rfcs, guides, reference, runbooks, plans) and templates |
 | write-readme | README structure and section order |
 
 #### Subagents
