@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.41.0 (2026-12-01)
+
+### Features
+
+- **cli**: apply the dotfiles without chezmoi (#48) ([bcb5eaa](https://github.com/urmzd/dotfiles/commit/bcb5eaa761444339ae06902e556f9dfcee45123a))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.40.0...v0.41.0)
+
+
 ## 0.40.0 (2026-12-01)
 
 ### Features
