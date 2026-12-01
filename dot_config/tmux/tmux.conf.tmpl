@@ -119,8 +119,9 @@ source-file -q ~/.config/tmux/theme.conf
 # which defaults to the hostname
 # A bell icon marks windows where a Claude Code agent is waiting on you: any
 # pane carrying @agent_waiting, set by ~/.claude/hooks/agent-attention.sh.
-set -g @catppuccin_window_text " #W#{?#{P:#{?@agent_waiting,1,}}, 󰂞,}"
-set -g @catppuccin_window_current_text " #W#{?#{P:#{?@agent_waiting,1,}}, 󰂞,}"
+# The AI label (@ai_window_label, set by scripts/ai-label.sh) follows the name.
+set -g @catppuccin_window_text " #W#{?@ai_window_label, · #{@ai_window_label},}#{?#{P:#{?@agent_waiting,1,}}, 󰂞,}"
+set -g @catppuccin_window_current_text " #W#{?@ai_window_label, · #{@ai_window_label},}#{?#{P:#{?@agent_waiting,1,}}, 󰂞,}"
 
 # Load Catppuccin theme manually (recommended over TPM)
 run '~/.config/tmux/plugins/catppuccin/tmux/catppuccin.tmux'
@@ -146,6 +147,16 @@ set-option -g set-titles on
 bind T command-prompt -p "(pane title)" "select-pane -T '%%'"
 # Release a manually named window back to auto-naming
 bind R set-option -uw automatic-rename \; display-message "window released to auto-naming"
+
+# AI labels: scripts/ai-label.sh asks `claude -p` (haiku) for a short label per
+# window and per pane, every @ai_label_interval seconds, only when a window's
+# screen changed. One daemon runs per server. prefix+A relabels this window now.
+# Set @ai_label_enabled off to pause it.
+set -g @ai_label_interval 120
+set -g pane-border-status top
+set -g pane-border-format " #P #{?@ai_pane_label,#{@ai_pane_label},#{pane_current_command}}#{?@agent_waiting, 󰂞,} "
+bind A run-shell -b '~/.config/tmux/scripts/ai-label.sh window "#{window_id}"' \; display-message "relabeling window"
+run-shell -b '~/.config/tmux/scripts/ai-label.sh daemon'
 
 # Activity monitoring
 setw -g monitor-activity on
