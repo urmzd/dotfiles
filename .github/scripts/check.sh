@@ -41,8 +41,18 @@ unset XDG_CONFIG_HOME
 export DOTFILES_SOURCE="$src"
 
 # Each platform renders on every runner (DOTFILES_OS overrides detection).
-# The Linux render reads /proc/meminfo through awk; answer it on macOS.
+# The Linux render reads /proc/meminfo through awk and the macOS render asks
+# sysctl for hw.memsize; answer each on the other platform.
 mkdir -p "$work/shim"
+cat >"$work/shim/sysctl" <<'EOF'
+#!/bin/sh
+if [ "$*" = "-n hw.memsize" ] && [ "$(uname -s)" != Darwin ]; then
+    echo 17179869184
+    exit 0
+fi
+PATH="${PATH#*:}" exec sysctl "$@"
+EOF
+chmod +x "$work/shim/sysctl"
 cat >"$work/shim/awk" <<'EOF'
 #!/bin/sh
 for arg in "$@"; do

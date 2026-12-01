@@ -157,13 +157,18 @@ pub fn format_of(source: &Path) -> Result<u32> {
     Ok(meta.format)
 }
 
+/// The process umask, read once: reading it means setting it for a moment,
+/// which other threads would see.
 fn umask() -> u32 {
-    // SAFETY: umask only swaps a per-process integer; set it straight back.
-    unsafe {
-        let mask = libc::umask(0);
-        libc::umask(mask);
-        mask as u32
-    }
+    static MASK: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
+    *MASK.get_or_init(|| {
+        // SAFETY: umask only swaps a per-process integer; set it straight back.
+        unsafe {
+            let mask = libc::umask(0);
+            libc::umask(mask);
+            mask as u32
+        }
+    })
 }
 
 fn mode_of(path: &Path) -> Option<u32> {

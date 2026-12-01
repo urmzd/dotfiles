@@ -197,6 +197,10 @@ fn first_setup_then_apply_then_nothing_to_do() {
     sb.setup();
     let config = sb.read(".config/dotfiles/config.toml");
     assert!(config.contains("source = \"~/.dotfiles\""), "{config}");
+    assert!(
+        config.starts_with("# This machine's dotfiles settings"),
+        "{config}"
+    );
     assert!(config.contains("name = \"Ada\"") && config.contains("machine = \"personal\""));
 
     let plan = sb.ok(&["plan"]);

@@ -1595,7 +1595,7 @@ pub fn config(ctx: &Ctx, defaults: bool, set: Vec<String>, no_apply: bool) -> Re
     let (paths, mut config) = if discovered.config.exists() || adopt::needed(&discovered) {
         adopt::open()?
     } else {
-        let config = init::blank(&discovered.config)?;
+        let config = init::blank(&discovered)?;
         (discovered, config)
     };
     engine::format_of(&paths.source)?;

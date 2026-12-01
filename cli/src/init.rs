@@ -7,7 +7,6 @@
 
 use std::collections::BTreeMap;
 use std::io::IsTerminal;
-use std::path::Path;
 use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result, bail};
@@ -462,9 +461,14 @@ pub fn run(paths: &Paths, config: &mut Config, answers: &Answers) -> Result<bool
     Ok(config.to_json()? != before)
 }
 
-/// A new config file's starting text.
-pub fn blank(path: &Path) -> Result<Config> {
-    Config::parse_at(path, &format!("{HEADER}\n"))
+/// A new config: the header, then where the checkout is. The header has to
+/// sit above a key, or it would end up below everything added later.
+pub fn blank(paths: &Paths) -> Result<Config> {
+    let source = toml::Value::from(tilde(&paths.source, &paths.home));
+    Config::parse_at(
+        &paths.config,
+        &format!("{HEADER}\n# The dotfiles checkout.\nsource = {source}\n\n"),
+    )
 }
 
 #[cfg(test)]
@@ -539,7 +543,7 @@ mod tests {
             state: home.join(".local/state/dotfiles"),
             legacy_config: home.join(".config/chezmoi/chezmoi.toml"),
         };
-        let mut config = blank(&paths.config).unwrap();
+        let mut config = blank(&paths).unwrap();
         let answers = Answers::new(
             true,
             &[
