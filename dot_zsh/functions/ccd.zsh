@@ -1,4 +1,4 @@
-# Quick navigation to chezmoi directory
+# Quick navigation to the dotfiles checkout
 ccd() {
-  cd ~/.local/share/chezmoi
+  cd "$(dotfiles source-path)"
 }

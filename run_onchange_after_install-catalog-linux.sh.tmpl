@@ -1,32 +1,31 @@
 #!/usr/bin/env bash
-{{ includeTemplate "bash-modern.sh" . }}
+{% include "bash-modern.sh" %}
 # Install the Linux packages of the catalog.toml entries selected at
 # [data].packages. macOS gets the same selection through Brewfile.tmpl.
 # Re-runs when the selection or the catalog changes:
-# Selection: {{ get . "packages" | default list | join "," }}
-# Catalog: {{ includeTemplate "catalog" . | sha256sum }}
-{{- if .is_linux }}
+# Selection: {{ packages | join(",") }}
+# Catalog: {{ catalog | to_json | sha256sum }}
+{%- if is_linux %}
 set -uo pipefail
-{{ includeTemplate "ui.sh" . }}
+{% include "ui.sh" %}
 ui_section "Optional packages (catalog)"
 
-{{- $selected := get . "packages" | default list }}
-{{- $apt := list }}{{ $dnf := list }}{{ $pacman := list }}{{ $npm := list }}{{ $uv := list }}
-{{- range (includeTemplate "catalog" . | fromJson).package }}
-{{-   if or (has .id $selected) (get . "required") }}
-{{-     $apt = concat $apt (get . "apt" | default list) }}
-{{-     $dnf = concat $dnf (get . "dnf" | default list) }}
-{{-     $pacman = concat $pacman (get . "pacman" | default list) }}
-{{-     $npm = concat $npm (get . "npm" | default list) }}
-{{-     $npm = concat $npm (get . "linux_npm" | default list) }}
-{{-     $uv = concat $uv (get . "uv" | default list) }}
-{{-   end }}
-{{- end }}
-apt_pkgs=({{ range $apt }}{{ . | quote }} {{ end }})
-dnf_pkgs=({{ range $dnf }}{{ . | quote }} {{ end }})
-pacman_pkgs=({{ range $pacman }}{{ . | quote }} {{ end }})
-npm_pkgs=({{ range $npm }}{{ . | quote }} {{ end }})
-uv_pkgs=({{ range $uv }}{{ . | quote }} {{ end }})
+{%- set ns = namespace(apt=[], dnf=[], pacman=[], npm=[], uv=[]) %}
+{%- for p in catalog.package %}
+{%- if p.id in packages or p.required | default(false) %}
+{%- set ns.apt = ns.apt + p.apt | default([]) %}
+{%- set ns.dnf = ns.dnf + p.dnf | default([]) %}
+{%- set ns.pacman = ns.pacman + p.pacman | default([]) %}
+{%- set ns.npm = ns.npm + p.npm | default([]) %}
+{%- set ns.npm = ns.npm + p.linux_npm | default([]) %}
+{%- set ns.uv = ns.uv + p.uv | default([]) %}
+{%- endif %}
+{%- endfor %}
+apt_pkgs=({% for item in ns.apt %}{{ item | quote }} {% endfor %})
+dnf_pkgs=({% for item in ns.dnf %}{{ item | quote }} {% endfor %})
+pacman_pkgs=({% for item in ns.pacman %}{{ item | quote }} {% endfor %})
+npm_pkgs=({% for item in ns.npm %}{{ item | quote }} {% endfor %})
+uv_pkgs=({% for item in ns.uv %}{{ item | quote }} {% endfor %})
 
 # Node and Python CLIs: npm -g into fnm's default Node, uv tool install.
 if command -v fnm >/dev/null 2>&1; then
@@ -83,4 +82,4 @@ if [ "${#failed[@]}" -gt 0 ]; then
     ui_warn "not installed: ${failed[*]} (may not exist in this distro's repos)"
     ui_hint "check the name for $manager, then fix it in catalog.toml"
 fi
-{{- end }}
+{%- endif %}

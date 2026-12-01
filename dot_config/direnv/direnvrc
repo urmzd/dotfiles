@@ -1,4 +1,4 @@
-# Central direnv configuration, managed by chezmoi.
+# Central direnv configuration, managed by the dotfiles.
 
 # use fnm [dir]
 # Loads the Node version pinned by .nvmrc or .node-version in dir (default: the

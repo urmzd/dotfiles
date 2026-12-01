@@ -12,7 +12,7 @@
 # Controls:
 #   GO_TEST_SLOTS=N      number of concurrent `go test` runs (default 1, lowered from 2 on 2026-11-21 for heat)
 #   GO_TEST_GATE=off     skip the gate for one command
-# Managed by chezmoi (dot_local/bin/executable_go, macOS only: it needs /usr/bin/lockf).
+# Managed by the dotfiles (dot_local/bin/executable_go, macOS only: it needs /usr/bin/lockf).
 # Remove: delete it from the dotfiles repo, then rm ~/.local/bin/go
 
 REAL=

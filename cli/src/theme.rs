@@ -1,16 +1,16 @@
 //! `dotfiles theme`: the color theme for Ghostty, Neovim, tmux, and dotfiles'
 //! own output. Themes are `themes/<name>.toml` in the dotfiles repo plus any
-//! pack's `theme.toml`; `.chezmoitemplates/theme` resolves the machine's
-//! theme the same way `resolve` does here (keep the two in sync).
+//! pack's `theme.toml`. `resolved` builds the merged theme the templates
+//! read as `theme`; `resolve` names the theme in effect and why.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
 use serde::Deserialize;
-use serde_json::json;
+use serde_json::{Map, Value, json};
 
-use crate::chezmoi::{Config, Pack, Paths};
+use crate::config::{Config, Pack, Paths};
 use crate::{Format, Outcome, ui};
 
 /// The default theme, and the base every other theme is merged onto.
@@ -93,6 +93,76 @@ pub fn discover(source: &Path, packs: &[Pack], home: &Path) -> (Vec<Theme>, Vec<
     (themes, errors)
 }
 
+/// `over` laid onto `base`: tables merge key by key, anything else replaces.
+fn overlay(base: &mut Map<String, Value>, over: &Map<String, Value>) {
+    for (key, value) in over {
+        match (base.get_mut(key), value) {
+            (Some(Value::Object(below)), Value::Object(above)) => overlay(below, above),
+            _ => {
+                base.insert(key.clone(), value.clone());
+            }
+        }
+    }
+}
+
+/// The machine's theme as the templates see it: themes/cyberdream.toml (the
+/// base) with the chosen theme laid over it, so a theme lists only what it
+/// changes. Chosen: the `theme` setting (a themes/<name>.toml, or a pack
+/// theme with that name), else the last pack that ships a theme.toml, else
+/// the base. Pack themes are read from validated copies, never the pack's
+/// own file: a broken pack file must not break every apply.
+pub fn resolved(
+    source: &Path,
+    packs: &[Pack],
+    home: &Path,
+    setting: Option<&str>,
+) -> Result<Value> {
+    let read = |path: &Path| -> Result<Map<String, Value>> {
+        match crate::engine::data::read_toml(path)? {
+            Value::Object(map) => Ok(map),
+            _ => bail!("{}: not a table", path.display()),
+        }
+    };
+    let mut theme = read(&source.join("themes").join(format!("{DEFAULT}.toml")))
+        .context("the default theme")?;
+    let name = setting.unwrap_or_default();
+    let builtin = source.join("themes").join(format!("{name}.toml"));
+    let mut chosen = Map::new();
+    if !name.is_empty() && builtin.exists() {
+        chosen = read(&builtin)?;
+    } else {
+        for pack in packs {
+            let copy = home.join(PACK_THEMES).join(format!("{}.toml", pack.key));
+            if !copy.exists() || !pack.dir.join("theme.toml").exists() {
+                continue;
+            }
+            let pack_theme = read(&copy)?;
+            let pack_name = pack_theme
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            if name.is_empty() || pack_name == name {
+                chosen = pack_theme;
+            }
+        }
+    }
+    overlay(&mut theme, &chosen);
+    // Sections tied to one plugin replace the base instead of merging:
+    // tokyonight must not inherit cyberdream's setup options or module.
+    for (section, defaults) in [
+        ("nvim", json!({ "background": "dark", "setup": {} })),
+        ("tmux", json!({ "colors": {} })),
+    ] {
+        if let (Some(Value::Object(own)), Value::Object(mut filled)) =
+            (chosen.get(section), defaults)
+        {
+            overlay(&mut filled, own);
+            theme.insert(section.to_string(), Value::Object(filled));
+        }
+    }
+    Ok(Value::Object(theme))
+}
+
 fn read_header(path: &Path) -> Option<Header> {
     toml::from_str(&std::fs::read_to_string(path).ok()?).ok()
 }
@@ -132,8 +202,7 @@ pub fn resolve<'a>(
 }
 
 fn load() -> Result<(Paths, Config, Vec<Theme>)> {
-    let paths = Paths::discover()?;
-    let config = Config::load(&paths.config)?;
+    let (paths, config) = crate::adopt::open()?;
     let packs = config.packs(&paths.home);
     let (themes, errors) = discover(&paths.source, &packs, &paths.home);
     for (spec, error) in errors {
@@ -205,7 +274,7 @@ pub fn set(ctx: &crate::commands::Ctx, name: &str) -> Result<Outcome> {
     config.set_data_str("theme", value)?;
     config.save()?;
     ui::ok(&format!("saved to {}", paths.config.display()));
-    crate::commands::chezmoi_apply()?;
+    crate::commands::apply_files(&paths, &config)?;
     ui::hint(
         "open a new Ghostty window and restart Neovim; tmux: prefix + r (or tmux kill-server)",
     );
@@ -222,6 +291,45 @@ mod tests {
             description: String::new(),
             source: source.into(),
         }
+    }
+
+    #[test]
+    fn lays_the_chosen_theme_over_the_default() {
+        let dir = tempfile::tempdir().unwrap();
+        let themes = dir.path().join("themes");
+        std::fs::create_dir_all(&themes).unwrap();
+        std::fs::write(
+            themes.join("cyberdream.toml"),
+            "name = \"cyberdream\"\nghostty = \"cyberdream\"\n[nvim]\nmodule = \"cyberdream\"\n[nvim.setup]\ntransparent = true\n[tmux]\nflavour = \"cyberdream\"\n[ui.ok]\nsymbol = \"✓\"\ncolor = \"32\"\n",
+        )
+        .unwrap();
+        std::fs::write(
+            themes.join("tokyonight.toml"),
+            "name = \"tokyonight\"\n[nvim]\nmodule = \"tokyonight\"\n[ui.ok]\ncolor = \"#9ece6a\"\n",
+        )
+        .unwrap();
+        let home = dir.path().join("home");
+        let base = resolved(dir.path(), &[], &home, None).unwrap();
+        assert_eq!(base["nvim"]["setup"]["transparent"], json!(true));
+        let chosen = resolved(dir.path(), &[], &home, Some("tokyonight")).unwrap();
+        assert_eq!(chosen["name"], "tokyonight");
+        // Untouched keys come from the base; ui merges key by key.
+        assert_eq!(chosen["ghostty"], "cyberdream");
+        assert_eq!(
+            chosen["ui"]["ok"],
+            json!({ "symbol": "✓", "color": "#9ece6a" })
+        );
+        // nvim is replaced whole, with its own defaults.
+        assert_eq!(
+            chosen["nvim"],
+            json!({ "module": "tokyonight", "background": "dark", "setup": {} })
+        );
+        assert_eq!(chosen["tmux"]["flavour"], "cyberdream");
+        // An unknown name falls back to the base.
+        assert_eq!(
+            resolved(dir.path(), &[], &home, Some("nope")).unwrap()["name"],
+            "cyberdream"
+        );
     }
 
     #[test]

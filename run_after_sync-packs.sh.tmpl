@@ -1,18 +1,17 @@
 #!/usr/bin/env bash
-{{ includeTemplate "bash-modern.sh" . }}
+{% include "bash-modern.sh" %}
 # Fetch the packs (company, team, and personal overlays) and validate their
 # catalog.toml files. It never fails the apply: a missing, private, or
 # unreachable pack only warns, so a new laptop can apply everything before
 # its SSH key exists (`dotfiles identity`), then pick the packs up later.
 # Each git repo is cloned once to ~/.config/packs/<repo> and fast-forwarded
 # at most daily; `<url>//<folder>` packs then read one folder of it. Local
-# folders are used in place. See .chezmoitemplates/packs for the syntax.
+# folders are used in place. See cli/src/config.rs (Pack::parse) for the syntax.
 # Only trusted packs are fetched: from the user, their GitHub orgs, a local
-# folder, or allowed with --allow-dangerous (see .chezmoitemplates/packs-all).
-{{- $packs := includeTemplate "packs" . | fromJson }}
-{{- $all_packs := includeTemplate "packs-all" . | fromJson }}
+# folder, or allowed with --allow-dangerous (`packs` holds the trusted ones,
+# `packs_all` every listed one).
 set -u
-{{ includeTemplate "ui.sh" . }}
+{% include "ui.sh" %}
 shown=0
 section() { [ "$shown" -eq 1 ] || ui_section "Packs"; shown=1; }
 
@@ -98,7 +97,7 @@ fetch() { # <url> <repo dir>
             else
                 ui_warn "$repo was cloned from ${origin:-an unknown remote}, not $url, and could not be moved aside"
                 ui_hint "$(head -1 "$err")"
-                ui_hint "move it aside by hand, then rerun: chezmoi apply"
+                ui_hint "move it aside by hand, then rerun: dotfiles apply --hooks"
                 return 0
             fi
         fi
@@ -125,11 +124,11 @@ fetch() { # <url> <repo dir>
         if git clone --quiet "$url" "$repo" 2>"$err"; then
             touch "$repo/.git/FETCH_HEAD"  # counts as today's fetch
             ui_ok "cloned $url into $repo"
-            ui_hint "its AGENTS.md, Brewfile, and catalog take effect on the next chezmoi apply"
+            ui_hint "its AGENTS.md, Brewfile, and catalog take effect on the next dotfiles apply --hooks"
         else
             ui_warn "could not clone $url; the rest of the apply is unaffected"
             ui_hint "$(head -1 "$err")"
-            ui_hint "check access (dotfiles identity signs gh in and uploads this machine's SSH key), then rerun: chezmoi apply"
+            ui_hint "check access (dotfiles identity signs gh in and uploads this machine's SSH key), then rerun: dotfiles apply --hooks"
             ui_hint "org with SAML SSO: authorize the key at https://github.com/settings/keys (Configure SSO)"
         fi
     fi
@@ -230,23 +229,23 @@ check_dir() { # <spec> <pack dir>
     ui_hint "create it, or fix the entry in packs (dotfiles pack list)"
 }
 
-{{- range $all_packs }}
-{{-   if not .trusted }}
+{%- for pack in packs_all %}
+{%-   if not pack.trusted %}
 section
-ui_warn {{ printf "%s: not from you or your GitHub orgs; ignored" .spec | quote }}
-ui_hint {{ printf "it would run code on this machine; review it, then: dotfiles pack add --allow-dangerous %s" .spec | quote }}
-{{-   end }}
-{{- end }}
-{{- range $packs }}
-{{-   if .url }}
-fetch {{ .url | quote }} {{ .repo_dir | quote }}
-{{-   end }}
-{{- end }}
-{{- range $packs }}
-check_dir {{ .spec | quote }} {{ .dir | quote }}
-validate {{ .spec | quote }} {{ .dir | quote }} {{ .key | quote }}
-validate_theme {{ .spec | quote }} {{ .dir | quote }} {{ .key | quote }}
-{{- end }}
+ui_warn {{ (pack.spec ~ ": not from you or your GitHub orgs; ignored") | quote }}
+ui_hint {{ ("it would run code on this machine; review it, then: dotfiles pack add --allow-dangerous " ~ pack.spec) | quote }}
+{%-   endif %}
+{%- endfor %}
+{%- for pack in packs %}
+{%- if pack.url %}
+fetch {{ pack.url | quote }} {{ pack.repo_dir | quote }}
+{%- endif %}
+{%- endfor %}
+{%- for pack in packs %}
+check_dir {{ pack.spec | quote }} {{ pack.dir | quote }}
+validate {{ pack.spec | quote }} {{ pack.dir | quote }} {{ pack.key | quote }}
+validate_theme {{ pack.spec | quote }} {{ pack.dir | quote }} {{ pack.key | quote }}
+{%- endfor %}
 
 # Copies whose pack was removed or lost its catalog, and the single-pack
 # file from before packs were a list.

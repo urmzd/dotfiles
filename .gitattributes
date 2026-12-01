@@ -61,20 +61,15 @@ service-account*.json binary
 *.db binary
 
 # =============================================================================
-# CHEZMOI SPECIFIC SECURITY
+# TEMPLATE AND ENCRYPTED FILES
 # =============================================================================
 
-# Chezmoi templates - ensure proper line endings for cross-platform
+# Templates - ensure proper line endings for cross-platform
 *.tmpl text eol=lf
-.chezmoi.* text eol=lf
 
 # Encrypted files - definitely binary
 *.age binary
 encrypted_* binary
-
-# Chezmoi state files - binary treatment
-.chezmoistate binary
-.chezmoitemplates/* binary
 
 # =============================================================================
 # MERGE CONFLICT PROTECTION
@@ -88,10 +83,6 @@ encrypted_* binary
 *credentials* merge=ours
 *password* merge=ours
 *.age merge=ours
-
-# Chezmoi config requires manual attention
-.chezmoi.toml merge=ours
-chezmoi.toml merge=ours
 
 # SSH configs need careful review
 *ssh/config* merge=ours
@@ -120,7 +111,6 @@ README* text eol=lf
 
 # Don't include these in git archives
 .git* export-ignore
-.chezmoistate export-ignore
 *.tmp export-ignore
 *.backup export-ignore
 debug* export-ignore

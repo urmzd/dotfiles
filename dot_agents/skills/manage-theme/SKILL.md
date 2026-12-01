@@ -10,15 +10,15 @@ description: >
   theme for our team", "my nvim colors did not change", or "use ASCII output
   in CI". Do NOT use for a project's brand identity, fonts, or demo capture
   (use style-brand), for installing apps or other machine upkeep (use
-  manage-machine), or for editing unrelated chezmoi templates (use dotfiles).
-allowed-tools: Read, Edit, Write, Bash(dotfiles *), Bash(chezmoi source-path), Bash(chezmoi data *), Bash(ghostty +list-themes*), Bash(git -C *)
+  manage-machine), or for editing unrelated dotfiles templates (use dotfiles).
+allowed-tools: Read, Edit, Write, Bash(dotfiles *), Bash(dotfiles source-path), Bash(ghostty +list-themes*), Bash(git -C *)
 ---
 
 # Manage the machine theme
 
 One theme drives every app. Never edit the generated files
 (`~/.config/dotfiles/theme.*`, `~/.config/tmux/theme.conf`, the `theme =`
-line in Ghostty's config): chezmoi overwrites them on the next apply.
+line in Ghostty's config): the next apply overwrites them.
 
 ## Switch
 
@@ -36,10 +36,12 @@ a Neovim restart (lazy.nvim installs a new colorscheme plugin on start), and
 Which theme applies: the machine's `theme` setting, else the last pack with a
 `theme.toml`, else `cyberdream`.
 
+The CLI merges the theme in `theme::resolved` (`cli/src/theme.rs`); templates read it as the `theme` variable.
+
 ## Create
 
 - **Personal or shareable:** add `themes/<name>.toml` in the dotfiles repo
-  (`chezmoi source-path`); that edits the repo, so the `dotfiles` skill's
+  (`dotfiles source-path`); that edits the repo, so the `dotfiles` skill's
   conventions apply. **Team or company:** add `theme.toml` to that pack
   (`dotfiles pack list --format json` gives its folder) and push the pack.
 - Start from the closest built-in and change only what differs: every theme

@@ -1,0 +1,4 @@
+# The source-tree layout this checkout uses. The dotfiles CLI refuses to
+# apply a layout newer than it knows and asks for `dotfiles self-update`.
+# Raise it only when the checkout needs an engine feature older CLIs lack.
+format = 1

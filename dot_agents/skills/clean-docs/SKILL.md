@@ -36,7 +36,7 @@ Clean documentation so users can act on it quickly and agents can parse it relia
    "$checker" .
    ```
 
-   In a chezmoi source tree before apply, use:
+   In the dotfiles checkout before apply, use:
 
    ```sh
    dot_agents/skills/sync-docs/scripts/executable_check-doc-hygiene.sh .
@@ -106,4 +106,4 @@ Troubleshooting: one or two common failures with fixes.
 - Do not rewrite docs into marketing copy. Keep docs operational.
 - Do not add placeholder links or sections.
 - Do not use the checker as proof of accuracy by itself. It catches hygiene drift; factual claims still need source evidence.
-- Do not edit deployed copies under `~/.agents/skills/` for chezmoi-managed skills. Edit `dot_agents/skills/` in the source tree.
+- Do not edit deployed copies under `~/.agents/skills/` for dotfiles-managed skills. Edit `dot_agents/skills/` in the checkout.

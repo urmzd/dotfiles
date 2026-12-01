@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 
-use crate::chezmoi::Pack;
+use crate::config::Pack;
 
 #[derive(Debug, Deserialize)]
 pub struct Catalog {
@@ -44,7 +44,7 @@ pub struct PackCatalog {
     pub error: Option<String>,
 }
 
-/// Validated copies of pack catalogs that the chezmoi templates read, one
+/// Validated copies of pack catalogs that the templates read, one
 /// per pack, named by `Pack::key`. Written only after a file parses, so a
 /// broken pack file cannot break apply.
 pub const PACK_COPIES: &str = ".local/share/dotfiles/packs";
@@ -66,7 +66,7 @@ pub struct PackOffer {
 }
 
 /// A named group of packages. Selecting it selects every member. Its
-/// `presets` field is read only by .chezmoi.toml.tmpl on first init.
+/// `presets` field is read only by the setup questions (`init.rs`).
 #[derive(Debug, Clone, Deserialize)]
 pub struct Bundle {
     pub id: String,

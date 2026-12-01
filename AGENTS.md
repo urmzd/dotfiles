@@ -1,16 +1,17 @@
-[chezmoi-dotfiles] Dotfiles Management & Agent Skills Registry
+[dotfiles] Dotfiles Management & Agent Skills Registry
 
 ## Project Overview
 
-Cross-platform dotfiles managed by [chezmoi](https://www.chezmoi.io/). Targets macOS (primary) with Nix/Homebrew for package management. Also serves as the source-of-truth for a portable agent skills catalog and a small set of subagents (architect, curator, debugger, guardian, ideator, strategist, technical-documentation-architect, writer). The catalog is **cross-project**: once installed via [`agentspec`](https://github.com/urmzd/agentspec), the same skills and subagents are available to any tool (claude-code, codex, gemini, copilot) from any project, not just this repo.
+Cross-platform dotfiles applied by the `dotfiles` CLI (Rust, in `cli/`). Targets macOS (primary) with Nix/Homebrew for package management. Also serves as the source-of-truth for a portable agent skills catalog and a small set of subagents (architect, curator, debugger, guardian, ideator, strategist, technical-documentation-architect, writer). The catalog is **cross-project**: once installed via [`agentspec`](https://github.com/urmzd/agentspec), the same skills and subagents are available to any tool (claude-code, codex, gemini, copilot) from any project, not just this repo.
 
 ## Build & Apply
 
 ```bash
-chezmoi apply          # Deploy dotfiles to $HOME
-chezmoi diff           # Preview pending changes
-chezmoi add <file>     # Track a new file
-chezmoi edit <file>    # Edit source, then apply
+dotfiles apply         # Deploy dotfiles to $HOME (asks first; --yes skips the question)
+dotfiles diff          # Preview pending changes
+dotfiles track <file>  # Track a new file
+dotfiles edit <file>   # Edit the checkout, then apply
+dotfiles plan          # Show what an apply would do (exit code 2: nothing to do)
 ```
 
 ## File Naming Conventions
@@ -18,17 +19,23 @@ chezmoi edit <file>    # Edit source, then apply
 | Prefix/Suffix | Meaning |
 |---|---|
 | `dot_` | Maps to `.` (e.g., `dot_zshrc` -> `~/.zshrc`) |
-| `private_` | Restrictive file permissions |
-| `.tmpl` | Go `text/template` with chezmoi data |
-| `run_once_before_` | Run-once setup script (before apply) |
-| `run_once_after_` | Run-once setup script (after apply) |
-| `run_onchange_` | Re-runs when content hash changes |
+| `private_` | Owner-only permissions (0600 files, 0700 directories) |
+| `executable_` | Executable file |
+| `empty_` | Keep the file even when it renders empty |
+| `literal_` | Stop parsing prefixes (a target really named `dot_x`) |
+| `modify_` | A script: reads the live file on stdin, prints the new content. Printing nothing leaves the file alone |
+| `run_before_` / `run_after_` | Hook that runs on every apply, before or after the files |
+| `run_once_before_` / `run_once_after_` | Hook that runs once per distinct rendered content |
+| `run_onchange_before_` / `run_onchange_after_` | Hook that re-runs when its rendered content changes |
+| `.tmpl` | Rendered as a Jinja template first (see [Code Style](#code-style)) |
 
-This is the canonical reference for chezmoi naming. `CONTRIBUTING.md` and other docs should link here rather than duplicating the table.
+A hook must say when it runs (`before_` or `after_`). Names that start with `.` in the checkout are never deployed. The prefixes `create_`, `encrypted_`, `exact_`, `external_`, `readonly_`, `remove_`, and `symlink_` are not supported: the CLI stops with an error.
+
+This is the canonical reference for file naming. `CONTRIBUTING.md` and other docs should link here rather than duplicating the table.
 
 ## Key Directories
 
-These paths are **chezmoi source paths** inside this repo. After `chezmoi apply` they are deployed to the locations in the "Deployed at" column, which is where they are picked up by tools and other projects.
+These paths are **source paths** inside the checkout (`dotfiles source-path` prints where it is). After `dotfiles apply` they are deployed to the locations in the "Deployed at" column, which is where they are picked up by tools and other projects.
 
 | Source path | Deployed at | Contents |
 |-----------|-------------|----------|
@@ -40,11 +47,12 @@ These paths are **chezmoi source paths** inside this repo. After `chezmoi apply`
 | `dot_gemini/` | `~/.gemini/` | Legacy Gemini CLI settings, kept as Antigravity CLI (agy) first-run migration seed; agy config lives in `~/.gemini/antigravity-cli/` (`settings.json` merged: auto mode + terminal sandbox baseline) |
 | `dot_config/opencode/` | `~/.config/opencode/` | OpenCode instructions; native install, update, and status managed by dotfiles; portable agents rendered by agentspec |
 | `dot_copilot/` | `~/.copilot/` | GitHub Copilot CLI config (`settings.json`: model, effort, theme) |
-| `catalog.toml` | (not deployed) | Optional packages, skill packs (`skills`), and `[[bundle]]` groups with their presets. Selected per machine at `[data].packages`; rendered by `Brewfile.tmpl`; skill packs gated by `.chezmoitemplates/skills`; managed with the `dotfiles` CLI in `cli/` |
-| `themes/` | (not deployed) | Color themes (Ghostty, Neovim, tmux, dotfiles output); `cyberdream.toml` is the default and the base others merge onto; resolved by `.chezmoitemplates/theme` (mirrored by `theme::resolve` in `cli/src/theme.rs`); format in `themes/README.md` |
+| `.dotfiles/` | (not deployed) | Engine files: `templates/` (partials such as `ui.sh` and `bash-modern.sh`), `ignore` (target paths to skip, a template), `remove` (target paths to delete), `engine.toml` (`format = 1`, the source-tree layout version) |
+| `catalog.toml` | (not deployed) | Optional packages, skill packs (`skills`), and `[[bundle]]` groups with their presets. Selected per machine at `packages` in the machine config; rendered by `Brewfile.tmpl`; templates read skill packs as the variable `skills`; managed with the `dotfiles` CLI in `cli/` |
+| `themes/` | (not deployed) | Color themes (Ghostty, Neovim, tmux, dotfiles output); `cyberdream.toml` is the default and the base others merge onto; resolved in Rust by `theme::resolve` in `cli/src/theme.rs`, and templates read the result as the variable `theme`; format in `themes/README.md` |
 | `pack-template/` | (not deployed) | Starter template for a pack (company, team, or role overlay); one repo can hold a folder per role |
 | `cli/` | (not deployed) | Rust source for the `dotfiles` CLI; built and attached to every release by `release.yml` |
-| (not tracked) | `~/.config/packs/<repo>/` or local folders | Optional packs, stacked in order from `packs` (git URL, `url//folder`, or local path); fetched by `run_after_sync-packs.sh.tmpl` (never fatal) and resolved for every hook by `.chezmoitemplates/packs` (mirrored by `Pack::parse` in `cli/src/chezmoi.rs`). Each pack's optional `catalog.toml` joins the package catalog through `.chezmoitemplates/catalog` (validated copies only). Never add pack files to this repo |
+| (not tracked) | `~/.config/packs/<repo>/` or local folders | Optional packs, stacked in order from `packs` (git URL, `url//folder`, or local path); fetched by `run_after_sync-packs.sh.tmpl` (never fatal) and resolved in Rust by `Pack::parse` in `cli/src/config.rs`, so templates read the variable `packs`. Each pack's optional `catalog.toml` joins the package catalog (validated copies only, built in `cli/src/engine/data.rs`) and templates read it as `catalog`. Never add pack files to this repo |
 
 ## Discovering Structure
 
@@ -52,7 +60,7 @@ Use `tree` for directory layout and `ripgrep`/`ag` for finding files and pattern
 
 ## Using Skills and Subagents in Other Projects
 
-Once `chezmoi apply` has run on the host, skills live at `~/.agents/skills/` and subagents at `~/.agents/agents/`. They are not bound to this repo. From any project:
+Once `dotfiles apply` has run on the host, skills live at `~/.agents/skills/` and subagents at `~/.agents/agents/`. They are not bound to this repo. From any project:
 
 ```bash
 agentspec manage list                   # Inspect what's installed
@@ -65,16 +73,16 @@ The `guardian` subagent and the `orchestrate-agents` skill are designed to work 
 
 ## Code Style
 
-- Shell scripts: POSIX-compatible where possible, bash/zsh when needed. **bash 3.2 is the floor**: `#!/usr/bin/env bash` finds macOS's `/bin/bash` 3.2 on a fresh Mac. Every `run_` and `modify_` template starts with `{{ includeTemplate "bash-modern.sh" . }}` right after the shebang, which re-runs the script under Homebrew's bash 5 when present, but scripts must still work on 3.2. No associative arrays, `mapfile`, `${x,,}`, `|&`, `&>>`, `[[ -v`, or heredocs inside `$(...)` (3.2 misparses them; use `IFS= read -r -d '' var <<'EOF' || true`). Guard array expansions under `set -u` (`${a[@]+"${a[@]}"}`; 3.2 aborts on empty arrays). Never pipe a download into a shell (`curl | sh`, `sh -c "$(curl ...)"`): a failed download runs an empty script that "succeeds"; use `fetch_and_run <url> <shell>` from `ui.sh`. `.github/scripts/lint-shell.sh` enforces all of this in CI.
-- Templates: Use `{{ .chezmoi.os }}` guards for platform-specific blocks
-- Script output: every `run_` script includes `{{ includeTemplate "ui.sh" . }}` and prints only through its `ui_*` helpers (one `ui_section`, quiet when nothing changed, a `ui_hint` with the next step under every warning or failure). No raw `echo` status lines or emoji.
+- Shell scripts: POSIX-compatible where possible, bash/zsh when needed. **bash 3.2 is the floor**: `#!/usr/bin/env bash` finds macOS's `/bin/bash` 3.2 on a fresh Mac. Every `run_` and `modify_` template starts with `{% include "bash-modern.sh" %}` right after the shebang, which re-runs the script under Homebrew's bash 5 when present, but scripts must still work on 3.2. No associative arrays, `mapfile`, `${x,,}`, `|&`, `&>>`, `[[ -v`, or heredocs inside `$(...)` (3.2 misparses them; use `IFS= read -r -d '' var <<'EOF' || true`). Guard array expansions under `set -u` (`${a[@]+"${a[@]}"}`; 3.2 aborts on empty arrays). Never pipe a download into a shell (`curl | sh`, `sh -c "$(curl ...)"`): a failed download runs an empty script that "succeeds"; use `fetch_and_run <url> <shell>` from `ui.sh`. `.github/scripts/lint-shell.sh` enforces all of this in CI.
+- Templates: Jinja (the `minijinja` crate), not Go templates. Use `{% if os == "darwin" %}` guards for platform-specific blocks. An undefined name is an error: write `{{ x | default("") }}` for a key that may be missing. Detected variables are `os`, `arch`, `home`, `source_dir`, `is_macos`, `is_linux`, `is_wsl`, `is_work`, `is_personal`, `has_homebrew`. Machine config keys are variables too (`name`, `email`, `packages`, ...), and the computed ones are `packs`, `catalog`, `skills`, `theme`.
+- Script output: every `run_` script includes `{% include "ui.sh" %}` and prints only through its `ui_*` helpers (one `ui_section`, quiet when nothing changed, a `ui_hint` with the next step under every warning or failure). No raw `echo` status lines or emoji.
 
 ## Testing
 
 ```bash
-.github/scripts/check.sh        # Render personal + work machines, bash -n every run_ script (same as CI)
-chezmoi diff --use-builtin-diff # Dry-run before applying (diff.command is nvim; it hangs headless)
-chezmoi verify                  # Verify source state
+.github/scripts/check.sh        # Render personal + work machines, bash -n every hook (same as CI)
+dotfiles plan                   # Dry-run before applying
+dotfiles render <dir>           # Write every rendered file and hook into <dir>; touches nothing else
 ```
 
 The `dotfiles` CLI is a Rust crate in `cli/` (see `cli/README.md`):
@@ -94,5 +102,5 @@ CI (`.github/workflows/ci.yml`) runs `check.sh` on macOS and Linux plus the `cli
 
 - Never commit secrets, API keys, or tokens
 - Use `private_` prefix for sensitive config files
-- Use `.tmpl` with chezmoi data or environment variables for secrets
-- SSH keys are NOT managed by chezmoi (only `~/.ssh/config`)
+- Use `.tmpl` with machine config values or environment variables for secrets
+- SSH keys are NOT managed by the dotfiles (only `~/.ssh/config`)

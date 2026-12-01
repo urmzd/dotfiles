@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-{{ includeTemplate "bash-modern.sh" . }}
+{% include "bash-modern.sh" %}
 # Install the always-on urmzd/* CLIs (sr for releases, the dotfiles CLI) via
 # their upstream installers. agentspec installs with the skills
 # (run_onchange_after_install-skills); teasr and oag are catalog packages.
 set -euo pipefail
-{{ includeTemplate "ui.sh" . }}
+{% include "ui.sh" %}
 ui_section "Stack CLIs"
 
 install_if_missing() {
@@ -15,7 +15,7 @@ install_if_missing() {
         ui_skip "$name already installed"
         return 0
     fi
-    ui_run "installed $name" fetch_and_run "$url" sh || ui_hint "retry: chezmoi apply (installer: $url)"
+    ui_run "installed $name" fetch_and_run "$url" sh || ui_hint "retry: dotfiles apply --hooks (installer: $url)"
 }
 
 install_if_missing sr https://raw.githubusercontent.com/urmzd/sr/main/install.sh
@@ -25,6 +25,6 @@ DOTFILES_CLI_INSTALL=https://raw.githubusercontent.com/urmzd/dotfiles/main/cli/i
 # repo and their self-update points there, so replace them.
 if command -v dotfiles >/dev/null 2>&1 && dotfiles version 2>/dev/null | grep -q '^dotfiles v0\.1\.'; then
     ui_run "reinstalled dotfiles from urmzd/dotfiles releases" fetch_and_run "$DOTFILES_CLI_INSTALL" sh \
-        || ui_hint "retry: chezmoi apply (installer: $DOTFILES_CLI_INSTALL)"
+        || ui_hint "retry: dotfiles apply --hooks (installer: $DOTFILES_CLI_INSTALL)"
 fi
 install_if_missing dotfiles "$DOTFILES_CLI_INSTALL"

@@ -176,7 +176,7 @@ checker="${CLAUDE_SKILL_DIR:-$HOME/.agents/skills/scaffold-docs}/scripts/check-d
 "$checker" .
 ```
 
-From the chezmoi source tree the script is
+From the dotfiles checkout the script is
 `dot_agents/skills/scaffold-docs/scripts/executable_check-docs-layout.sh`.
 It reports stray root docs, unknown `docs/` folders, a missing `docs/README.md`,
 and ADR or RFC files that break the naming rule. Exit 1 means findings.

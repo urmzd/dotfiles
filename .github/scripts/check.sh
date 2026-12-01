@@ -1,15 +1,23 @@
 #!/usr/bin/env bash
-# Render the whole source state for each machine type without touching $HOME,
-# then syntax-check every rendered run_ script. Catches template errors (bad
-# keys, catalog.toml typos, missingkey=error) before they reach a machine.
+# Render the whole source tree for each machine type and platform without
+# touching $HOME, then syntax-check every rendered hook. Catches template
+# errors (bad keys, catalog.toml typos, an undefined name) before they reach a
+# machine.
 #
 # Usage: .github/scripts/check.sh            (from the repo root)
+#   DOTFILES_BIN=<path>   use this dotfiles binary instead of building cli/
 set -euo pipefail
 
 src="$(cd "$(dirname "$0")/../.." && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-: > "$work/empty.toml"
+
+# The CLI is the renderer. Build it before HOME changes: cargo lives there.
+dotfiles="${DOTFILES_BIN:-}"
+if [ -z "$dotfiles" ]; then
+    cargo build --quiet --manifest-path "$src/cli/Cargo.toml"
+    dotfiles="$src/cli/target/debug/dotfiles"
+fi
 
 # Parse with the oldest bash a script can meet: macOS's /bin/bash 3.2 runs
 # every `env bash` script on a fresh Mac before Homebrew installs bash 5.
@@ -18,7 +26,7 @@ shell=bash
 
 # Render with the floor shell too: put a `bash` that is /bin/bash first on PATH
 # (what `#!/usr/bin/env bash` finds on a fresh Mac) and disable the switch to a
-# newer bash, so modify_ scripts run under 3.2 during the render.
+# newer bash.
 export DOTFILES_BASH_FLOOR=1
 if [ "$(uname -s)" = Darwin ]; then
     mkdir -p "$work/floor-bin"
@@ -26,36 +34,59 @@ if [ "$(uname -s)" = Darwin ]; then
     export PATH="$work/floor-bin:$PATH"
 fi
 
+# An empty HOME: no real config, packs or installed apps leak into a render.
+export HOME="$work/home"
+mkdir -p "$HOME"
+unset XDG_CONFIG_HOME
+export DOTFILES_SOURCE="$src"
+
+# Each platform renders on every runner (DOTFILES_OS overrides detection).
+# The Linux render reads /proc/meminfo through awk; answer it on macOS.
+mkdir -p "$work/shim"
+cat >"$work/shim/awk" <<'EOF'
+#!/bin/sh
+for arg in "$@"; do
+    if [ "$arg" = /proc/meminfo ] && [ ! -r /proc/meminfo ]; then
+        echo 17179869184
+        exit 0
+    fi
+done
+PATH="${PATH#*:}" exec awk "$@"
+EOF
+chmod +x "$work/shim/awk"
+export PATH="$work/shim:$PATH"
+
+render() { # <config> <os> <arch> <out dir>
+    DOTFILES_CONFIG="$1" DOTFILES_OS="$2" DOTFILES_ARCH="$3" "$dotfiles" render "$4" 2>/dev/null ||
+        DOTFILES_CONFIG="$1" DOTFILES_OS="$2" DOTFILES_ARCH="$3" "$dotfiles" render "$4"
+}
+
 for machine in personal work; do
-    echo "==> $machine"
     cfg="$work/$machine.toml"
-    # --config points at an empty file so init never reuses a real local config.
-    chezmoi init --config "$work/empty.toml" --source "$src" --config-path "$cfg" \
-        --persistent-state "$work/$machine.boltdb" \
-        --no-tty --promptDefaults --promptChoice "Machine type=$machine" \
-        --promptString "Email for git commits=ci@example.com" \
-        --promptString "Work email for git commits=ci@work.example.com" \
-        --promptString "Work GitHub username (the account this machine pushes as)=ci-work"
+    DOTFILES_CONFIG="$cfg" "$dotfiles" config --defaults --no-apply \
+        --set "machine=$machine" --set "name=CI User" \
+        --set "email=ci@example.com" --set "work_email=ci@work.example.com" \
+        --set "github_username=ci-work" >/dev/null 2>&1 ||
+        { echo "  ✗ dotfiles config failed for $machine" >&2; exit 1; }
 
-    common=(--config "$cfg" --source "$src" --destination "$work/home-$machine"
-            --persistent-state "$work/$machine.boltdb" --no-tty)
+    for platform in darwin/arm64 linux/amd64; do
+        os="${platform%/*}"
+        echo "==> $machine ($os)"
+        out="$work/$machine-$os"
+        render "$cfg" "$os" "${platform#*/}" "$out"
+        echo "  ✓ rendered $(find "$out" -type f | wc -l | tr -d ' ') files"
 
-    # Render every target (files, templates, modify_ scripts, run_ scripts).
-    chezmoi "${common[@]}" archive --format tar --output "$work/$machine.tar"
-    echo "  ✓ rendered $(tar -tf "$work/$machine.tar" | wc -l | tr -d ' ') targets"
+        count=0
+        while IFS= read -r script; do
+            "$shell" -n "$script"
+            count=$((count + 1))
+        done < <(find "$out/hooks" -type f)
+        echo "  ✓ $count hooks parse"
 
-    # Syntax-check the rendered run_ scripts (archive ignores --include, so
-    # pick the script entries out of the full archive by name).
-    mkdir -p "$work/$machine-files"
-    tar -xf "$work/$machine.tar" -C "$work/$machine-files"
-    count=0
-    while IFS= read -r script; do
-        "$shell" -n "$work/$machine-files/$script"
-        count=$((count + 1))
-    done < <(chezmoi "${common[@]}" managed --include scripts)
-    echo "  ✓ $count scripts parse"
-
-    "$src/.github/scripts/lint-shell.sh" "$cfg"
+        DOTFILES_CONFIG="$cfg" DOTFILES_OS="$os" DOTFILES_ARCH="${platform#*/}" \
+            "$dotfiles" --format json managed >"$work/managed.json"
+        "$src/.github/scripts/lint-shell.sh" "$out" "$work/managed.json"
+    done
 done
 
 # Packs: render once more with a stacked list (a repo folder, a whole repo,
@@ -63,16 +94,20 @@ done
 echo "==> work + packs"
 # acme is trusted as the machine's own account; stranger/evil is not (and
 # is not in allowed_packs), so it must not reach any rendered file.
-packs='{"github_username":"acme","allowed_packs":[],"packs":["git@github.com:acme/dev-setup.git//backend-engineer","https://github.com/acme/team.git","~/my-overrides","stranger/evil"]}'
-chezmoi --config "$work/work.toml" --source "$src" --destination "$work/home-packs" \
-    --persistent-state "$work/work.boltdb" --no-tty --override-data "$packs" \
-    archive --format tar --output "$work/packs.tar"
-gitconfig="$(tar -xOf "$work/packs.tar" ./.gitconfig 2>/dev/null || tar -xOf "$work/packs.tar" .gitconfig)"
-printf '%s' "$gitconfig" | grep -q 'packs/dev-setup/backend-engineer/gitconfig'
-if printf '%s' "$gitconfig" | grep -q 'packs/evil'; then
-    echo "  ✗ untrusted pack stranger/evil reached .gitconfig" >&2
+sed -e 's|^packs = .*|packs = ["git@github.com:acme/dev-setup.git//backend-engineer", "https://github.com/acme/team.git", "~/my-overrides", "stranger/evil"]|' \
+    -e 's|^github_username = .*|github_username = "acme"|' \
+    -e 's|^allowed_packs = .*|allowed_packs = []|' \
+    "$work/work.toml" >"$work/packs.toml"
+grep -q 'stranger/evil' "$work/packs.toml"
+grep -q '^allowed_packs = \[\]' "$work/packs.toml"
+grep -q '^github_username = "acme"' "$work/packs.toml"
+render "$work/packs.toml" darwin arm64 "$work/packs"
+grep -q 'packs/dev-setup/backend-engineer/gitconfig' "$work/packs/home/.gitconfig"
+if grep -rq 'packs/evil' "$work/packs/home"; then
+    echo "  ✗ untrusted pack stranger/evil reached a rendered file" >&2
     exit 1
 fi
+grep -q 'stranger/evil: not from you' "$work/packs/hooks/sync-packs.sh"
 echo "  ✓ rendered with 3 trusted packs; the untrusted one is left out"
 
 # Themes: render every built-in theme, so a theme file that breaks a template
@@ -80,10 +115,8 @@ echo "  ✓ rendered with 3 trusted packs; the untrusted one is left out"
 echo "==> themes"
 for theme_file in "$src"/themes/*.toml; do
     theme="$(basename "$theme_file" .toml)"
-    chezmoi --config "$work/personal.toml" --source "$src" --destination "$work/home-theme" \
-        --persistent-state "$work/personal.boltdb" --no-tty --override-data "{\"theme\":\"$theme\"}" \
-        archive --format tar --output "$work/theme.tar"
-    tar -xOf "$work/theme.tar" .config/dotfiles/theme.toml 2>/dev/null | grep -q "name = \"$theme\"" ||
-        tar -xOf "$work/theme.tar" ./.config/dotfiles/theme.toml | grep -q "name = \"$theme\""
+    sed "s|^theme = .*|theme = \"$theme\"|" "$work/personal.toml" >"$work/theme.toml"
+    render "$work/theme.toml" darwin arm64 "$work/theme-$theme"
+    grep -q "name = \"$theme\"" "$work/theme-$theme/home/.config/dotfiles/theme.toml"
     echo "  ✓ $theme renders"
 done

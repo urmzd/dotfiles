@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-{{ includeTemplate "bash-modern.sh" . }}
-# chezmoi modify_ script for ~/.gemini/settings.json (Antigravity CLI migration
+{% include "bash-modern.sh" %}
+# modify_ script for ~/.gemini/settings.json (Antigravity CLI migration
 # seed). Other tools write here too: agentspec and desktop apps register MCP
 # servers under mcpServers, and the CLI saves its own settings. A plain managed
-# file overwrote all of that and stopped `chezmoi apply` with a prompt. Merge
-# instead: live values win, the managed baseline (.chezmoitemplates/
+# file overwrote all of that and stopped the apply with a prompt. Merge
+# instead: live values win, the managed baseline (.dotfiles/templates/
 # gemini-settings.json) fills in missing keys, and tools.allowed is unioned so
 # new managed rules still reach every machine.
 set -euo pipefail
@@ -13,14 +13,14 @@ current="$(cat)"
 # read -d '' rather than $(cat <<EOF): macOS /bin/bash 3.2 misparses a heredoc
 # inside $(...) when the text holds parentheses (run_shell_command(...) does).
 IFS= read -r -d '' managed <<'MANAGED_EOF' || true
-{{ include ".chezmoitemplates/gemini-settings.json" -}}
+{{ include(".dotfiles/templates/gemini-settings.json") -}}
 MANAGED_EOF
 managed="${managed%$'\n'}"
 
 # First bootstrap: jq arrives via the Brewfile, after files apply. Seed an
 # empty target with the baseline; never touch a non-empty one without jq.
 if ! command -v jq >/dev/null 2>&1; then
-    if [ -z "${current//[[:space:]]/}" ]; then
+    if case "$current" in *[![:space:]]*) false ;; esac; then
         printf '%s\n' "$managed"
     else
         printf '%s' "$current"
@@ -28,7 +28,7 @@ if ! command -v jq >/dev/null 2>&1; then
     exit 0
 fi
 
-if [ -z "${current//[[:space:]]/}" ]; then
+if case "$current" in *[![:space:]]*) false ;; esac; then
     current='{}'
 fi
 

@@ -1,5 +1,5 @@
 # Tmux configuration template
-# Managed by Chezmoi - adapts to different systems
+# Managed by the dotfiles - adapts to different systems
 
 # Reload config
 unbind r
@@ -33,13 +33,13 @@ set -g default-shell "$SHELL"
 # Ensure tmux starts with a clean environment for proper shell initialization
 set -g default-command "exec $SHELL"
 
-{{- if .is_macos }}
+{%- if is_macos %}
 # macOS specific terminal settings
 set-option -ga terminal-overrides ",xterm-256color:Tc"
-{{- else }}
+{%- else %}
 # Linux specific terminal settings
 set-option -ga terminal-overrides ",*256col*:Tc"
-{{- end }}
+{%- endif %}
 
 # Pass OSC 8 hyperlinks (ls --hyperlink, gh, cargo, delta) through to the
 # outer terminal so they are clickable. With mouse on, tmux takes plain
@@ -47,11 +47,11 @@ set-option -ga terminal-overrides ",*256col*:Tc"
 set -as terminal-features ",*:hyperlinks"
 
 # prefix + u: fuzzy-pick a URL from the pane's scrollback and open it
-{{- if .is_macos }}
+{%- if is_macos %}
 bind-key u run-shell -b "tmux capture-pane -J -p -S -3000 | grep -oE 'https?://[^[:space:]\"<>]+' | sort -u | fzf-tmux -p 80%,40% --tac | xargs -I{} open {}"
-{{- else }}
+{%- else %}
 bind-key u run-shell -b "tmux capture-pane -J -p -S -3000 | grep -oE 'https?://[^[:space:]\"<>]+' | sort -u | fzf-tmux -p 80%,40% --tac | xargs -I{} xdg-open {}"
-{{- end }}
+{%- endif %}
 
 # Vim-style pane selection
 bind h select-pane -L
@@ -82,18 +82,18 @@ set -g set-clipboard on
 
 # Vi copy mode
 bind-key -T copy-mode-vi v send-keys -X begin-selection
-{{- if .is_macos }}
+{%- if is_macos %}
 # macOS: Use pbcopy for explicit clipboard integration
 bind-key -T copy-mode-vi y send-keys -X copy-pipe-and-cancel "pbcopy"
 bind-key -T copy-mode-vi MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel "pbcopy"
 # Enter key also copies to clipboard (native copy-selection)
 bind-key -T copy-mode-vi Enter send-keys -X copy-selection-and-cancel
-{{- else }}
+{%- else %}
 # Linux: Use xclip for clipboard integration
 bind-key -T copy-mode-vi y send-keys -X copy-pipe-and-cancel "xclip -selection clipboard"
 bind-key -T copy-mode-vi MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel "xclip -selection clipboard"
 bind-key -T copy-mode-vi Enter send-keys -X copy-selection-and-cancel
-{{- end }}
+{%- endif %}
 
 # Plugin configuration
 set -g @plugin 'tmux-plugins/tpm'

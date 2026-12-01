@@ -10,7 +10,7 @@ current="$(cat)"
 managed='{"extensions.autoUpdate":false}'
 
 if ! command -v jq >/dev/null 2>&1; then
-    if [ -z "${current//[[:space:]]/}" ]; then
+    if case "$current" in *[![:space:]]*) false ;; esac; then
         printf '%s\n' "$managed"
     else
         printf '%s' "$current"
@@ -18,7 +18,7 @@ if ! command -v jq >/dev/null 2>&1; then
     exit 0
 fi
 
-if [ -z "${current//[[:space:]]/}" ]; then
+if case "$current" in *[![:space:]]*) false ;; esac; then
     current='{}'
 fi
 

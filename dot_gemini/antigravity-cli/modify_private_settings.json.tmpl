@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-{{ includeTemplate "bash-modern.sh" . }}
-# chezmoi modify_ script for ~/.gemini/antigravity-cli/settings.json (agy).
+{% include "bash-modern.sh" %}
+# modify_ script for ~/.gemini/antigravity-cli/settings.json (agy).
 # agy writes here itself (auth, gcp project, trustedWorkspaces, /config), so
 # merge instead of overwriting: live values win, the managed baseline only
 # fills missing keys. Baseline: auto mode with the terminal sandbox, which
@@ -14,7 +14,7 @@ managed='{"agentMode":"auto","enableTerminalSandbox":true}'
 # First bootstrap: jq arrives via the Brewfile, after files apply. Seed an
 # empty target with the baseline; never touch a non-empty one without jq.
 if ! command -v jq >/dev/null 2>&1; then
-    if [ -z "${current//[[:space:]]/}" ]; then
+    if case "$current" in *[![:space:]]*) false ;; esac; then
         printf '%s\n' "$managed"
     else
         printf '%s' "$current"
@@ -22,7 +22,7 @@ if ! command -v jq >/dev/null 2>&1; then
     exit 0
 fi
 
-if [ -z "${current//[[:space:]]/}" ]; then
+if case "$current" in *[![:space:]]*) false ;; esac; then
     current='{}'
 fi
 

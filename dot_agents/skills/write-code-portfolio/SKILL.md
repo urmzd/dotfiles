@@ -2,13 +2,13 @@
 name: write-code-portfolio
 description: >
   Personal portfolio dev-setup: add or remove a package/tool in flake.nix per-language
-  shells, edit chezmoi installer scripts, and adjust Powerlevel10k (dot_p10k.zsh), Nix,
-  or Neovim (private_dot_config/nvim) machine config. Use when editing chezmoi-managed
-  dotfiles, adding/removing a language toolchain or CLI to a Nix shell, changing the
+  shells, edit dotfiles installer hooks, and adjust Powerlevel10k (dot_p10k.zsh), Nix,
+  or Neovim (private_dot_config/nvim) machine config. Use when editing the dotfiles
+  checkout, adding/removing a language toolchain or CLI to a Nix shell, changing the
   zsh prompt, tweaking Neovim, branching dotfiles on machine attributes (is_macos /
   is_personal / is_work), or bootstrapping a new machine in this portfolio. Do NOT use
   for portable coding patterns or general tech-stack picks; use write-code for those.
-allowed-tools: Read, Grep, Glob, Edit, Write, Bash(chezmoi *), Bash(nix *), Bash(git *)
+allowed-tools: Read, Grep, Glob, Edit, Write, Bash(dotfiles *), Bash(nix *), Bash(git *)
 user-invocable: true
 metadata:
   title: Portfolio Dev Setup
@@ -27,25 +27,25 @@ Personal, opinionated tooling that backs the patterns in `write-code`. This is n
 - Each language shell exposes a `devShell` and a `lib.tools` set for downstream composition
 - Avoid `nix-direnv` here -- vanilla direnv + a `use flake` line keeps cold-start fast and predictable on macOS
 
-## Machine Polymorphism (chezmoi)
+## Machine Polymorphism (dotfiles)
 
 Dotfile templates branch on host attributes:
 
 ```jinja
-{{ if .is_macos -}}
+{% if is_macos -%}
 # macOS-only block (Homebrew bundle, defaults write, ...)
-{{ end -}}
+{% endif -%}
 
-{{ if and .is_personal (not .is_work) -}}
+{% if is_personal and not is_work -%}
 # personal-only block (1Password personal vault, side projects, ...)
-{{ end -}}
+{% endif -%}
 ```
 
-Attributes come from `.chezmoi.toml.tmpl` (`is_macos`, `is_linux`, `is_personal`, `is_work`). Keep templates small and the booleans flat; deeply nested `{{ if }}` blocks are a smell.
+Attributes are detected on every run by the `dotfiles` CLI (`is_macos`, `is_linux`, `is_personal`, `is_work`). Keep templates small and the booleans flat; deeply nested `{% if %}` blocks are a smell.
 
 ## Powerlevel10k
 
-Zsh prompt with instant prompt enabled and cache invalidation tied to plugin dir mtime. Source of truth: `dot_p10k.zsh` in the chezmoi source. Avoid editing the rendered `~/.p10k.zsh` directly -- it is overwritten on next `chezmoi apply`.
+Zsh prompt with instant prompt enabled and cache invalidation tied to plugin dir mtime. Source of truth: `dot_p10k.zsh` in the dotfiles checkout. Avoid editing the deployed `~/.p10k.zsh` directly: the next `dotfiles apply` keeps it and reports it, or replaces it with `--force`.
 
 ## Neovim (HEAD)
 

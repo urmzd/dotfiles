@@ -1,0 +1,54 @@
+skills/
+
+# Dotfiles skills in skill packs that are not selected (catalog.toml `skills`;
+# change with `dotfiles package`).
+{%- for skill in skills.hidden %}
+.agents/skills/{{ skill }}
+{%- endfor %}
+
+# Repo metadata: lives in the repo only, never applied into $HOME.
+# install.sh is the single-file bootstrap fetched via curl; the rest are docs
+# and release config for the dotfiles repo itself.
+install.sh
+README.md
+AGENTS.md
+CONTRIBUTING.md
+CODE_OF_CONDUCT.md
+SECURITY.md
+LICENSE
+llms.txt
+CHANGELOG.md
+sr.yaml
+catalog.toml
+pack-template/
+themes/
+cli/
+
+# Docs for the Neovim config live in the repo only, like the root README.
+.config/nvim/README.md
+requirements-pipx.txt
+
+# pinentry-mac is macOS-only; Linux keeps gpg's default pinentry.
+{%- if os != "darwin" %}
+.gnupg/gpg-agent.conf
+{%- endif %}
+
+# lidawake (keep awake with the lid closed) is part of the experimental remote
+# access setup: only deployed once the tailscale package is selected.
+{%- if "tailscale" not in packages %}
+.zsh/functions/lidawake.zsh
+{%- endif %}
+
+# macOS editor settings (VS Code, Antigravity) live under ~/Library.
+{%- if os != "darwin" %}
+Library/
+{%- endif %}
+
+# The go-test gate wraps `go test` with /usr/bin/lockf, which only macOS has.
+{%- if os != "darwin" %}
+.local/bin/go
+{%- endif %}
+
+# chezmoi's side of the hand-off for machines set up before v0.41 (see
+# .chezmoiignore). A chezmoi template: never rendered here.
+.config/dotfiles/chezmoi-bridge

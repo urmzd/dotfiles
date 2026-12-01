@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# Codex base config (~/.codex/config.toml via chezmoi dot_ prefix).
+# Codex base config (merged into ~/.codex/config.toml by dot_codex/modify_private_config.toml.tmpl).
 # Loaded for every `codex` session unless overridden by `codex --profile <name>`.
 #
 # Mode: AUTO -- sandbox_mode = "workspace-write" +
@@ -96,21 +96,21 @@ approvals_reviewer = "auto_review"
 review_model = "codex-auto-review"  # purpose-built approval reviewer
 
 # ---- Turn-ended notifier ---------------------------------------------------
-# Written by the Codex desktop app on launch; managed here so `chezmoi apply`
+# Written by the Codex desktop app on launch; managed here so `dotfiles apply`
 # stops deleting it (the modify_ merge only carries over live [tables], and a
 # bare top-level key like this one sits above the first table). Emitted only
 # when the desktop app's client exists, so machines without it get no
 # dangling path.
-{{- $notify := joinPath .chezmoi.homeDir ".codex/computer-use/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient" }}
-{{- if stat $notify }}
-notify = [{{ $notify | quote }}, "turn-ended"]
-{{- end }}
-{{- if not .is_work }}
+{%- set notify = join_path(home, ".codex/computer-use/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient") %}
+{%- if stat(notify) %}
+notify = [{{ notify | quote }}, "turn-ended"]
+{%- endif %}
+{%- if not is_work %}
 
 # Fast mode, set from the TUI. Same reason as notify: managed here or lost.
 # Personal only: priority tier bills at a premium, which a work org may not allow.
 service_tier = "priority"
-{{- end }}
+{%- endif %}
 
 [auto_review]
 policy = """
@@ -122,7 +122,7 @@ Follow higher-priority safety policy and managed requirements.
 
 Approve routine operations needed to complete the user's task: inspection,
 scoped file edits, builds, tests, formatters, package installation, toolchain
-caches, and temporary files. Approve scoped chezmoi deployment when configuring
+caches, and temporary files. Approve scoped `dotfiles apply` deployment when configuring
 the user's dotfiles, including the corresponding destination files in HOME.
 Evaluate install scripts and hooks by their effects, not just the command name.
 

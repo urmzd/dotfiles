@@ -1,10 +1,10 @@
 # dotfiles CLI
 
-`dotfiles` manages a machine set up from this repo: pick optional packages with a search-as-you-type list, run their sign-in setup, apply, and update. It lives here, next to the `catalog.toml` and `Brewfile.tmpl` it drives, and ships as binaries attached to every [release](https://github.com/urmzd/dotfiles/releases).
+`dotfiles` applies this repo's dotfiles to `$HOME` (it renders the templates, writes the files, and runs the hooks itself) and manages the machine set up from it: pick optional packages with a search-as-you-type list, run their sign-in setup, apply, and update. It lives here, next to the `catalog.toml` and `Brewfile.tmpl` it drives, and ships as binaries attached to every [release](https://github.com/urmzd/dotfiles/releases).
 
 ## Install
 
-The first `chezmoi apply` installs it. By hand:
+The bootstrap (`install.sh` in the repo root) installs it. By hand:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/urmzd/dotfiles/main/cli/install.sh | sh
@@ -34,8 +34,20 @@ dotfiles identity --account <name>   # change the GitHub account this machine pu
 dotfiles doctor                      # health check; every finding comes with its fix
 dotfiles plan [--prune]              # desired vs installed: migrations, files, packages
 dotfiles apply [--prune] [-y]        # make the machine match the plan
+dotfiles apply --force               # also replace files edited on this machine (the edit is backed up first)
+dotfiles apply --hooks               # run the every-apply hooks even when nothing else is pending
+dotfiles apply --no-hooks            # write files only
+dotfiles diff [files]                # show what an apply would change in the files
+dotfiles track <files>               # copy files from $HOME into the checkout
+dotfiles edit [file]                 # edit one managed file in the checkout (no argument: open the checkout)
+dotfiles managed                     # list the files the dotfiles manage
+dotfiles source-path                 # print the checkout path
+dotfiles render <dir>                # write every rendered file and hook into <dir>, touching nothing else
 dotfiles status                      # machine, packages, pending setup, tool versions
-dotfiles config                      # re-run the setup questions, keep saved answers
+dotfiles config                      # re-run the setup questions, keep saved answers, then apply
+dotfiles config --defaults           # take the default for every question
+dotfiles config --set key=value      # answer one question up front (repeatable)
+dotfiles config --no-apply           # save the answers without applying
 dotfiles tidy                        # sort skill lists, format the CLI, remove junk files in the source
 dotfiles update                      # update the CLI, pull the dotfiles, then apply
 dotfiles self-update                 # update only this CLI
@@ -50,13 +62,13 @@ Global flags: `--format json|human` for data commands, `--dry-run` to show chang
 | Piece | Lives in | Role |
 |---|---|---|
 | Catalog | [`catalog.toml`](../catalog.toml) | Every optional package: Homebrew taps, formulae, casks, setup commands, preset defaults |
-| Selection | `[data].packages` in `~/.config/chezmoi/chezmoi.toml` | Catalog ids chosen on this machine; local, never committed |
-| Install | [`Brewfile.tmpl`](../Brewfile.tmpl) | Renders the selected packages; `chezmoi apply` runs `brew bundle` |
+| Selection | `packages` in `~/.config/dotfiles/config.toml` | Catalog ids chosen on this machine; local, never committed |
+| Install | [`Brewfile.tmpl`](../Brewfile.tmpl) | Renders the selected packages; `dotfiles apply` runs `brew bundle` |
 | Setup | `setup` and `check` in the catalog | Interactive steps (browser sign-in, TTY installers) that never run during apply |
 | Plan | [`src/state.rs`](src/state.rs) | Desired (selection + required work entries) vs observed (probed each run); installs what is missing, `--prune` removes deselected packages it owns (`~/.local/state/dotfiles/managed.json`) |
 | Migrations | [`src/migrate.rs`](src/migrate.rs) | Selection changes shipped in a release, applied on the next `apply`/`update`; each decides from the config whether it already ran |
 
-To offer a new package, add a `[[package]]` entry to `catalog.toml`; no CLI change is needed. Each pack (`dotfiles pack add <git url | url//folder | ~/folder>`) can carry its own `catalog.toml` in the same format: its entries join the picker in pack order (an id already taken is skipped and reported), `required = true` ones install without being picked (and cannot be removed), and the templates read validated copies in `~/.local/share/dotfiles/packs/`, so a broken pack file is reported, never fatal. A catalog's `[[pack]]` entries (`id`, `name`, `description`, `spec`; `//folder` means a folder of the offering pack's repo) are asked once per machine. Only packs from the user, their GitHub orgs, or a local folder take effect; others need `--allow-dangerous` (`Config::trusts`, mirrored by `.chezmoitemplates/packs-all`). `DOTFILES_SOURCE` and `DOTFILES_CHEZMOI_CONFIG` override the chezmoi source directory and config file.
+To offer a new package, add a `[[package]]` entry to `catalog.toml`; no CLI change is needed. Each pack (`dotfiles pack add <git url | url//folder | ~/folder>`) can carry its own `catalog.toml` in the same format: its entries join the picker in pack order (an id already taken is skipped and reported), `required = true` ones install without being picked (and cannot be removed), and the templates read validated copies in `~/.local/share/dotfiles/packs/`, so a broken pack file is reported, never fatal. A catalog's `[[pack]]` entries (`id`, `name`, `description`, `spec`; `//folder` means a folder of the offering pack's repo) are asked once per machine. Only packs from the user, their GitHub orgs, or a local folder take effect; others need `--allow-dangerous` (`Config::trusts`). `DOTFILES_SOURCE` and `DOTFILES_CONFIG` override the checkout and the machine config file; `DOTFILES_NO_HOOKS=1` keeps every apply to files only.
 
 ## Development
 
@@ -73,8 +85,9 @@ cargo fmt --all -- --check
 | `src/main.rs` | clap definitions, exit codes |
 | `src/commands.rs` | one function per subcommand |
 | `src/catalog.rs` | `catalog.toml` schema |
-| `src/chezmoi.rs` | paths, running chezmoi, selection edits via `toml_edit` |
+| `src/config.rs` | paths, the machine config, packs, selection edits via `toml_edit` |
+| `src/engine/` | the engine: reads the checkout, renders templates, writes files, runs hooks |
 | `src/tidy.rs` | `dotfiles tidy`: sorted skill lists, `cargo fmt`, junk files; `repo_is_tidy` test |
-| `src/ui.rs` | human output; mirrors [`.chezmoitemplates/ui.sh`](../.chezmoitemplates/ui.sh) |
+| `src/ui.rs` | human output; mirrors [`.dotfiles/templates/ui.sh`](../.dotfiles/templates/ui.sh) |
 
-Rules: human output goes to stderr through `ui`, stdout is only `--format json` data; package data belongs in `catalog.toml`, not in code; interactive setup never runs during `chezmoi apply`; `update` updates the CLI plus the dotfiles; `self-update` is the binary alone. Not published to crates.io (`publish = false`): it only works with this repo.
+Rules: human output goes to stderr through `ui`, stdout is only `--format json` data; package data belongs in `catalog.toml`, not in code; interactive setup never runs during `dotfiles apply`; `update` updates the CLI plus the dotfiles; `self-update` is the binary alone. Not published to crates.io (`publish = false`): it only works with this repo.

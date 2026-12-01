@@ -9,10 +9,12 @@ use inquire::{Confirm, InquireError, MultiSelect};
 use serde_json::json;
 
 use crate::catalog::{Bundle, Catalog, PackOffer, Package};
-use crate::chezmoi::{self, Config, Paths};
+use crate::config::{self, Config, Paths, tilde};
+use crate::engine::state::{State, Update};
+use crate::engine::{self, Action, Engine};
 use crate::migrate;
 use crate::state::{self, Inventory, Managed, Plan};
-use crate::{Format, Outcome, UpdateTarget, ui};
+use crate::{Format, Outcome, UpdateTarget, adopt, init, ui};
 
 pub struct Ctx {
     pub format: Format,
@@ -30,8 +32,7 @@ pub fn is_interrupt(err: &anyhow::Error) -> bool {
 }
 
 fn load() -> Result<(Paths, Catalog, Config)> {
-    let paths = Paths::discover()?;
-    let config = Config::load(&paths.config)?;
+    let (paths, config) = adopt::open()?;
     let packs = config.packs(&paths.home);
     let catalog = Catalog::load(&paths.source, &packs, &paths.home)?;
     for pack in &catalog.packs {
@@ -85,17 +86,63 @@ fn passes(check: &str) -> bool {
         .is_ok_and(|s| s.success())
 }
 
-pub fn chezmoi_apply() -> Result<()> {
+/// Write the managed files and run the hooks. Every step runs; failures
+/// are listed at the end, and a failed run-once or on-change hook is not
+/// recorded, so the next apply retries it.
+pub fn apply_files(paths: &Paths, config: &Config) -> Result<()> {
+    apply_engine(paths, config, &engine::Options::everything(false))
+}
+
+fn apply_engine(paths: &Paths, config: &Config, options: &engine::Options) -> Result<()> {
     ui::section("Applying");
-    // --keep-going: without it chezmoi stops at the first failing script and
-    // skips the rest; with it every step runs and failed one-time scripts are
-    // not recorded, so the next apply retries them.
-    if !chezmoi::run(&["apply", "--keep-going"])?.success() {
+    let engine = Engine::load(paths.clone(), config)?;
+    let report = engine.apply(options)?;
+    if let Some(dir) = &report.backup {
+        ui::skip(&format!(
+            "the previous version of each replaced file is in {}",
+            tilde(dir, &paths.home)
+        ));
+    }
+    if !report.failed.is_empty() {
         bail!(
-            "some steps failed (listed above); everything else was applied. Retry with: dotfiles apply"
+            "some steps failed ({}); everything else was applied. Retry with: dotfiles apply --hooks",
+            report.failed.join(", ")
         );
     }
     Ok(())
+}
+
+/// Write only these files under $HOME (paths relative to it); no hooks.
+pub fn apply_targets(paths: &Paths, config: &Config, targets: &[&str]) -> Result<()> {
+    let engine = Engine::load(paths.clone(), config)?;
+    let report = engine.apply(&engine::Options {
+        hooks: false,
+        only: targets.iter().map(|t| t.to_string()).collect(),
+        ..engine::Options::everything(false)
+    })?;
+    if !report.failed.is_empty() || !report.kept.is_empty() {
+        bail!(
+            "could not write {}; see: dotfiles diff",
+            report
+                .failed
+                .iter()
+                .chain(&report.kept)
+                .map(|t| format!("~/{t}"))
+                .collect::<Vec<_>>()
+                .join(", ")
+        );
+    }
+    Ok(())
+}
+
+/// A path the user typed (`~/.zshrc`, `/home/me/.zshrc`, `.zshrc`) as a
+/// target under $HOME.
+fn target_of(paths: &Paths, arg: &str) -> String {
+    let path = crate::config::expand_home(arg, &paths.home);
+    path.strip_prefix(&paths.home)
+        .unwrap_or(&path)
+        .to_string_lossy()
+        .into_owned()
 }
 
 // ---- Package selection --------------------------------------------------------
@@ -401,7 +448,7 @@ fn commit(
     if no_apply {
         ui::hint("apply later: dotfiles apply");
     } else {
-        let files = chezmoi_apply();
+        let files = apply_files(paths, config);
         converge(paths, catalog, config, false).and(files)?;
     }
 
@@ -518,10 +565,62 @@ fn tag(p: &Package) -> String {
 
 // ---- Packs ----------------------------------------------------------------------
 
-pub fn pack_list(ctx: &Ctx) -> Result<Outcome> {
+/// What `dotfiles pack list` prints.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum PackFilter {
+    /// The full listing.
+    All,
+    /// Git URLs of listed packs with no clone yet.
+    Missing,
+    /// The same, for the packs that take effect only.
+    MissingTrusted,
+    /// Specs of listed packs that are ignored as untrusted.
+    Untrusted,
+}
+
+pub fn pack_list(ctx: &Ctx, filter: PackFilter) -> Result<Outcome> {
     let (paths, catalog, config) = load()?;
     let packs = config.all_packs(&paths.home);
     let owners = config.trusted_owners(&paths.home);
+    // For scripts (install.sh): one line per pack, nothing else.
+    match filter {
+        PackFilter::All => {}
+        PackFilter::Untrusted => {
+            let ignored: Vec<&str> = packs
+                .iter()
+                .filter(|p| !config.trusts(&p.spec, &owners))
+                .map(|p| p.spec.as_str())
+                .collect();
+            for spec in &ignored {
+                println!("{spec}");
+            }
+            return Ok(if ignored.is_empty() {
+                Outcome::NoChange
+            } else {
+                Outcome::Done
+            });
+        }
+        PackFilter::Missing | PackFilter::MissingTrusted => {
+            let urls: Vec<&str> = packs
+                .iter()
+                .filter(|p| filter == PackFilter::Missing || config.trusts(&p.spec, &owners))
+                .filter(|p| {
+                    p.repo_dir
+                        .as_ref()
+                        .is_some_and(|d| !d.join(".git").is_dir())
+                })
+                .filter_map(|p| p.url.as_deref())
+                .collect();
+            for url in &urls {
+                println!("{url}");
+            }
+            return Ok(if urls.is_empty() {
+                Outcome::NoChange
+            } else {
+                Outcome::Done
+            });
+        }
+    }
     let status = |spec: &str| catalog.packs.iter().find(|c| c.spec == spec);
     if ctx.format == Format::Json {
         let data: Vec<_> = packs
@@ -633,7 +732,7 @@ fn refresh_owners(home: &std::path::Path) {
         return;
     };
     let orgs = run(&["api", "user/orgs", "--paginate", "--jq", ".[].login"]).unwrap_or_default();
-    let path = home.join(chezmoi::OWNERS_FILE);
+    let path = home.join(config::OWNERS_FILE);
     if let Some(dir) = path.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
@@ -657,7 +756,7 @@ fn allow_packs(home: &std::path::Path, config: &mut Config, specs: &[String]) ->
 }
 
 fn warn_untrusted(spec: &str, owners: &[String]) {
-    let from = chezmoi::github_owner(spec).map_or_else(
+    let from = config::github_owner(spec).map_or_else(
         || "a host whose owner cannot be checked".to_string(),
         |o| format!("GitHub account `{o}`"),
     );
@@ -689,13 +788,13 @@ fn add_packs(
     refresh_owners(&paths.home);
     let owners = config.trusted_owners(&paths.home);
     let mut list = config.pack_specs(&paths.home);
-    let have: Vec<chezmoi::Pack> = config.all_packs(&paths.home);
+    let have: Vec<config::Pack> = config.all_packs(&paths.home);
     let (mut new, mut allow, mut refused) = (Vec::new(), Vec::new(), 0);
     for s in specs.into_iter().map(|s| s.trim().to_string()) {
         if s.is_empty() || new.contains(&s) {
             continue;
         }
-        let dir = chezmoi::Pack::parse(&s, &paths.home).dir;
+        let dir = config::Pack::parse(&s, &paths.home).dir;
         let listed = have.iter().find(|p| p.dir == dir).map(|p| p.spec.clone());
         let spec = listed.clone().unwrap_or_else(|| s.clone());
         if !config.trusts(&spec, &owners) {
@@ -838,7 +937,7 @@ pub fn pack_search(ctx: &Ctx, words: Vec<String>, allow_dangerous: bool) -> Resu
         .into_iter()
         .map(|p| p.dir)
         .collect();
-    let added = |h: &RepoHit| have.contains(&chezmoi::Pack::parse(&h.full_name, &paths.home).dir);
+    let added = |h: &RepoHit| have.contains(&config::Pack::parse(&h.full_name, &paths.home).dir);
     let trusted = |h: &RepoHit| config.trusts(&h.full_name, &owners);
     if ctx.format == Format::Json {
         let data: Vec<_> = hits
@@ -1047,9 +1146,9 @@ fn save_packs(paths: &Paths, config: &mut Config, list: &[String]) -> Result<()>
     config.set_packs(list)?;
     config.save()?;
     ui::ok(&format!("saved to {}", paths.config.display()));
-    let first = chezmoi_apply();
+    let first = apply_files(paths, config);
     let (paths, catalog, config) = load()?;
-    let second = chezmoi_apply();
+    let second = apply_files(&paths, &config);
     let packages = converge(&paths, &catalog, &config, false);
     first.and(second).and(packages)
 }
@@ -1111,20 +1210,20 @@ fn run_setup(ctx: &Ctx, targets: &[&Package], force: bool) -> Result<Outcome> {
     })
 }
 
-// ---- chezmoi wrappers -----------------------------------------------------------
+// ---- Plan, apply, diff ------------------------------------------------------------
 
 /// Desired vs observed, computed fresh: pending migrations (applied in
 /// memory), managed files that differ, and the package plan.
 struct Pending {
     migrations: Vec<String>,
-    files: Vec<String>,
+    files: engine::Pending,
     plan: Plan,
 }
 
 impl Pending {
     fn compute(paths: &Paths, catalog: &Catalog, config: &mut Config) -> Result<Self> {
         let migrations = migrate::run(config, catalog)?;
-        let files = chezmoi::pending_files()?;
+        let files = Engine::load(paths.clone(), config)?.pending(&[]);
         let exclude = state::excludes(config.data_str("pkg_exclude"));
         let plan = state::plan(
             catalog,
@@ -1152,23 +1251,44 @@ impl Pending {
                 ui::change('+', m);
             }
         }
-        if !self.files.is_empty() {
+        let files = &self.files;
+        if !files.changes.is_empty() {
             ui::section(&format!(
                 "Files ({} to update)",
-                ui::count(self.files.len(), "file")
+                ui::count(files.changes.len(), "file")
             ));
             // A fresh machine changes every file; the full list is `dotfiles diff`.
             const SHOWN: usize = 10;
-            for f in self.files.iter().take(SHOWN) {
-                // `chezmoi status` lines are "<2 status columns> <path>".
-                let path = f.get(3..).unwrap_or(f).trim();
-                ui::change('~', &format!("~/{path}"));
+            for change in files.changes.iter().take(SHOWN) {
+                let sign = match change.action {
+                    Action::Create => '+',
+                    Action::Remove => '-',
+                    Action::Update | Action::Mode => '~',
+                };
+                let note = match (change.edited, change.action) {
+                    (true, _) => " (edited on this machine; kept unless --force)",
+                    (_, Action::Mode) => " (permissions)",
+                    _ => "",
+                };
+                ui::change(sign, &format!("~/{}{note}", change.target));
             }
-            if self.files.len() > SHOWN {
+            if files.changes.len() > SHOWN {
                 ui::skip(&format!(
                     "and {} more (dotfiles diff)",
-                    self.files.len() - SHOWN
+                    files.changes.len() - SHOWN
                 ));
+            }
+        }
+        if !files.hooks.is_empty() {
+            ui::section(&format!("Hooks ({} to run)", files.hooks.len()));
+            for hook in &files.hooks {
+                ui::change('~', hook);
+            }
+        }
+        if !files.problems.is_empty() {
+            ui::section("Could not render");
+            for (target, error) in &files.problems {
+                ui::fail(&format!("{target}: {error}"));
             }
         }
         let plan = &self.plan;
@@ -1216,7 +1336,20 @@ impl Pending {
     }
 
     fn json(&self) -> serde_json::Value {
-        json!({ "migrations": self.migrations, "files": self.files, "packages": self.plan })
+        let files: Vec<String> = self
+            .files
+            .changes
+            .iter()
+            .map(|c| format!("~/{}", c.target))
+            .collect();
+        json!({
+            "migrations": self.migrations,
+            "files": files,
+            "changes": self.files.changes,
+            "hooks": self.files.hooks,
+            "problems": self.files.problems,
+            "packages": self.plan,
+        })
     }
 }
 
@@ -1241,13 +1374,66 @@ pub fn plan(ctx: &Ctx, prune: bool) -> Result<Outcome> {
     })
 }
 
+/// When `dotfiles apply` runs the hooks.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Hooks {
+    /// With the files, when something is pending (the default).
+    WhenPending,
+    /// Even when nothing else is pending (`--hooks`).
+    Always,
+    /// Not at all: files only (`--no-hooks`).
+    Never,
+}
+
+pub struct Apply {
+    /// Skip the confirmation.
+    pub yes: bool,
+    /// Also uninstall deselected packages.
+    pub prune: bool,
+    /// Take in listed packs that are not trusted.
+    pub allow_dangerous: bool,
+    /// Replace files edited on this machine.
+    pub force: bool,
+    pub hooks: Hooks,
+}
+
+impl Apply {
+    /// What the other commands apply with: no questions, hooks included.
+    fn unattended() -> Self {
+        Self {
+            yes: true,
+            prune: false,
+            allow_dangerous: false,
+            force: false,
+            hooks: Hooks::Always,
+        }
+    }
+}
+
 /// Make the machine match the desired state: config migrations, managed
-/// files (chezmoi apply), then any selected package still missing.
-pub fn apply(ctx: &Ctx, yes: bool, prune: bool, allow_dangerous: bool) -> Result<Outcome> {
+/// files and hooks, then any selected package still missing. `force`
+/// replaces files edited on this machine; `hooks` runs the every-apply hooks
+/// even when nothing else is pending.
+pub fn apply(ctx: &Ctx, opts: Apply) -> Result<Outcome> {
+    let Apply {
+        yes,
+        prune,
+        allow_dangerous,
+        force,
+        hooks,
+    } = opts;
     allow_listed_packs(ctx, allow_dangerous)?;
+    // DOTFILES_NO_HOOKS=1 keeps every apply to files only, whoever starts
+    // it: for sandboxes and for trying a checkout without side effects.
+    let hooks = if std::env::var_os("DOTFILES_NO_HOOKS").is_some_and(|v| !v.is_empty()) {
+        Hooks::Never
+    } else {
+        hooks
+    };
+    let always = hooks == Hooks::Always;
     let (paths, catalog, mut config) = load()?;
     let pending = Pending::compute(&paths, &catalog, &mut config)?;
-    if !pending.has_work(prune) {
+    if !pending.has_work(prune) && !always {
         ui::section("Apply");
         ui::ok("already up to date");
         pending.show(&catalog, prune);
@@ -1266,19 +1452,26 @@ pub fn apply(ctx: &Ctx, yes: bool, prune: bool, allow_dangerous: bool) -> Result
         ui::skip("dry run; nothing applied");
         return Ok(Outcome::Done);
     }
-    if !yes && !confirm("Apply these changes?", true)? {
+    if !yes && pending.has_work(prune) && !confirm("Apply these changes?", true)? {
         ui::skip("cancelled; nothing applied");
         return Ok(Outcome::NoChange);
     }
     if !pending.migrations.is_empty() {
         config.save()?;
     }
-    let files = if pending.files.is_empty() && pending.migrations.is_empty() {
+    let files = if pending.files.is_empty() && pending.migrations.is_empty() && !always {
         Ok(())
     } else {
-        chezmoi_apply()
+        apply_engine(
+            &paths,
+            &config,
+            &engine::Options {
+                hooks: hooks != Hooks::Never,
+                ..engine::Options::everything(force)
+            },
+        )
     };
-    // Converge even when chezmoi reported a failed step: packages are independent.
+    // Converge even when a file or hook failed: packages are independent.
     let packages = converge(&paths, &catalog, &config, prune);
     files.and(packages)?;
     offer_packs(ctx, !yes, allow_dangerous)?;
@@ -1289,8 +1482,7 @@ pub fn apply(ctx: &Ctx, yes: bool, prune: bool, allow_dangerous: bool) -> Result
 /// the list that are ignored as untrusted. With `allow_dangerous`, record
 /// them in `allowed_packs` so this apply takes them in.
 fn allow_listed_packs(ctx: &Ctx, allow_dangerous: bool) -> Result<()> {
-    let paths = Paths::discover()?;
-    let mut config = Config::load(&paths.config)?;
+    let (paths, mut config) = adopt::open()?;
     refresh_owners(&paths.home);
     let owners = config.trusted_owners(&paths.home);
     let ignored: Vec<String> = config
@@ -1318,7 +1510,7 @@ fn allow_listed_packs(ctx: &Ctx, allow_dangerous: bool) -> Result<()> {
 }
 
 /// Install what the plan says is missing (and, with `prune`, uninstall what
-/// was deselected), probing again first since chezmoi apply may have just
+/// was deselected), probing again first since the hooks may have just
 /// installed some of it. Records ownership afterwards.
 fn converge(paths: &Paths, catalog: &Catalog, config: &Config, prune: bool) -> Result<()> {
     let selected = config.packages();
@@ -1364,21 +1556,109 @@ fn converge(paths: &Paths, catalog: &Catalog, config: &Config, prune: bool) -> R
     Ok(())
 }
 
-pub fn diff() -> Result<Outcome> {
-    chezmoi::run(&["diff", "--use-builtin-diff"])?;
+/// Pending file changes as unified diffs; `targets` limits it to those files.
+pub fn diff(targets: Vec<String>) -> Result<Outcome> {
+    let (paths, _, config) = load()?;
+    let engine = Engine::load(paths.clone(), &config)?;
+    let only: Vec<String> = targets.iter().map(|t| target_of(&paths, t)).collect();
+    let pending = engine.pending(&only);
+    for change in &pending.changes {
+        print!("{}", engine.diff(change));
+    }
+    for (target, error) in &pending.problems {
+        ui::fail(&format!("{target}: {error}"));
+    }
+    if !pending.problems.is_empty() {
+        bail!("some files could not be rendered");
+    }
+    Ok(if pending.changes.is_empty() {
+        Outcome::NoChange
+    } else {
+        Outcome::Done
+    })
+}
+
+/// Ask the setup questions that have no saved answer, then apply. Creates
+/// the config on a new machine.
+pub fn config(ctx: &Ctx, defaults: bool, set: Vec<String>, no_apply: bool) -> Result<Outcome> {
+    ui::section("Setup questions (saved answers are kept)");
+    let discovered = Paths::discover()?;
+    let (paths, mut config) = if discovered.config.exists() || adopt::needed(&discovered) {
+        adopt::open()?
+    } else {
+        let config = init::blank(&discovered.config)?;
+        (discovered, config)
+    };
+    engine::format_of(&paths.source)?;
+    let answers = init::Answers::new(defaults, &set)?;
+    let changed = init::run(&paths, &mut config, &answers)?;
+    if ctx.dry_run {
+        ui::skip("dry run; nothing saved or applied");
+        return Ok(Outcome::Done);
+    }
+    if changed {
+        config.save()?;
+        ui::ok(&format!("saved to {}", tilde(&paths.config, &paths.home)));
+    } else {
+        ui::skip("every answer is already saved");
+    }
+    if no_apply {
+        ui::hint("apply later: dotfiles apply");
+        return Ok(Outcome::Done);
+    }
+    apply(ctx, Apply::unattended())
+}
+
+/// Print every managed file and hook rendered for this machine into `out`
+/// (`home/`, `modify/`, `hooks/`), touching nothing else. CI renders each
+/// machine type this way; so can a session that wants to compare two commits.
+pub fn render(out: std::path::PathBuf) -> Result<Outcome> {
+    let (paths, _, config) = load()?;
+    let engine = Engine::load(paths, &config)?;
+    let count = engine.render_to(&out)?;
+    ui::ok(&format!("rendered {count} files into {}", out.display()));
     Ok(Outcome::Done)
 }
 
-pub fn config(ctx: &Ctx) -> Result<Outcome> {
-    ui::section("Re-running setup questions (saved answers are kept)");
-    if ctx.dry_run {
-        ui::skip("dry run; would run chezmoi init, then apply");
-        return Ok(Outcome::Done);
+/// Managed files (paths under $HOME), one per line.
+pub fn managed(ctx: &Ctx) -> Result<Outcome> {
+    let (paths, _, config) = load()?;
+    let engine = Engine::load(paths, &config)?;
+    if ctx.format == Format::Json {
+        // `rendered` is where `dotfiles render <dir>` puts each one.
+        let entries: Vec<serde_json::Value> = engine
+            .files()
+            .chain(engine.hooks())
+            .map(|e| {
+                let (kind, dir) = match e.kind {
+                    engine::source::Kind::File => ("file", "home"),
+                    engine::source::Kind::Modify => ("modify", "modify"),
+                    engine::source::Kind::Hook { .. } => ("hook", "hooks"),
+                };
+                let source = e
+                    .source
+                    .strip_prefix(&engine.paths.source)
+                    .unwrap_or(&e.source);
+                json!({
+                    "target": e.target,
+                    "source": source,
+                    "kind": kind,
+                    "template": e.template,
+                    "rendered": format!("{dir}/{}", e.target),
+                })
+            })
+            .collect();
+        println!("{}", serde_json::to_string_pretty(&entries)?);
+    } else {
+        for file in engine.files() {
+            println!("{}", file.target);
+        }
     }
-    if !chezmoi::run(&["init"])?.success() {
-        bail!("chezmoi init failed");
-    }
-    chezmoi_apply()?;
+    Ok(Outcome::Done)
+}
+
+pub fn source_path() -> Result<Outcome> {
+    println!("{}", Paths::discover()?.source.display());
     Ok(Outcome::Done)
 }
 
@@ -1423,7 +1703,7 @@ pub fn update(ctx: &Ctx, target: UpdateTarget) -> Result<Outcome> {
         for (label, cmd) in &steps {
             ui::skip(&format!("would run {label}: {cmd}"));
         }
-        ui::skip("would run chezmoi apply");
+        ui::skip("would run dotfiles apply --hooks");
         return Ok(Outcome::Done);
     }
     for (label, cmd) in &steps {
@@ -1431,7 +1711,8 @@ pub fn update(ctx: &Ctx, target: UpdateTarget) -> Result<Outcome> {
             bail!("{label} failed; fix it, then rerun: dotfiles package update");
         }
     }
-    chezmoi_apply()?;
+    let (paths, _, config) = load()?;
+    apply_files(&paths, &config)?;
     Ok(Outcome::Done)
 }
 
@@ -1451,7 +1732,7 @@ fn version_of(bin: &str) -> Option<String> {
 
 /// The version number from a `--version` line, with the tool's own
 /// decoration (product name, commit, build date) kept only when there is no
-/// recognizable number: `chezmoi version v2.70.5, commit ...` -> `v2.70.5`.
+/// recognizable number: `gh version 2.70.5 (2026-06-03)` -> `2.70.5`.
 fn short_version(line: &str) -> String {
     line.split(|c: char| c.is_whitespace() || c == ',')
         .find(|w| {
@@ -1474,9 +1755,7 @@ pub fn status(ctx: &Ctx) -> Result<Outcome> {
         .filter(|p| !p.check.as_deref().is_some_and(passes))
         .map(|p| p.id.as_str())
         .collect();
-    let tools = [
-        "chezmoi", "claude", "codex", "agy", "copilot", "opencode", "cortex",
-    ];
+    let tools = ["claude", "codex", "agy", "copilot", "opencode", "cortex"];
     let versions: Vec<(&str, Option<String>)> = tools.iter().map(|t| (*t, version_of(t))).collect();
 
     if ctx.format == Format::Json {
@@ -1486,6 +1765,8 @@ pub fn status(ctx: &Ctx) -> Result<Outcome> {
             .collect();
         let data = json!({
             "version": env!("CARGO_PKG_VERSION"),
+            "source": paths.source,
+            "config": paths.config,
             "machine": config.machine(),
             "packages": selected,
             "packs": packs,
@@ -1497,6 +1778,7 @@ pub fn status(ctx: &Ctx) -> Result<Outcome> {
     }
 
     ui::section("Dotfiles");
+    ui::ok(&format!("source: {}", tilde(&paths.source, &paths.home)));
     ui::ok(&format!(
         "machine: {}",
         config.machine().unwrap_or_else(|| "unknown".into())
@@ -1531,14 +1813,123 @@ pub fn status(ctx: &Ctx) -> Result<Outcome> {
     Ok(Outcome::Done)
 }
 
-pub fn edit() -> Result<Outcome> {
-    let paths = Paths::discover()?;
+/// Open the checkout in $EDITOR, or the source file behind one managed file.
+pub fn edit(target: Option<String>) -> Result<Outcome> {
     let editor = std::env::var("EDITOR").unwrap_or_else(|_| "nvim".into());
-    Command::new(&editor)
-        .arg(".")
-        .current_dir(&paths.source)
+    let (paths, file) = match target {
+        None => (Paths::discover()?, None),
+        Some(arg) => {
+            let (paths, _, config) = load()?;
+            let target = target_of(&paths, &arg);
+            let engine = Engine::load(paths.clone(), &config)?;
+            let source = engine
+                .files()
+                .find(|e| e.target == target)
+                .map(|e| e.source.clone())
+                .with_context(|| {
+                    format!("~/{target} is not managed (dotfiles managed lists what is)")
+                })?;
+            (paths, Some(source))
+        }
+    };
+    let mut cmd = Command::new(&editor);
+    match &file {
+        Some(file) => cmd.arg(file),
+        None => cmd.arg("."),
+    };
+    cmd.current_dir(&paths.source)
         .status()
         .with_context(|| format!("running {editor}"))?;
+    if file.is_some() {
+        ui::hint("apply the edit: dotfiles apply");
+    }
+    Ok(Outcome::Done)
+}
+
+/// Start managing files that exist under $HOME: copy each into the checkout
+/// under the name that deploys it back with the same permissions. A file
+/// already managed as a plain copy is refreshed from $HOME.
+pub fn track(ctx: &Ctx, files: Vec<String>) -> Result<Outcome> {
+    use std::os::unix::fs::PermissionsExt;
+    let (paths, _, config) = load()?;
+    let engine = Engine::load(paths.clone(), &config)?;
+    ui::section("Track");
+    for arg in &files {
+        let target = target_of(&paths, arg);
+        let live = paths.home.join(&target);
+        let meta =
+            std::fs::metadata(&live).with_context(|| format!("reading {}", live.display()))?;
+        if !meta.is_file() || !live.starts_with(&paths.home) {
+            bail!(
+                "{arg}: only regular files under {} can be tracked",
+                paths.home.display()
+            );
+        }
+        if engine.is_ignored(&target) {
+            bail!(
+                "~/{target} is on the ignore list (.dotfiles/ignore), so it would never be applied"
+            );
+        }
+        let dest = match engine.files().find(|e| e.target == target) {
+            Some(entry) if entry.template || entry.kind != engine::source::Kind::File => bail!(
+                "~/{target} is generated from {}; edit that instead: dotfiles edit ~/{target}",
+                entry.source.display()
+            ),
+            Some(entry) => entry.source.clone(),
+            None => {
+                // Reuse the checkout's directories as far as they go, then
+                // name the rest after the live ones.
+                let parts: Vec<&str> = target.split('/').collect();
+                let (dirs, name) = parts.split_at(parts.len() - 1);
+                let mut dest = paths.source.clone();
+                let mut prefix = String::new();
+                for dir in dirs {
+                    prefix = if prefix.is_empty() {
+                        dir.to_string()
+                    } else {
+                        format!("{prefix}/{dir}")
+                    };
+                    dest = match engine.source_dir_of(&prefix) {
+                        Some(existing) => existing.to_path_buf(),
+                        None => {
+                            let mode = std::fs::metadata(paths.home.join(&prefix))?
+                                .permissions()
+                                .mode();
+                            dest.join(engine::source::source_name(dir, mode & 0o077 == 0, false))
+                        }
+                    };
+                }
+                let mode = meta.permissions().mode();
+                dest.join(engine::source::source_name(
+                    name[0],
+                    mode & 0o077 == 0,
+                    mode & 0o111 != 0,
+                ))
+            }
+        };
+        let shown = dest
+            .strip_prefix(&paths.source)
+            .unwrap_or(&dest)
+            .display()
+            .to_string();
+        if ctx.dry_run {
+            ui::skip(&format!("would copy ~/{target} to {shown}"));
+            continue;
+        }
+        if let Some(dir) = dest.parent() {
+            std::fs::create_dir_all(dir).with_context(|| format!("creating {}", dir.display()))?;
+        }
+        std::fs::copy(&live, &dest).with_context(|| format!("writing {}", dest.display()))?;
+        // The mode lives in the name; keep the copy itself ordinary.
+        std::fs::set_permissions(&dest, std::fs::Permissions::from_mode(0o644))?;
+        ui::change('+', &format!("~/{target} -> {shown}"));
+    }
+    if !ctx.dry_run {
+        ui::hint(&format!(
+            "commit it: git -C {} status",
+            paths.source.display()
+        ));
+    }
     Ok(Outcome::Done)
 }
 
@@ -1589,25 +1980,103 @@ pub fn clean(ctx: &Ctx, yes: bool) -> Result<Outcome> {
     Ok(Outcome::Done)
 }
 
-/// `dotfiles update`: the CLI first (so the rest runs on the newest code
-/// paths next time), then `chezmoi update`, which pulls the source repo and
-/// applies. A failed CLI update only warns: the dotfiles still update.
-pub fn update_all(ctx: &Ctx) -> Result<Outcome> {
+fn git(source: &std::path::Path, args: &[&str]) -> Option<String> {
+    let out = Command::new("git")
+        .arg("-C")
+        .arg(source)
+        .args(args)
+        .stderr(std::process::Stdio::null())
+        .output()
+        .ok()?;
+    out.status
+        .success()
+        .then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
+}
+
+/// Fast-forward the checkout. A failure only warns: the current checkout is
+/// still applied. The move is recorded so it can be found again.
+fn pull(paths: &Paths) -> Result<()> {
+    ui::section("Dotfiles (pull)");
+    let before = git(&paths.source, &["rev-parse", "HEAD"]);
+    let pulled = Command::new("git")
+        .arg("-C")
+        .arg(&paths.source)
+        .args([
+            "-c",
+            "advice.diverging=false",
+            "pull",
+            "--ff-only",
+            "--quiet",
+        ])
+        .status()
+        .context("running git (is it installed?)")?
+        .success();
+    if !pulled {
+        ui::warn("could not pull the dotfiles; applying the current checkout");
+        ui::hint(&format!("check: git -C {} status", paths.source.display()));
+        return Ok(());
+    }
+    let after = git(&paths.source, &["rev-parse", "HEAD"]);
+    match (before, after) {
+        (Some(from), Some(to)) if from != to => {
+            ui::ok(&format!(
+                "{} → {}",
+                &from[..from.len().min(7)],
+                &to[..to.len().min(7)]
+            ));
+            let mut state = State::load(&paths.state);
+            state.last_update = Some(Update {
+                from,
+                to,
+                at: engine::state::now(),
+            });
+            state.save()?;
+        }
+        _ => ui::skip("already at the newest commit"),
+    }
+    Ok(())
+}
+
+/// `dotfiles update`: the CLI first, then the checkout, then apply. When the
+/// CLI updated itself, the new binary takes over (`resumed`), so a checkout
+/// that needs the newer CLI is never applied by the older one. A failed CLI
+/// update only warns: the dotfiles still update.
+pub fn update_all(ctx: &Ctx, resumed: bool) -> Result<Outcome> {
     if ctx.dry_run {
-        ui::skip("dry run; would update the CLI, then run chezmoi update");
+        ui::skip("dry run; would update the CLI, pull the dotfiles, then apply");
         return Ok(Outcome::Done);
     }
-    if let Err(err) = self_update() {
-        ui::warn(&format!("CLI update failed: {err:#}"));
-        ui::hint("retry later: dotfiles self-update");
+    if !resumed {
+        let this = std::env::current_exe().ok();
+        match self_update() {
+            Ok(Outcome::Done) => {
+                if let Some(exe) = this {
+                    use std::os::unix::process::CommandExt;
+                    // Only returns when the new binary could not start.
+                    let err = Command::new(&exe).args(["update", "--resume"]).exec();
+                    ui::warn(&format!(
+                        "could not start the updated CLI ({err}); continuing with this one"
+                    ));
+                }
+            }
+            Ok(Outcome::NoChange) => {}
+            Err(err) => {
+                ui::warn(&format!("CLI update failed: {err:#}"));
+                ui::hint("retry later: dotfiles self-update");
+            }
+        }
     }
-    ui::section("Dotfiles (pull)");
-    if !chezmoi::run(&["update", "--apply=false"])?.success() {
-        ui::warn("could not pull the dotfiles; applying the current checkout");
-        ui::hint("check: git -C \"$(chezmoi source-path)\" status");
+    let paths = Paths::discover()?;
+    pull(&paths)?;
+    if let Ok(format) = engine::format_of(&paths.source)
+        && format > engine::FORMAT
+    {
+        bail!(
+            "the checkout now needs a newer dotfiles CLI (source format {format}) and none is released yet; nothing was applied. Retry in a few minutes: dotfiles update"
+        );
     }
     // A fresh process would load the pulled catalog; this one reads it now.
-    apply(ctx, true, false, false)
+    apply(ctx, Apply::unattended())
 }
 
 pub fn self_update() -> Result<Outcome> {
@@ -1631,7 +2100,7 @@ mod tests {
     fn short_versions() {
         use super::short_version;
         assert_eq!(
-            short_version("chezmoi version v2.70.5, commit b81bd8d, built at 2026-06-03T21:59:37Z"),
+            short_version("tool version v2.70.5, commit b81bd8d, built at 2026-06-03T21:59:37Z"),
             "v2.70.5"
         );
         assert_eq!(short_version("2.1.289 (Claude Code)"), "2.1.289");

@@ -1,4 +1,4 @@
-# ---- Prefer a modern bash (.chezmoitemplates/bash-modern.sh) ---------------
+# ---- Prefer a modern bash (.dotfiles/templates/bash-modern.sh) ---------------
 # `#!/usr/bin/env bash` finds macOS's /bin/bash 3.2 on a fresh Mac and in any
 # PATH without Homebrew. When a newer bash is installed, re-run under it; when
 # not, keep going: every script must also work on 3.2, and CI enforces that

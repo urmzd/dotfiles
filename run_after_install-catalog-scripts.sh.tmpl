@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-{{ includeTemplate "bash-modern.sh" . }}
+{% include "bash-modern.sh" %}
 # Install selected catalog packages that come from an installer script
 # (catalog field `script`, e.g. Claude Code, Codex, agy, OpenCode) rather than
 # Homebrew. Runs every apply and is silent when each package's `check` passes;
 # a missing one is installed through fetch_and_run (downloaded and checked
 # before it runs), and a failure only warns, so the next apply retries it.
 set -u
-{{ includeTemplate "ui.sh" . }}
+{% include "ui.sh" %}
 
 # run_with_env <K=V lines> <command...>: run a command (or function) with the
 # catalog's script_env exported, in a subshell so nothing leaks to the next one.
@@ -42,18 +42,17 @@ install_one() { # <name> <url> <shell> <check, base64> <post, base64> <env, base
             ui_warn "$name: post-install cleanup failed"
         fi
     else
-        ui_hint "retried on the next chezmoi apply"
+        ui_hint "retried on the next dotfiles apply --hooks"
     fi
 }
 
-{{- $selected := get . "packages" | default list }}
-{{- range (includeTemplate "catalog" . | fromJson).package }}
-{{-   if and (or (has .id $selected) (get . "required")) (get . "script") }}
-{{-     $env := "" }}
-{{-     range $k, $v := (get . "script_env" | default dict) }}
-{{-       $env = printf "%s%s=%s\n" $env $k $v }}
-{{-     end }}
-install_one {{ .name | quote }} {{ .script | quote }} {{ get . "script_shell" | default "sh" | quote }} {{ get . "check" | default "" | b64enc | quote }} {{ get . "post" | default "" | b64enc | quote }} {{ $env | b64enc | quote }}{{ range (get . "script_args" | default list) }} {{ . | quote }}{{ end }}
-{{-   end }}
-{{- end }}
+{%- for p in catalog.package %}
+{%- if (p.id in packages or p.required | default(false)) and p.script | default("") %}
+{%- set ns = namespace(env="") %}
+{%- for k, v in p.script_env | default({}) | dictsort %}
+{%- set ns.env = ns.env ~ k ~ "=" ~ v ~ "\n" %}
+{%- endfor %}
+install_one {{ p.name | quote }} {{ p.script | quote }} {{ p.script_shell | default("sh") | quote }} {{ p.check | default("") | b64enc | quote }} {{ p.post | default("") | b64enc | quote }} {{ ns.env | b64enc | quote }}{% for arg in p.script_args | default([]) %} {{ arg | quote }}{% endfor %}
+{%- endif %}
+{%- endfor %}
 exit 0

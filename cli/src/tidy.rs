@@ -11,8 +11,8 @@ use anyhow::{Context, Result};
 use serde_json::json;
 use toml_edit::{DocumentMut, Value};
 
-use crate::chezmoi::Paths;
 use crate::commands::Ctx;
+use crate::config::Paths;
 use crate::{Format, Outcome, ui};
 
 /// One rewrite: the file text in, the tidy text out.

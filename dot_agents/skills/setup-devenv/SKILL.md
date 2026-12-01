@@ -4,8 +4,8 @@ description: >
   Per-language runtime version managers (fnm, uv, rustup) plus the vanilla-direnv
   .envrc pattern (layout python, use fnm, PATH_add, dotenv, source_up) for project
   dev environments. Use when bootstrapping a project's local toolchain, choosing a
-  version manager, or writing a project .envrc. For chezmoi-managed pinned installer
-  scripts and the tracked dot_envrc.project.example template, use setup-devenv-with-chezmoi.
+  version manager, or writing a project .envrc. For pinned installer
+  hooks and the tracked dot_envrc.project.example template in the dotfiles checkout, use setup-devenv-with-dotfiles.
 allowed-tools: Read, Grep, Glob
 metadata:
   title: Per-Language Dev Environments
@@ -50,11 +50,11 @@ dotenv
 source_up
 ```
 
-For a working template, see the chezmoi-tracked `~/.local/share/chezmoi/dot_envrc.project.example` (renders to `~/.envrc.project.example`); see setup-devenv-with-chezmoi for the chezmoi plumbing. If you are not on chezmoi, copy the idioms above directly into your project `.envrc`.
+For a working template, see the dotfiles-tracked `"$(dotfiles source-path)/dot_envrc.project.example"` (deploys to `~/.envrc.project.example`); see setup-devenv-with-dotfiles for the dotfiles plumbing. If you do not use the dotfiles CLI, copy the idioms above directly into your project `.envrc`.
 
 ## When to add an upstream installer
 
-Adopt a one-shot installer script (e.g. a chezmoi `run_onchange_after_install-<tool>.sh.tmpl`, a Brewfile entry, or a Nix derivation) with a pinned version when:
+Adopt a one-shot installer script (e.g. a dotfiles `run_onchange_after_install-<tool>.sh.tmpl`, a Brewfile entry, or a Nix derivation) with a pinned version when:
 
 - The tool ships security/auth fixes faster than distro repos can package them (gcloud, aws-cli)
 - The vendor distributes only via their own installer with no version-arg support (Snowflake Cortex)

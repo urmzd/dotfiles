@@ -1,13 +1,12 @@
-//! Where chezmoi keeps things, running it, and the package selection stored at
-//! `[data].packages` in the local chezmoi config.
+//! Where the dotfiles live on this machine, and the machine's own answers
+//! (identity, machine type, packs, package selection) in
+//! ~/.config/dotfiles/config.toml.
 
+use anyhow::{Context, Result};
 use std::path::{Path, PathBuf};
-use std::process::{Command, ExitStatus, Stdio};
-
-use anyhow::{Context, Result, bail};
 use toml_edit::{Array, DocumentMut, Item, Value};
 
-/// One pack entry, resolved like `.chezmoitemplates/packs` (keep in sync):
+/// One pack entry; templates see the same values as `packs`:
 ///   `~/folder` or `/folder`  -> that folder, used in place
 ///   `<git url>`              -> the repo, cloned to ~/.config/packs/<repo>
 ///   `<git url>//<folder>`    -> one folder of that repo
@@ -25,7 +24,7 @@ pub struct Pack {
 }
 
 /// `owner/repo` or `owner/repo//folder` as a GitHub HTTPS URL; None for
-/// anything else. Mirrored by `.chezmoitemplates/packs`.
+/// anything else.
 pub fn github_shorthand(spec: &str) -> Option<String> {
     let (repo, sub) = match spec.split_once("//") {
         Some((repo, sub)) => (repo, Some(sub)),
@@ -93,6 +92,8 @@ impl Pack {
             };
             (dir, Some(format!("{scheme}{repo}")), Some(repo_dir))
         };
+        // No trailing slash or `.` parts: templates print this path.
+        let dir: PathBuf = dir.components().collect();
         let rel = dir.strip_prefix(home).unwrap_or(&dir).to_string_lossy();
         let key = rel
             .split(|c: char| !c.is_ascii_alphanumeric())
@@ -116,32 +117,45 @@ impl Pack {
     }
 }
 
-/// Resolved locations. Both can be overridden for tests and odd layouts.
+/// Resolved locations. Each can be overridden for tests and odd layouts.
+#[derive(Debug, Clone)]
 pub struct Paths {
     pub home: PathBuf,
+    /// The dotfiles checkout: `DOTFILES_SOURCE`, else `source` in the config,
+    /// else ~/.dotfiles (or the checkout a chezmoi-era machine already has).
     pub source: PathBuf,
+    /// This machine's answers: `DOTFILES_CONFIG`, else
+    /// ~/.config/dotfiles/config.toml.
     pub config: PathBuf,
+    /// Engine and package state: ~/.local/state/dotfiles.
+    pub state: PathBuf,
+    /// The config chezmoi used before the dotfiles CLI applied files itself;
+    /// read once, by `adopt`, and never written.
+    pub legacy_config: PathBuf,
 }
+
+/// Where chezmoi kept the checkout; machines set up before v0.41 still do.
+pub const LEGACY_SOURCE: &str = ".local/share/chezmoi";
 
 impl Paths {
     pub fn discover() -> Result<Self> {
         let home = std::env::var_os("HOME")
             .map(PathBuf::from)
             .context("HOME is not set")?;
+        let xdg_config = std::env::var_os("XDG_CONFIG_HOME")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| home.join(".config"));
+        let config = match std::env::var_os("DOTFILES_CONFIG") {
+            Some(file) => PathBuf::from(file),
+            None => xdg_config.join("dotfiles/config.toml"),
+        };
         let source = match std::env::var_os("DOTFILES_SOURCE") {
             Some(dir) => PathBuf::from(dir),
-            None => chezmoi_output(&["source-path"])
-                .map(|s| PathBuf::from(s.trim()))
-                .unwrap_or_else(|_| home.join(".local/share/chezmoi")),
-        };
-        let config = match std::env::var_os("DOTFILES_CHEZMOI_CONFIG") {
-            Some(file) => PathBuf::from(file),
-            None => std::env::var_os("XDG_CONFIG_HOME")
-                .map(PathBuf::from)
-                .unwrap_or_else(|| home.join(".config"))
-                .join("chezmoi/chezmoi.toml"),
+            None => saved_source(&config, &home).unwrap_or_else(|| default_source(&home)),
         };
         Ok(Self {
+            state: home.join(".local/state/dotfiles"),
+            legacy_config: xdg_config.join("chezmoi/chezmoi.toml"),
             home,
             source,
             config,
@@ -149,48 +163,44 @@ impl Paths {
     }
 }
 
-/// Run chezmoi with inherited stdio (so its prompts and script output show).
-pub fn run(args: &[&str]) -> Result<ExitStatus> {
-    Command::new("chezmoi")
-        .args(args)
-        .status()
-        .context("running chezmoi (is it installed and on PATH?)")
+/// `source` from the config file, with a leading `~` expanded.
+fn saved_source(config: &Path, home: &Path) -> Option<PathBuf> {
+    let doc = std::fs::read_to_string(config)
+        .ok()?
+        .parse::<DocumentMut>()
+        .ok()?;
+    let source = doc.get("source")?.as_str()?.to_string();
+    (!source.is_empty()).then(|| expand_home(&source, home))
 }
 
-fn chezmoi_output(args: &[&str]) -> Result<String> {
-    let out = Command::new("chezmoi")
-        .args(args)
-        .stderr(Stdio::null())
-        .output()?;
-    if !out.status.success() {
-        bail!("chezmoi {} failed", args.join(" "));
+/// ~/.dotfiles for new machines; the chezmoi-era checkout when only it exists.
+pub fn default_source(home: &Path) -> PathBuf {
+    let modern = home.join(".dotfiles");
+    let legacy = home.join(LEGACY_SOURCE);
+    if !modern.exists() && legacy.join(".git").exists() {
+        legacy
+    } else {
+        modern
     }
-    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
-/// Managed files that applying would change (`chezmoi status`). Scripts are
-/// excluded: run_after scripts run on every apply, so chezmoi always lists
-/// them and they would make every machine look out of date.
-pub fn pending_files() -> Result<Vec<String>> {
-    Ok(chezmoi_output(&["status", "--exclude", "scripts"])?
-        .lines()
-        .filter(|l| !l.trim().is_empty())
-        .map(String::from)
-        .collect())
+pub fn expand_home(path: &str, home: &Path) -> PathBuf {
+    match path.strip_prefix('~') {
+        Some(rest) => home.join(rest.trim_start_matches('/')),
+        None => PathBuf::from(path),
+    }
 }
 
-/// chezmoi's warning that .chezmoi.toml.tmpl changed since the config was
-/// generated, i.e. `chezmoi init` would pick up new or changed questions.
-pub fn config_template_changed() -> bool {
-    Command::new("chezmoi")
-        .args(["status", "--exclude", "scripts"])
-        .stdout(Stdio::null())
-        .output()
-        .map(|o| String::from_utf8_lossy(&o.stderr).contains("config file template has changed"))
-        .unwrap_or(false)
+/// A path under home written with `~`, for config files and messages.
+pub fn tilde(path: &Path, home: &Path) -> String {
+    match path.strip_prefix(home) {
+        Ok(rest) if rest.as_os_str().is_empty() => "~".into(),
+        Ok(rest) => format!("~/{}", rest.display()),
+        Err(_) => path.display().to_string(),
+    }
 }
 
-/// The local chezmoi config, edited in place with formatting and comments kept.
+/// The machine config, edited in place with formatting and comments kept.
 #[derive(Clone)]
 pub struct Config {
     path: PathBuf,
@@ -217,23 +227,36 @@ impl Config {
     /// A config held in memory only (tests).
     #[cfg(test)]
     pub fn parse(text: &str) -> Result<Self> {
+        Self::parse_at(Path::new(""), text)
+    }
+
+    /// Config text that `save` will write to `path`.
+    pub fn parse_at(path: &Path, text: &str) -> Result<Self> {
         Ok(Self {
-            path: PathBuf::new(),
+            path: path.to_path_buf(),
             doc: text.parse::<DocumentMut>()?,
         })
     }
 
-    /// Whether [data] has `key` at all, whatever its value.
+    /// Every key, as JSON: the config half of the template data.
+    pub fn to_json(&self) -> Result<serde_json::Value> {
+        let value: toml::Value = toml::from_str(&self.doc.to_string())
+            .with_context(|| format!("parsing {}", self.path.display()))?;
+        Ok(serde_json::to_value(value)?)
+    }
+
+    #[cfg(test)]
+    pub fn data_bool(&self, key: &str) -> Option<bool> {
+        self.doc.get(key)?.as_bool()
+    }
+
+    /// Whether the config has `key` at all, whatever its value.
     pub fn has_data(&self, key: &str) -> bool {
-        self.doc.get("data").and_then(|d| d.get(key)).is_some()
+        self.doc.get(key).is_some()
     }
 
     pub fn set_data_bool(&mut self, key: &str, val: bool) -> Result<()> {
-        let data = self
-            .doc
-            .get_mut("data")
-            .and_then(Item::as_table_like_mut)
-            .with_context(|| format!("no [data] table in {}", self.path.display()))?;
+        let data = self.doc.as_table_mut();
         match data.get_mut(key) {
             Some(item) => *item = Item::Value(Value::from(val)),
             None => {
@@ -248,11 +271,10 @@ impl Config {
         self.data_list("packages")
     }
 
-    /// A list of strings under [data]; empty when missing.
+    /// A list of strings; empty when missing.
     pub fn data_list(&self, key: &str) -> Vec<String> {
         self.doc
-            .get("data")
-            .and_then(|d| d.get(key))
+            .get(key)
             .and_then(Item::as_array)
             .map(|a| {
                 a.iter()
@@ -263,9 +285,8 @@ impl Config {
     }
 
     /// Pack entries as written in the config. Configs from before the list
-    /// keep working like `.chezmoitemplates/packs`: a `work_pack` string is a
-    /// one-pack list, and a hand-made ~/.config/work on a work machine with
-    /// neither set is the pack.
+    /// keep working: a `work_pack` string is a one-pack list, and a hand-made
+    /// ~/.config/work on a work machine with neither set is the pack.
     pub fn pack_specs(&self, home: &Path) -> Vec<String> {
         if self.has_data("packs") {
             return self.data_list("packs");
@@ -317,7 +338,7 @@ impl Config {
     /// Whether a pack takes effect. Local folders do; so do GitHub repos
     /// owned by one of `owners`, and specs in `allowed_packs` (added with
     /// --allow-dangerous). A config from before `allowed_packs` trusts
-    /// every pack it already lists. Mirrored by `.chezmoitemplates/packs-all`.
+    /// every pack it already lists.
     pub fn trusts(&self, spec: &str, owners: &[String]) -> bool {
         if spec.starts_with('~') || spec.starts_with('/') {
             return true;
@@ -342,24 +363,19 @@ impl Config {
         self.data_str("machine")
     }
 
-    /// A string under [data]; None when missing or empty.
+    /// A string; None when missing or empty.
     pub fn data_str(&self, key: &str) -> Option<String> {
         self.doc
-            .get("data")?
             .get(key)?
             .as_str()
             .filter(|s| !s.is_empty())
             .map(String::from)
     }
 
-    /// Set a string under [data], keeping the line's existing formatting and
+    /// Set a string, keeping the line's existing formatting and
     /// trailing comment.
     pub fn set_data_str(&mut self, key: &str, val: &str) -> Result<()> {
-        let data = self
-            .doc
-            .get_mut("data")
-            .and_then(Item::as_table_like_mut)
-            .with_context(|| format!("no [data] table in {}", self.path.display()))?;
+        let data = self.doc.as_table_mut();
         let mut new = Value::from(val);
         match data.get_mut(key) {
             Some(item) => {
@@ -383,18 +399,9 @@ impl Config {
         self.set_data_list("packages", &ids)
     }
 
-    /// Set a list of strings under [data], in the given order.
+    /// Set a list of strings, in the given order.
     pub fn set_data_list(&mut self, key: &str, items: &[String]) -> Result<()> {
-        let data = self
-            .doc
-            .get_mut("data")
-            .and_then(Item::as_table_like_mut)
-            .with_context(|| {
-                format!(
-                    "no [data] table in {} (run `dotfiles config`)",
-                    self.path.display()
-                )
-            })?;
+        let data = self.doc.as_table_mut();
         let array: Array = items.iter().map(String::as_str).collect();
         match data.get_mut(key) {
             Some(item) => *item = Item::Value(Value::Array(array)),
@@ -406,6 +413,9 @@ impl Config {
     }
 
     pub fn save(&self) -> Result<()> {
+        if let Some(dir) = self.path.parent() {
+            std::fs::create_dir_all(dir).with_context(|| format!("creating {}", dir.display()))?;
+        }
         let tmp = self.path.with_extension("toml.dotfiles-tmp");
         std::fs::write(&tmp, self.doc.to_string())
             .with_context(|| format!("writing {}", tmp.display()))?;
@@ -418,16 +428,13 @@ impl Config {
 mod tests {
     use super::*;
 
-    const CONFIG: &str = r#"# Chezmoi configuration
-[data]
-    name = "A"
-    machine = "work"
-    # Optional packages
-    packages = ["docker", "obsidian"]
-    pkg_exclude = ""
-
-[git]
-    autoCommit = true
+    const CONFIG: &str = r#"# dotfiles machine config
+name = "A"
+machine = "work"
+# Optional packages
+packages = ["docker", "obsidian"]
+pkg_exclude = ""
+agents_seeded = true
 "#;
 
     #[test]
@@ -436,7 +443,7 @@ mod tests {
         std::fs::create_dir_all(home.path().join(".local/share/dotfiles")).unwrap();
         std::fs::write(home.path().join(OWNERS_FILE), "me\nAcmeCorp\n").unwrap();
         let config = Config::parse(
-            "[data]\n    github_username = \"Me\"\n    packs = [\"me/p\", \"acmecorp/dev//base\", \"stranger/p\", \"~/mine\", \"git@gitlab.com:acme/x.git\", \"bob/ok\"]\n    allowed_packs = [\"bob/ok\"]\n",
+            "github_username = \"Me\"\npacks = [\"me/p\", \"acmecorp/dev//base\", \"stranger/p\", \"~/mine\", \"git@gitlab.com:acme/x.git\", \"bob/ok\"]\nallowed_packs = [\"bob/ok\"]\n",
         )
         .unwrap();
         let owners = config.trusted_owners(home.path());
@@ -448,7 +455,7 @@ mod tests {
             .collect();
         assert_eq!(kept, vec!["me/p", "acmecorp/dev//base", "~/mine", "bob/ok"]);
         // A config from before allowed_packs keeps every pack it lists.
-        let legacy = Config::parse("[data]\n    packs = [\"stranger/p\"]\n").unwrap();
+        let legacy = Config::parse("packs = [\"stranger/p\"]\n").unwrap();
         assert_eq!(legacy.packs(home.path()).len(), 1);
         // ...but not a new one.
         assert!(!legacy.trusts("stranger/other", &owners));
@@ -456,7 +463,7 @@ mod tests {
 
     fn write(text: &str) -> (tempfile::TempDir, PathBuf) {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("chezmoi.toml");
+        let path = dir.path().join("config.toml");
         std::fs::write(&path, text).unwrap();
         (dir, path)
     }
@@ -530,7 +537,7 @@ mod tests {
         cfg.save().unwrap();
         let text = std::fs::read_to_string(&path).unwrap();
         assert!(text.contains(r#"packages = ["acli", "twg"]"#), "{text}");
-        assert!(text.contains("# Optional packages") && text.contains("autoCommit = true"));
+        assert!(text.contains("# Optional packages") && text.contains("agents_seeded = true"));
         assert_eq!(Config::load(&path).unwrap().packages(), vec!["acli", "twg"]);
     }
 
@@ -544,7 +551,7 @@ mod tests {
         cfg.set_data_str("work_signing_key", "ABC123").unwrap();
         cfg.save().unwrap();
         let text = std::fs::read_to_string(&path).unwrap();
-        assert!(text.contains("    name = \"B\""), "{text}");
+        assert!(text.contains("name = \"B\""), "{text}");
         let cfg = Config::load(&path).unwrap();
         assert_eq!(cfg.data_str("work_signing_key").as_deref(), Some("ABC123"));
         assert_eq!(cfg.packages(), vec!["docker", "obsidian"]);
@@ -552,7 +559,7 @@ mod tests {
 
     #[test]
     fn inserts_missing_key() {
-        let (_d, path) = write("[data]\n    name = \"A\"\n");
+        let (_d, path) = write("name = \"A\"\n");
         let mut cfg = Config::load(&path).unwrap();
         assert!(cfg.packages().is_empty());
         cfg.set_packages(&["notion".into()]).unwrap();

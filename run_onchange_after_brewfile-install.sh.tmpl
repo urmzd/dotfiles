@@ -1,27 +1,27 @@
 #!/usr/bin/env bash
-{{ includeTemplate "bash-modern.sh" . }}
-# Chezmoi run_onchange - Install/update Brewfile packages (resilient).
+{% include "bash-modern.sh" %}
+# run_onchange hook - Install/update Brewfile packages (resilient).
 # Runs after the Brewfile target is rendered to $HOME. Continues past individual
 # package failures, retries the remainder once, then categorizes what went wrong
 # (tap / permission / unknown formula / network / conflict) with next steps, and
 # soft-exits so the rest of the dotfiles still apply. brew bundle is idempotent,
-# so a later 'chezmoi apply' only reinstalls what is still missing.
+# so a later 'dotfiles apply' only reinstalls what is still missing.
 # Re-runs whenever the Brewfile, the package selection, or the pack
 # Brewfiles (<pack>/Brewfile, appended in pack order) change.
-# Triggered by: {{ include "Brewfile.tmpl" | sha256sum }} exclude={{ .pkg_exclude }}
-# Selection: {{ get . "packages" | default list | join "," }} secrets={{ .use_secrets }} work={{ .is_work }}
-# Catalog: {{ includeTemplate "catalog" . | sha256sum }}
-{{- $pack_brewfiles := list }}
-{{- range (includeTemplate "packs" . | fromJson) }}
-{{-   $f := joinPath .dir "Brewfile" }}
-{{-   if stat $f }}{{ $pack_brewfiles = append $pack_brewfiles $f }}
-# Pack {{ .spec }}: {{ include $f | sha256sum }}
-{{-   end }}
-{{- end }}
-{{- if .is_macos }}
+# Triggered by: {{ include("Brewfile.tmpl") | sha256sum }} exclude={{ pkg_exclude }}
+# Selection: {{ packages | join(",") }} secrets={{ use_secrets }} work={{ is_work }}
+# Catalog: {{ catalog | to_json | sha256sum }}
+{%- set ns = namespace(brewfiles=[]) %}
+{%- for pack in packs %}
+{%- set f = join_path(pack.dir, "Brewfile") %}
+{%-   if stat(f) %}{% set ns.brewfiles = ns.brewfiles + [f] %}
+# Pack {{ pack.spec }}: {{ include(f) | sha256sum }}
+{%-   endif %}
+{%- endfor %}
+{%- if is_macos %}
 set -uo pipefail
 
-{{ includeTemplate "ui.sh" . }}
+{% include "ui.sh" %}
 ui_section "Homebrew packages"
 
 if ! command -v brew >/dev/null 2>&1; then
@@ -29,7 +29,7 @@ if ! command -v brew >/dev/null 2>&1; then
     exit 0
 fi
 
-BREWFILE="{{ .chezmoi.homeDir }}/Brewfile"
+BREWFILE="{{ home }}/Brewfile"
 if [ ! -f "$BREWFILE" ]; then
     ui_skip "no Brewfile at $BREWFILE; nothing to install"
     exit 0
@@ -81,9 +81,9 @@ installed_app_casks() {
 # --- pack Brewfiles ---------------------------------------------------------
 # Appended, in pack order, to the personal Brewfile so excludes, tap trust,
 # and the failure report below cover pack packages too.
-PKG_EXCLUDE="{{ .pkg_exclude }}"
+PKG_EXCLUDE="{{ pkg_exclude }}"
 EXCLUDE="$PKG_EXCLUDE"
-PACK_BREWFILES=({{ range $pack_brewfiles }}{{ . | quote }} {{ end }})
+PACK_BREWFILES=({% for f in ns.brewfiles %}{{ f | quote }} {% endfor %})
 if [ "${#PACK_BREWFILES[@]}" -gt 0 ]; then
     WORK_MERGED="$(mktemp -t Brewfile-packs.XXXXXX)"
     cat "$BREWFILE" ${PACK_BREWFILES[@]+"${PACK_BREWFILES[@]}"} > "$WORK_MERGED"
@@ -185,7 +185,7 @@ report_conflicts() {
     [ -n "${conflicts// /}" ] || return 0
     ui_fail "an app is already installed outside Homebrew; skipped: ${conflicts% }"
     ui_hint "keep the existing app: list the cask in pkg_exclude, or add apps = { <cask> = \"<App>.app\" } to its catalog entry"
-    ui_hint "or let Homebrew manage it: quit and delete the app, then rerun chezmoi apply"
+    ui_hint "or let Homebrew manage it: quit and delete the app, then rerun dotfiles apply --hooks"
 }
 
 ui_warn "some packages failed; refreshing Homebrew and retrying the rest"
@@ -253,6 +253,6 @@ if [ "$matched" -eq 0 ]; then
 fi
 
 ui_warn "continuing so the rest of your dotfiles still apply"
-ui_hint "after fixing, rerun chezmoi apply; brew bundle only installs what is missing"
+ui_hint "after fixing, rerun dotfiles apply --hooks; brew bundle only installs what is missing"
 exit 0
-{{- end }}
+{%- endif %}

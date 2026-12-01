@@ -25,7 +25,7 @@ checker="${CLAUDE_SKILL_DIR:-$HOME/.agents/skills}/sync-docs/scripts/check-doc-h
 "$checker" .
 ```
 
-If running from a chezmoi source tree before `chezmoi apply`, use the source path:
+If running from the dotfiles checkout before `dotfiles apply`, use the checkout path:
 
 ```sh
 dot_agents/skills/sync-docs/scripts/executable_check-doc-hygiene.sh .

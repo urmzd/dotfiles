@@ -1,7 +1,7 @@
 <p align="center">
   <h1 align="center">dotfiles</h1>
   <p align="center">
-    Cross-platform dev environment powered by Chezmoi + Homebrew. One command to a fully configured machine.
+    Cross-platform dev environment powered by the `dotfiles` CLI + Homebrew. One command to a fully configured machine.
     <br /><br />
     <a href="#quick-start">Quick Start</a>
     &middot;
@@ -24,14 +24,14 @@
 - **Tmux** with `Ctrl+a` prefix, vim keys, Catppuccin cyberdream theme
 - **Ghostty** terminal with cyberdream theme and MonaspiceNe Nerd Font
 - **Neovim** (HEAD) with LSP for all included languages, tuned for reviewing agent work: a clickable Files/Changes/Tests sidebar, worktree switching, and buffers that reload when an agent edits them. See [`dot_config/nvim/README.md`](dot_config/nvim/README.md).
-- **AI agents** (Claude Code, Antigravity, Codex, Copilot, OpenCode) auto-installed via chezmoi
+- **AI agents** (Claude Code, Antigravity, Codex, Copilot, OpenCode) auto-installed by the dotfiles
 - **A portable agent skills catalog** in [`dot_agents/skills/`](dot_agents/skills/) and subagents in [`dot_agents/agents/`](dot_agents/agents/), installable into any tool via [`agentspec`](https://github.com/urmzd/agentspec). See [Agent Skills](#agent-skills) for the full list.
-- **Chezmoi automation** scripts that trigger on apply
+- **Hooks** (setup scripts) that run on apply
 - **Docker cleanup** launchd agent running daily at 3 AM
 
 ## Quick Start
 
-One-liner (installs Homebrew + chezmoi, then runs `chezmoi init --apply`):
+One-liner (installs Homebrew, clones this repo to `~/.dotfiles`, installs the `dotfiles` CLI, then runs `dotfiles config`: the setup questions, then the first apply):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/urmzd/dotfiles/main/install.sh | bash
@@ -44,7 +44,7 @@ curl -fsSL https://raw.githubusercontent.com/urmzd/dotfiles/main/install.sh | ba
     --pack git@github.com:acme/dev-setup.git//backend-engineer
 ```
 
-The first apply installs git, gh, gpg, and the `dotfiles` CLI. If a pack cannot be fetched yet (a private repo before this machine has GitHub access), the installer runs `dotfiles identity` (browser sign-in to gh, an SSH key created and uploaded), loads the key into ssh-agent (on macOS, its passphrase is saved in Keychain), and applies twice more: once to clone the packs, once to install what they contain. SSH and HTTPS pack URLs both work: GitHub's host keys are added to `~/.ssh/known_hosts` from its API over HTTPS, and HTTPS clones of github.com use gh's token. Without a terminal it skips this and prints the commands to run.
+The bootstrap installs the `dotfiles` CLI, and the first apply installs git, gh, and gpg. If a pack cannot be fetched yet (a private repo before this machine has GitHub access), the installer runs `dotfiles identity` (browser sign-in to gh, an SSH key created and uploaded), loads the key into ssh-agent (on macOS, its passphrase is saved in Keychain), and applies twice more: once to clone the packs, once to install what they contain. SSH and HTTPS pack URLs both work: GitHub's host keys are added to `~/.ssh/known_hosts` from its API over HTTPS, and HTTPS clones of github.com use gh's token. Without a terminal it skips this and prints the commands to run.
 
 Or step by step:
 
@@ -52,30 +52,40 @@ Or step by step:
 # 1. Install Homebrew (macOS) or your distro's package manager (Linux)
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-# 2. Install chezmoi and apply this repo in one shot
-sh -c "$(curl -fsLS https://get.chezmoi.io)" -- init --apply urmzd
+# 2. Run the bootstrap
+curl -fsSL https://raw.githubusercontent.com/urmzd/dotfiles/main/install.sh | bash
 ```
 
-`chezmoi apply` installs Brewfile/apt packages, sets up gcloud/aws/cortex from upstream, and installs the AI CLIs. Open a new terminal afterwards.
+`dotfiles apply` installs Brewfile/apt packages, sets up gcloud/aws/cortex from upstream, and installs the AI CLIs. Open a new terminal afterwards.
 
-The bootstrap does not depend on our releases being healthy. chezmoi comes from get.chezmoi.io, falling back to Homebrew. The `dotfiles` CLI comes from the newest release that has a binary for your platform (the latest can be mid-build or failed), falling back to building `cli/` from the checkout with cargo. If both fail, the apply still finishes: the CLI is optional. Re-running the bootstrap fast-forwards an existing checkout before applying, and every third-party installer is downloaded and checked before it runs, so a network failure warns instead of passing silently.
+The bootstrap does not depend on our releases being healthy. The `dotfiles` CLI comes from the newest release that has a binary for your platform (the latest can be mid-build or failed), falling back to building `cli/` from the checkout with cargo. Re-running the bootstrap fast-forwards an existing checkout before applying, and every third-party installer is downloaded and checked before it runs, so a network failure warns instead of passing silently.
 
-`chezmoi init` asks only what it cannot derive: name (prefilled on macOS), machine type (`personal` or `work`), one email for commits, Cortex, package preset, which AI coding CLIs to install, and excludes. On a personal machine the GitHub user comes from the repo remote; the GPG key always comes from your keyring. A personal machine is asked for its email and about secrets management; a work machine is asked for its work email, its work GitHub account, and an optional list of [packs](#packs) (git URLs, `url//folder`, or local folders), and never for personal details. See [Setting up a machine's GitHub identity](#setting-up-a-machines-github-identity) for keys. Re-running `chezmoi init` reuses every saved answer.
+`dotfiles config` asks only what it cannot derive: name (prefilled on macOS), machine type (`personal` or `work`), one email for commits, Cortex, package preset, which AI coding CLIs to install, and excludes. On a personal machine the GitHub user comes from the repo remote; the GPG key always comes from your keyring. A personal machine is asked for its email and about secrets management; a work machine is asked for its work email, its work GitHub account, and an optional list of [packs](#packs) (git URLs, `url//folder`, or local folders), and never for personal details. See [Setting up a machine's GitHub identity](#setting-up-a-machines-github-identity) for keys. Re-running `dotfiles config` reuses every saved answer. The answers live in the machine config, `~/.config/dotfiles/config.toml`.
+
+### Coming from chezmoi
+
+Machines set up before v0.41 move over automatically on `dotfiles update`. No manual step is needed.
+
+- **Config:** `~/.config/chezmoi/chezmoi.toml` becomes `~/.config/dotfiles/config.toml`.
+- **State:** chezmoi's record of written files and of scripts that already ran is carried over, so setup hooks do not run again.
+- **Checkout:** an existing checkout at `~/.local/share/chezmoi` stays where it is. `dotfiles source-path` prints it.
+- **Left alone:** chezmoi's own files are never changed. Delete them (`~/.config/chezmoi` and the chezmoi binary) after `dotfiles doctor` is clean.
+- **Preview:** `dotfiles --dry-run plan` shows the move without saving anything.
 
 ## Usage
 
 ### Day-to-day
 
 ```bash
-chezmoi diff          # Preview pending dotfile changes
-chezmoi apply         # Apply dotfile changes to $HOME
-chezmoi add <file>    # Start tracking a new file
-chezmoi edit <file>   # Edit source, then apply
+dotfiles diff          # Preview pending dotfile changes
+dotfiles apply         # Apply dotfile changes to $HOME
+dotfiles track <file>  # Start tracking a new file
+dotfiles edit <file>   # Edit the file in the checkout, then apply
 ```
 
 ### Maintenance
 
-The `dotfiles` command is a Rust CLI built from [`cli/`](cli/) in this repo. Every release attaches its binaries for macOS and Linux (x86_64 and arm64) with `.sha256` checksums; the first apply installs it, and `dotfiles update` keeps it and the dotfiles current. To install it by hand: `curl -fsSL https://raw.githubusercontent.com/urmzd/dotfiles/main/cli/install.sh | sh`.
+The `dotfiles` command is a Rust CLI built from [`cli/`](cli/) in this repo. Every release attaches its binaries for macOS and Linux (x86_64 and arm64) with `.sha256` checksums; the bootstrap installs it, and `dotfiles update` keeps it and the dotfiles current. To install it by hand: `curl -fsSL https://raw.githubusercontent.com/urmzd/dotfiles/main/cli/install.sh | sh`.
 
 ```bash
 dotfiles package                 # Search + toggle optional packages, then apply
@@ -88,24 +98,27 @@ dotfiles pack add <url//folder>  # Stack a pack (company, role, personal); also:
 dotfiles identity                # This machine's GitHub identity: gh, SSH + GPG keys, signing check
 dotfiles doctor                  # Health check, each finding with the command that fixes it
 dotfiles plan                    # Desired vs installed: migrations, files, packages (+ missing, - deselected)
-dotfiles apply                   # Make the machine match the plan (-y skips confirm, --prune uninstalls deselected)
-dotfiles diff                    # Full diff of pending file changes
+dotfiles apply                   # Make the machine match the plan (-y skips confirm, --prune uninstalls deselected, --force replaces files edited on this machine, --hooks re-runs the every-apply hooks)
+dotfiles diff [files]            # Full diff of pending file changes
 dotfiles config                  # Re-run the setup questions (saved answers kept), then apply
 dotfiles status                  # Machine, packages, pending setup, tool versions
 dotfiles update                  # Update everything: the CLI, pull the dotfiles, then apply
 dotfiles self-update             # Update only the CLI
-dotfiles edit                    # Open the dotfiles source in $EDITOR
+dotfiles edit [file]              # Open a managed file, or the whole checkout, in $EDITOR
+dotfiles track <files>           # Copy files from $HOME into the checkout
+dotfiles managed                 # List the files the dotfiles manage
+dotfiles source-path             # Print the checkout path (`ccd` in zsh jumps there)
 dotfiles clean                   # Prune build artifacts and caches under ~/github
 dotfiles tidy                    # Sort skill lists, format the CLI, remove junk files in the source
 ```
 
-**Desired state, like Terraform.** The desired packages are the selection plus required pack entries; what is installed is probed fresh every run (Homebrew, npm, uv, the Linux package manager, or a package's `check`), never remembered, so a failed install cannot be marked done. `dotfiles plan` shows the difference, `dotfiles apply` closes it, and `dotfiles update` runs both after pulling. Selection changes that ship in a release (for example, existing machines gaining Claude Code) run as migrations on the next apply instead of waiting for `chezmoi init`. Only packages the CLI has seen installed are offered for `--prune`; software installed by hand is listed, never removed. Ownership lives in `~/.local/state/dotfiles/managed.json`.
+**Desired state, like Terraform.** The desired packages are the selection plus required pack entries; what is installed is probed fresh every run (Homebrew, npm, uv, the Linux package manager, or a package's `check`), never remembered, so a failed install cannot be marked done. `dotfiles plan` shows the difference, `dotfiles apply` closes it, and `dotfiles update` runs both after pulling. Selection changes that ship in a release (for example, existing machines gaining Claude Code) run as migrations on the next apply instead of waiting for `dotfiles config`. Only packages the CLI has seen installed are offered for `--prune`; software installed by hand is listed, never removed. Ownership lives in `~/.local/state/dotfiles/managed.json`.
 
-`dotfiles doctor` checks chezmoi, the catalog and selection, whether the CLI is the latest release, unapplied changes, Python (3.12+, gcloud pinned), that `gh` is signed in as this machine's account, that the commit signing key exists, AI CLIs installed twice (the first on PATH wins), and the package plan: selected packages that are missing, deselected ones still installed, pending migrations, and pending sign-ins. `--format json` prints the findings for scripts.
+`dotfiles doctor` checks the catalog and selection, whether the CLI is the latest release, unapplied changes, Python (3.12+, gcloud pinned), that `gh` is signed in as this machine's account, that the commit signing key exists, AI CLIs installed twice (the first on PATH wins), and the package plan: selected packages that are missing, deselected ones still installed, pending migrations, and pending sign-ins. `--format json` prints the findings for scripts.
 
 ### What's installed
 
-**CLI essentials** (Homebrew on macOS, apt/dnf/pacman on Linux): git, gh, fzf, ripgrep, jq, yq, just, tmux, direnv, chezmoi, tree-sitter, uv, tealdeer, fnm, deno, go, lua, ...see [`Brewfile.tmpl`](Brewfile.tmpl).
+**CLI essentials** (Homebrew on macOS, apt/dnf/pacman on Linux): git, gh, fzf, ripgrep, jq, yq, just, tmux, direnv, tree-sitter, uv, tealdeer, fnm, deno, go, lua, ...see [`Brewfile.tmpl`](Brewfile.tmpl).
 
 **Version managers** (per-language, best-in-class): fnm (Node), uv (Python), rustup (Rust).
 
@@ -147,13 +160,13 @@ dotfiles tidy                    # Sort skill lists, format the CLI, remove junk
 
 **Always installed**, whatever the selection: the core Brewfile, `agentspec`, `sr`, the `dotfiles` CLI, every subagent, and the core skills (every skill in `dot_agents/skills/` that no skill pack lists).
 
-Entries install through Homebrew (formulae and casks), `npm -g` into fnm's default Node, or `uv tool install` for Python CLIs. Each machine's selection is the list of ids at `packages` in its local `chezmoi.toml`. Change it with `dotfiles package`: first a bundle list (space to toggle a whole bundle), then the search-as-you-type package list to refine. `dotfiles package add cloud` takes bundle ids too. [`Brewfile.tmpl`](Brewfile.tmpl) renders the selected entries on macOS; on Linux, [`run_onchange_after_install-catalog-linux.sh.tmpl`](run_onchange_after_install-catalog-linux.sh.tmpl) installs their `apt`/`dnf`/`pacman` names (entries without any are macOS-only). Packages that need sign-in (acli, twg) finish with `dotfiles package setup`, never during apply.
+Entries install through Homebrew (formulae and casks), `npm -g` into fnm's default Node, or `uv tool install` for Python CLIs. Each machine's selection is the list of ids at `packages` in its machine config. Change it with `dotfiles package`: first a bundle list (space to toggle a whole bundle), then the search-as-you-type package list to refine. `dotfiles package add cloud` takes bundle ids too. [`Brewfile.tmpl`](Brewfile.tmpl) renders the selected entries on macOS; on Linux, [`run_onchange_after_install-catalog-linux.sh.tmpl`](run_onchange_after_install-catalog-linux.sh.tmpl) installs their `apt`/`dnf`/`pacman` names (entries without any are macOS-only). Packages that need sign-in (acli, twg) finish with `dotfiles package setup`, never during apply.
 
 On first init, `package_preset` seeds the selection: `minimal` = always-installed only (plus Obsidian), `standard` = + `cloud`, `dev-skills`, Nerd Fonts, `full` = + `framework-skills`, and `custom` opens the bundle multi-select. Heavy toolchains (`mobile`, Temporal, Zig, Scala, mise) and the apps beyond Obsidian are never preset; pick them explicitly. Machines set up before skill packs existed keep every skill pack plus teasr and oag, once, unasked (`skills_seeded`). `pkg_exclude` still drops individual core packages by name. To offer a new package, add a `[[package]]` entry to `catalog.toml` (and to a `[[bundle]]` if it belongs to one); no CLI release is needed. Every entry needs a `category`; for a GUI app use one from the table above and map each cask to its app bundle (`apps = { "<cask>" = "<App>.app" }`) so an app already in `/Applications` is skipped instead of failing the install.
 
 The Brewfile installer continues past individual package failures, retries the remainder once, and prints categorized next steps (tap, permission, unknown formula, network, conflict) rather than aborting the whole apply. A cask that conflicts with an app already on disk is reported, not retried.
 
-**AI coding CLIs** are catalog packages (category **agents**): Claude Code, Codex, GitHub Copilot CLI, Antigravity (`agy`), OpenCode, Gemini CLI, Cursor Agent CLI, and Amp. The first `chezmoi init` asks which to install (multi-select, default Claude Code + Codex); change them any time with `dotfiles package`. Claude Code, Codex, agy, and OpenCode use their own installers, which keep them updated ([`run_after_install-catalog-scripts.sh.tmpl`](run_after_install-catalog-scripts.sh.tmpl), retried every apply until present); the rest come from Homebrew (npm on Linux). Codex runs with a workspace-write "Auto" default and `writer`/`reviewer`/`plan`/`guardian` profiles. `dotfiles package update ai` upgrades the selected ones.
+**AI coding CLIs** are catalog packages (category **agents**): Claude Code, Codex, GitHub Copilot CLI, Antigravity (`agy`), OpenCode, Gemini CLI, Cursor Agent CLI, and Amp. The first `dotfiles config` asks which to install (multi-select, default Claude Code + Codex); change them any time with `dotfiles package`. Claude Code, Codex, agy, and OpenCode use their own installers, which keep them updated ([`run_after_install-catalog-scripts.sh.tmpl`](run_after_install-catalog-scripts.sh.tmpl), retried every apply until present); the rest come from Homebrew (npm on Linux). Codex runs with a workspace-write "Auto" default and `writer`/`reviewer`/`plan`/`guardian` profiles. `dotfiles package update ai` upgrades the selected ones.
 
 ### Adding a new tool
 
@@ -161,7 +174,7 @@ Optional tools (apps, CLIs people pick per machine) go in [`catalog.toml`](catal
 
 1. Homebrew: add to [`Brewfile.tmpl`](Brewfile.tmpl). Linux: add to the apt/dnf/pacman list in [`run_once_before_install-packages-v2.sh.tmpl`](run_once_before_install-packages-v2.sh.tmpl).
 2. For tools needing version pinning: write a `run_onchange_after_install-<name>.sh.tmpl` mirroring the cortex / cloud-clis pattern.
-3. Run `chezmoi apply`. Completions regenerate automatically, but check which of the three shapes the tool needs first:
+3. Run `dotfiles apply`. Completions regenerate automatically, but check which of the three shapes the tool needs first:
    - Ships its own `_<tool>` into Homebrew's `share/zsh/site-functions`. Nothing to do, and [`run_onchange_after_z-generate-completions.sh.tmpl`](run_onchange_after_z-generate-completions.sh.tmpl) deliberately skips generating a rival copy, since Homebrew's tracks the installed formula version.
    - Has a `<tool> completion zsh` subcommand but no site-functions. Add a `generate_completion` line. Output goes to `~/.zsh/completions/` and is autoloaded lazily, so it costs nothing at shell startup.
    - Is bash-style (`complete -C` / `complete -F`, as with aws and npm) or otherwise needs `compdef`. It has to be appended to `~/.zsh/completions-post.zsh` instead, which `~/.zshrc` sources after `compinit`. A file placed in `fpath` without a leading `#compdef` line is never bound to any command and silently completes nothing.
@@ -169,19 +182,19 @@ Optional tools (apps, CLIs people pick per machine) go in [`catalog.toml`](catal
 ### Adding a new dotfile
 
 1. Create or edit the file in your home directory
-2. Run `chezmoi add <file>` to start tracking it
-3. Use `dot_` prefix naming, `private_` for sensitive files, `.tmpl` for templates
-4. Platform-specific blocks use `{{ if eq .chezmoi.os "darwin" }}...{{ end }}`
+2. Run `dotfiles track <file>` to start tracking it
+3. Use `dot_` prefix naming, `private_` for sensitive files, `.tmpl` for templates (see [`AGENTS.md`](AGENTS.md#file-naming-conventions))
+4. Platform-specific blocks use `{% if os == "darwin" %}...{% endif %}`
 
 ## Configuration
 
 ### Themes
 
-One theme colors Ghostty, Neovim (colorscheme and lualine), tmux (catppuccin flavour and colors), and the dotfiles' own output. Built-ins live in [`themes/`](themes/) (`cyberdream`, the default; `tokyonight`; `catppuccin-mocha`), and any pack can ship a `theme.toml`. `dotfiles theme` lists them and marks the one in effect; `dotfiles theme set <name>` switches and applies (`auto` follows the last pack theme). The machine's choice is `theme` in your local `chezmoi.toml`. [`themes/README.md`](themes/README.md) has the format and where each app picks it up.
+One theme colors Ghostty, Neovim (colorscheme and lualine), tmux (catppuccin flavour and colors), and the dotfiles' own output. Built-ins live in [`themes/`](themes/) (`cyberdream`, the default; `tokyonight`; `catppuccin-mocha`), and any pack can ship a `theme.toml`. `dotfiles theme` lists them and marks the one in effect; `dotfiles theme set <name>` switches and applies (`auto` follows the last pack theme). The machine's choice is `theme` in the machine config. [`themes/README.md`](themes/README.md) has the format and where each app picks it up.
 
 ### Packs
 
-Company, team, and personal setup lives in optional **packs**: folders of plain files, usually in a company git repo shareable with teammates whether or not they use these dotfiles. A machine stacks any number of them, in order, in `packs` (`dotfiles pack add|remove|list`; a work machine's `chezmoi init` also asks):
+Company, team, and personal setup lives in optional **packs**: folders of plain files, usually in a company git repo shareable with teammates whether or not they use these dotfiles. A machine stacks any number of them, in order, in `packs` (`dotfiles pack add|remove|list`; a work machine's `dotfiles config` also asks):
 
 | Entry | Folder the hooks read | Fetching |
 | ----- | --------------------- | -------- |
@@ -190,7 +203,7 @@ Company, team, and personal setup lives in optional **packs**: folders of plain 
 | `acme/dev-setup//base` | GitHub shorthand for `https://github.com/acme/dev-setup//base` | as above |
 | `~/my-overrides` or `/path` | that folder, in place | none |
 
-`<url>//<folder>` is Terraform's module syntax: one company repo can hold `base/`, `engineer/`, `backend-engineer/`, and so on, and each person stacks the folders for their role. Fetching ([`run_after_sync-packs.sh.tmpl`](run_after_sync-packs.sh.tmpl)) never fails the apply: an unreachable or private repo (common on a new laptop before `dotfiles identity` adds its SSH key), a missing folder, or a non-git folder in the way only prints a warning with the next step. The bootstrap's `--pack` flag and its access setup cover a fresh laptop end to end (see [Quick Start](#quick-start)). Only the list is stored, in your local `chezmoi.toml`; nothing from a pack is tracked here. Configs from before the list keep their single `work_pack` as a one-pack list. To start one, copy [`pack-template/`](pack-template/); its README has the steps.
+`<url>//<folder>` is Terraform's module syntax: one company repo can hold `base/`, `engineer/`, `backend-engineer/`, and so on, and each person stacks the folders for their role. Fetching ([`run_after_sync-packs.sh.tmpl`](run_after_sync-packs.sh.tmpl)) never fails the apply: an unreachable or private repo (common on a new laptop before `dotfiles identity` adds its SSH key), a missing folder, or a non-git folder in the way only prints a warning with the next step. The bootstrap's `--pack` flag and its access setup cover a fresh laptop end to end (see [Quick Start](#quick-start)). Only the list is stored, in the machine config; nothing from a pack is tracked here. Configs from before the list keep their single `work_pack` as a one-pack list. To start one, copy [`pack-template/`](pack-template/); its README has the steps.
 
 **Trust.** A pack runs code: its `env.zsh` loads in every shell, and its Brewfile and catalog install software. So only these packs take effect:
 
@@ -211,12 +224,12 @@ Every file is optional, and each hook is a no-op when its file is missing:
 | `ssh_config` | `Include` at the top of `~/.ssh/config` | one Include per pack, in order |
 | `Brewfile` | appended to the Brewfile at install time; excludes and failure reporting apply, and a cask whose app is already in `/Applications` is skipped | all appended |
 | `catalog.toml` | merged into the [package catalog](#adding-a-new-tool): entries show in `dotfiles package` tagged with their pack, and `required = true` ones always install. Checked before use (valid TOML, required fields); a bad file is ignored with a warning and `dotfiles doctor` names the problem | an id already taken (dotfiles catalog or an earlier pack) is skipped and reported |
-| `AGENTS.md` | appended to the global Claude Code, Codex, and OpenCode instructions on the next `chezmoi apply` | one block per pack |
+| `AGENTS.md` | appended to the global Claude Code, Codex, and OpenCode instructions on the next `dotfiles apply` | one block per pack |
 | `theme.toml` | the [theme](#themes) for Ghostty, Neovim, tmux, and dotfiles output | the last pack with a theme applies when the machine sets none |
 
 A work machine also defaults git to the work email, skips personal apps (Obsidian) and secrets tooling, and leaves Codex on the default service tier.
 
-**One identity per machine.** A work machine only pulls this repo (it is public, so no GitHub account is needed for that); edits happen on a personal machine. A work machine is asked for its work email and the **work GitHub account** it pushes as, signs with `work_signing_key`, and carries no personal email, key, or account. With no work key, work commits go unsigned rather than borrowing a personal one. `chezmoi init` finds each GPG key by its email, and the key stays in your local `chezmoi.toml`, never in the shared work pack.
+**One identity per machine.** A work machine only pulls this repo (it is public, so no GitHub account is needed for that); edits happen on a personal machine. A work machine is asked for its work email and the **work GitHub account** it pushes as, signs with `work_signing_key`, and carries no personal email, key, or account. With no work key, work commits go unsigned rather than borrowing a personal one. `dotfiles config` finds each GPG key by its email, and the key stays in the machine config, never in the shared work pack.
 
 #### Setting up a machine's GitHub identity
 
@@ -227,7 +240,7 @@ dotfiles identity            # add --dry-run to see what it would do first
 dotfiles identity --account urmzd-fwai   # change which GitHub account this machine pushes as
 ```
 
-It reads the account and email from your chezmoi config (the work account and work email on a work laptop), then:
+It reads the account and email from the machine config (the work account and work email on a work laptop), then:
 
 | Step | What happens | Skipped when |
 | ---- | ------------ | ------------ |
@@ -238,14 +251,14 @@ It reads the account and email from your chezmoi config (the work account and wo
 | Save | writes the key to `work_signing_key` / `gpg_signing_key` and re-applies `~/.gitconfig` | already saved |
 | Check | makes a signed throwaway commit and requires "Good signature" | |
 
-Passphrases are asked by `ssh-keygen` and by `pinentry-mac`'s dialog (managed on macOS, so signing also works from editors and agent sessions; tick "Save in Keychain"). `chezmoi init` also finds an existing key by its email, so creating one by hand works too: `gpg --quick-gen-key "Name <email>" ed25519 sign 2y`, then `gpg --armor --export <email> | gh gpg-key add -`.
+Passphrases are asked by `ssh-keygen` and by `pinentry-mac`'s dialog (managed on macOS, so signing also works from editors and agent sessions; tick "Save in Keychain"). `dotfiles config` also finds an existing key by its email, so creating one by hand works too: `gpg --quick-gen-key "Name <email>" ed25519 sign 2y`, then `gpg --armor --export <email> | gh gpg-key add -`.
 
-### Chezmoi automation
+### Hooks
 
-These scripts run automatically on `chezmoi apply`. The bootstrap and every `dotfiles` command apply with `--keep-going`: a failing step no longer skips the steps after it, failures are listed at the end, and a failed one-time script is retried on the next apply. Run plain `chezmoi apply` as `chezmoi apply --keep-going` for the same behavior.
+These hooks run automatically on `dotfiles apply`. A failing step does not skip the steps after it: failures are listed at the end, and a failed one-time hook is retried on the next apply. `dotfiles apply --no-hooks` writes files only.
 
-| Script | Type | Trigger |
-| ------ | ---- | ------- |
+| Hook | Type | Trigger |
+| ---- | ---- | ------- |
 | `install-packages-v2` | run_once (before) | First apply (installs Homebrew + bootstrap Linux packages) |
 | `brewfile-install` | run_onchange (after) | Brewfile, `catalog.toml`, the `packages` selection, `pkg_exclude`, or a pack Brewfile changes |
 | `install-cloud-clis` | run_onchange (after) | Script changes (re-pin gcloud/aws version) |
@@ -262,26 +275,26 @@ These scripts run automatically on `chezmoi apply`. The bootstrap and every `dot
 | `configure-terminal` | run_once (after) | First apply only |
 | `unload-docker-cleanup` | run_once (after) | First apply only (macOS: unloads the retired `com.docker.cleanup` launchd agent) |
 
-Every script prints through [`.chezmoitemplates/ui.sh`](.chezmoitemplates/ui.sh): one `==>` header per script, quiet when nothing changed, and a next step under every warning or failure.
+Every hook prints through [`.dotfiles/templates/ui.sh`](.dotfiles/templates/ui.sh): one `==>` header per hook, quiet when nothing changed, and a next step under every warning or failure.
 
 ### CI and releases
 
 | Workflow | Runs on | What it does |
 | -------- | ------- | ------------ |
-| [`ci.yml`](.github/workflows/ci.yml) | pull requests, and before every release | [`.github/scripts/check.sh`](.github/scripts/check.sh) renders the full source state for a personal and a work machine on macOS and Linux, then runs the shell gate ([`lint-shell.sh`](.github/scripts/lint-shell.sh)): every script parses under the shell that runs it, with macOS's bash 3.2 as the floor, no bash-4-only constructs, and every `modify_` merge script produces valid, key-preserving output under 3.2; `cli/` gets rustfmt, clippy, and tests |
+| [`ci.yml`](.github/workflows/ci.yml) | pull requests, and before every release | [`.github/scripts/check.sh`](.github/scripts/check.sh) renders the full checkout for a personal and a work machine on macOS and Linux, then runs the shell gate ([`lint-shell.sh`](.github/scripts/lint-shell.sh)): every script parses under the shell that runs it, with macOS's bash 3.2 as the floor, no bash-4-only constructs, and every `modify_` merge script produces valid, key-preserving output under 3.2; `cli/` gets rustfmt, clippy, and tests |
 | [`release.yml`](.github/workflows/release.yml) | push to `main` | After CI passes, [sr](https://github.com/urmzd/sr) tags the release, bumps `cli/Cargo.toml`, and updates `CHANGELOG.md` from conventional commits; a build matrix then attaches `dotfiles-<target>` binaries and `.sha256` files to the release |
 
 Run the same checks locally before pushing: `.github/scripts/check.sh`, plus `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test` in `cli/`. Release secrets are managed in `urmzd/infra`.
 
 ### AI tools
 
-AI coding agents are installed by `chezmoi apply` (sentinel-gated, no shell-startup cost). Check versions with:
+AI coding agents are installed by `dotfiles apply` (sentinel-gated, no shell-startup cost). Check versions with:
 
 ```bash
 dotfiles status
 ```
 
-Per-tool AI config is tracked and deployed by chezmoi:
+Per-tool AI config is tracked and deployed by the dotfiles:
 
 | Tool | Source | Default posture |
 | ---- | ------ | --------------- |
@@ -301,15 +314,15 @@ Related standards: [AGENTS.md](https://agents.md/) and [llms.txt](https://llmstx
 
 ### Managing skills
 
-`chezmoi apply` installs the core skills and every subagent on every machine. The rest come in **skill packs**, catalog packages (category **skills**) picked with `dotfiles package` or the `dev-skills` and `framework-skills` bundles (see [Usage](#usage)). A pack's `skills` list holds dotfiles skill names (deployed to `~/.agents/skills/` only while the pack is selected) and agentspec sources. The [`install-skills`](run_onchange_after_install-skills.sh.tmpl) script uses [`agentspec`](https://github.com/urmzd/agentspec) to link them into every installed agent.
+`dotfiles apply` installs the core skills and every subagent on every machine. The rest come in **skill packs**, catalog packages (category **skills**) picked with `dotfiles package` or the `dev-skills` and `framework-skills` bundles (see [Usage](#usage)). A pack's `skills` list holds dotfiles skill names (deployed to `~/.agents/skills/` only while the pack is selected) and agentspec sources. The [`install-skills`](run_onchange_after_install-skills.sh.tmpl) script uses [`agentspec`](https://github.com/urmzd/agentspec) to link them into every installed agent.
 
 | Pack | Skills |
 | ---- | ------ |
-| (core, always) | commit, pr, land, work-status, trending, review-diff, merge-ready, diagnose-ci, diagnose-runtime, fix-and-retry, use-worktrees, write-code, test-code, clean-docs, sync-docs, scaffold-docs, audit-security, manage-secrets, sync-release, dotfiles, manage-machine, manage-theme, triage-dotfiles-env, orchestrate-agents |
+| (core, always) | commit, pr, land, work-status, trending, review-diff, merge-ready, diagnose-ci, diagnose-runtime, fix-and-retry, use-worktrees, write-code, test-code, clean-docs, sync-docs, scaffold-docs, audit-security, manage-secrets, sync-release, dotfiles, manage-machine, migrate-machine, manage-theme, triage-dotfiles-env, orchestrate-agents |
 | `skills-scaffold` | scaffold-project, scaffold-go/node/python/rust/terraform, repo-init, check-project, community-health, setup-ci, setup-devenv, choose-stack, build-cli, standardize-cli, write-readme, create-llms-txt, configure-ai, update-repo-meta |
 | `skills-review` | assess-quality, review-design, release-audit, repo-status, asd-ste100 |
 | `skills-agent-dev` | agent-design-doctrine, create-oss-skill, extend-oss-skills-to-claude, run-eval-harness |
-| `skills-ecosystem` | write-code-portfolio, style-brand, sync-ecosystem, sync-ecosystem-to-chezmoi, setup-devenv-with-chezmoi, align-readmes |
+| `skills-ecosystem` | write-code-portfolio, style-brand, sync-ecosystem, sync-ecosystem-to-dotfiles, setup-devenv-with-dotfiles, align-readmes |
 | `skills-vercel` | [vercel-labs/skills](https://github.com/vercel-labs/skills), [vercel/ai-elements](https://github.com/vercel/ai-elements), [vercel/streamdown](https://github.com/vercel/streamdown), [vercel/ai](https://github.com/vercel/ai) (ai-sdk) |
 | `skills-gemini` | [google-gemini/gemini-skills](https://github.com/google-gemini/gemini-skills) |
 | `skills-fastapi` | [fastapi/fastapi](https://github.com/fastapi/fastapi) (fastapi) |
@@ -346,7 +359,7 @@ agentspec sync --fast                          # Discover, adopt, link, and veri
 | standardize-cli | Make a CLI meet the tool contract: standard verbs, bundled skill, `bootstrap`, MCP server, with an audit script |
 | test-code | Testing philosophy and per-language conventions |
 | write-code | Operational picks: error handling, testing strategy, commit conventions, interface design |
-| write-code-portfolio | Personal portfolio specifics (Nix Flakes, chezmoi machine polymorphism, Powerlevel10k, Neovim) |
+| write-code-portfolio | Personal portfolio specifics (Nix Flakes, machine polymorphism, Powerlevel10k, Neovim) |
 
 #### Scaffolding & setup
 
@@ -355,7 +368,7 @@ agentspec sync --fast                          # Discover, adopt, link, and veri
 | Skill | Purpose |
 | ----- | ------- |
 | community-health | GitHub Community Standards (CODE_OF_CONDUCT, SECURITY, ISSUE_TEMPLATE) with `$COMMUNITY_HEALTH_CONTACT` |
-| dotfiles | Chezmoi naming, templating, and agentspec resource management conventions |
+| dotfiles | File naming, templating, and agentspec resource management conventions |
 | repo-init | Full repo bootstrap (create, license, scaffold, push) |
 | scaffold-go | Go-specific deltas (toolchain, CI matrix, release publisher) |
 | scaffold-node | Node/TypeScript deltas |
@@ -365,7 +378,7 @@ agentspec sync --fast                          # Discover, adopt, link, and veri
 | scaffold-terraform | Terraform infra deltas |
 | setup-ci | CI/CD pipeline conventions |
 | setup-devenv | Per-language version manager + direnv pattern (portable) |
-| setup-devenv-with-chezmoi | Chezmoi-specific helpers for pinned installers and tracked `.envrc` |
+| setup-devenv-with-dotfiles | Dotfiles-specific helpers for pinned installers and tracked `.envrc` |
 | sync-release | End-to-end release pipeline (sr.yaml, CI, multi-platform builds) |
 
 #### Workflow automation
@@ -381,12 +394,13 @@ agentspec sync --fast                          # Discover, adopt, link, and veri
 | manage-secrets | 1Password-based secret workflow (vault layout, `1p://` references, `op run`) |
 | manage-theme | Switch, create, or debug the machine theme (Ghostty, Neovim, tmux, dotfiles output) via `dotfiles theme` and theme files |
 | merge-ready | Drive an existing PR or MR to a mergeable state without merging it |
+| migrate-machine | Move a machine from chezmoi to the dotfiles CLI, or carry it across an update: preflight, preview, apply, verify, roll back |
 | orchestrate-agents | Survey-first orchestration of agent CLIs (Claude, Codex, Antigravity) over tmux: adopt and extend existing sessions, spawn only what is missing |
 | pr | Create PRs with auto-generated summary from commits |
 | release-audit | Audit releases, tags, and assets for health |
 | repo-status | Scan a folder of git repos and report recent activity, branch divergence, and uncommitted state (renamed from `status`) |
 | sync-ecosystem | Audit one repository against ecosystem conventions and emit a drift report |
-| sync-ecosystem-to-chezmoi | Apply a sync-ecosystem drift report back into the chezmoi source tree |
+| sync-ecosystem-to-dotfiles | Apply a sync-ecosystem drift report back into the dotfiles checkout |
 | trending | No-login digest of what is trending: GitHub trending and new repos, Hacker News, Lobsters, with the themes across them |
 | triage-dotfiles-env | Playbook of known dotfiles-stack failure modes (pipx shims, gpg signing, nix shellHook, P10k, nvim Lua APIs) with mandatory verification |
 | update-repo-meta | Update GitHub repo topics, description, homepage |

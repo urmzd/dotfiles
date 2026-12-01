@@ -1,6 +1,6 @@
 # dotfiles
 
-> Cross-platform dotfiles managed by Chezmoi for macOS and Linux. Homebrew/apt is the source of truth for CLIs, with pinned upstream installers for tools that need it (gcloud, aws-cli, Snowflake Cortex). Per-language version managers handle runtimes (fnm, uv, rustup). Includes Zsh + Oh My Zsh + Powerlevel10k, Tmux with Catppuccin theme, Neovim with full LSP support, and a portable agent skills catalog plus subagents (architect, curator, debugger, guardian, ideator, strategist, technical-documentation-architect, writer) in `dot_agents/`. Skills and subagents are cross-project: installable via [agentspec](https://github.com/urmzd/agentspec) into any tool (claude-code, codex, gemini, copilot) from any project.
+> Cross-platform dotfiles applied by the `dotfiles` CLI for macOS and Linux. Homebrew/apt is the source of truth for CLIs, with pinned upstream installers for tools that need it (gcloud, aws-cli, Snowflake Cortex). Per-language version managers handle runtimes (fnm, uv, rustup). Includes Zsh + Oh My Zsh + Powerlevel10k, Tmux with Catppuccin theme, Neovim with full LSP support, and a portable agent skills catalog plus subagents (architect, curator, debugger, guardian, ideator, strategist, technical-documentation-architect, writer) in `dot_agents/`. Skills and subagents are cross-project: installable via [agentspec](https://github.com/urmzd/agentspec) into any tool (claude-code, codex, gemini, copilot) from any project.
 
 ## Docs
 
@@ -53,6 +53,7 @@
 - [manage-machine](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/manage-machine/SKILL.md): Operate a dotfiles machine through the `dotfiles` CLI (install or remove catalog tools, doctor fixes, updates, pack catalog)
 - [manage-secrets](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/manage-secrets/SKILL.md): 1Password-based secret workflow (vault layout, `1p://` references, `op run`)
 - [manage-theme](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/manage-theme/SKILL.md): Switch, create, or debug the machine theme (Ghostty, Neovim, tmux, dotfiles output) via `dotfiles theme` and theme files
+- [migrate-machine](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/migrate-machine/SKILL.md): Move a machine from chezmoi to the dotfiles CLI, or carry it across an update: preflight, preview, apply, verify, roll back
 - [orchestrate-agents](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/orchestrate-agents/SKILL.md): Survey-first orchestration of agent CLIs (Claude, Codex, Antigravity) over tmux: adopt and extend existing sessions, spawn only what is missing. Pairs with the `guardian` subagent
 - [pr](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/pr/SKILL.md): Create PRs with auto-generated summary
 - [release-audit](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/release-audit/SKILL.md): Audit releases, tags, and assets for health
@@ -69,18 +70,18 @@
 - [scaffold-terraform](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/scaffold-terraform/SKILL.md): Terraform deltas on top of scaffold-project
 - [setup-ci](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/setup-ci/SKILL.md): CI/CD pipeline setup and workflow conventions
 - [setup-devenv](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/setup-devenv/SKILL.md): Per-language version manager + direnv pattern (portable)
-- [setup-devenv-with-chezmoi](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/setup-devenv-with-chezmoi/SKILL.md): Chezmoi helpers for pinned installers and tracked `.envrc` templates
+- [setup-devenv-with-dotfiles](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/setup-devenv-with-dotfiles/SKILL.md): Dotfiles helpers for pinned installers and tracked `.envrc` templates
 - [standardize-cli](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/standardize-cli/SKILL.md): Make a CLI meet the tool contract: standard verbs, bundled skill, `bootstrap`, MCP server, with an audit script
 - [style-brand](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/style-brand/SKILL.md): Design, refine or critique websites, product UI and brand identity: shared design standard, mishaps to check for, and the designers we study. Also terminal theme and teasr demo templates
 - [sync-docs](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/sync-docs/SKILL.md): Audit and synchronize project documentation (canonical doc-drift skill)
 - [sync-ecosystem](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/sync-ecosystem/SKILL.md): Audit one repository against ecosystem conventions and emit a drift report (portable)
-- [sync-ecosystem-to-chezmoi](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/sync-ecosystem-to-chezmoi/SKILL.md): Apply a sync-ecosystem drift report back into the chezmoi source tree
+- [sync-ecosystem-to-dotfiles](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/sync-ecosystem-to-dotfiles/SKILL.md): Apply a sync-ecosystem drift report back into the dotfiles checkout
 - [sync-release](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/sync-release/SKILL.md): Release pipeline setup (sr.yaml v7)
 - [test-code](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/test-code/SKILL.md): Testing philosophy and per-language conventions
 - [triage-dotfiles-env](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/triage-dotfiles-env/SKILL.md): Playbook of known dotfiles-stack failure modes (pipx shims, gpg signing, nix shellHook, P10k, nvim Lua APIs)
 - [update-repo-meta](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/update-repo-meta/SKILL.md): Update GitHub repo topics, description, homepage
 - [write-code](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/write-code/SKILL.md): Operational tech-stack picks and coding patterns (portable)
-- [write-code-portfolio](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/write-code-portfolio/SKILL.md): Personal portfolio specifics (Nix Flakes, chezmoi machine polymorphism, Powerlevel10k, Neovim)
+- [write-code-portfolio](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/write-code-portfolio/SKILL.md): Personal portfolio specifics (Nix Flakes, machine polymorphism, Powerlevel10k, Neovim)
 - [write-readme](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/write-readme/SKILL.md): README standards
 
 ## Optional

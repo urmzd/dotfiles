@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-{{ includeTemplate "bash-modern.sh" . }}
-# Keep local agent skills and agents managed after every chezmoi apply.
+{% include "bash-modern.sh" %}
+# Keep local agent skills and agents managed after every dotfiles apply.
 # Runs on every apply, so it prints one summary line, not agentspec's full report.
 set -euo pipefail
-{{ includeTemplate "ui.sh" . }}
+{% include "ui.sh" %}
 ui_section "Agent resources"
 
 if ! command -v agentspec >/dev/null 2>&1; then
@@ -11,12 +11,12 @@ if ! command -v agentspec >/dev/null 2>&1; then
     exit 0
 fi
 
-# Skills of deselected skill packs: .chezmoiignore stops deploying them, but
-# chezmoi leaves the old copies, so unregister and delete them here.
+# Skills of deselected skill packs: .dotfiles/ignore stops deploying them, but
+# the old copies stay, so unregister and delete them here.
 HIDDEN=(
-{{- range (includeTemplate "skills" . | fromJson).hidden }}
-    {{ . | quote }}
-{{- end }}
+{%- for skill in skills.hidden %}
+    {{ skill | quote }}
+{%- endfor %}
 )
 for name in ${HIDDEN[@]+"${HIDDEN[@]}"}; do
     dir="$HOME/.agents/skills/$name"
@@ -29,10 +29,12 @@ done
 # Skills the dotfiles renamed or dropped. agentspec only removes a skill whose
 # folder exists, and removing it clears the registry entry, every tool link
 # and the folder. So this hook retires them. Never list them in
-# .chezmoiremove: chezmoi deletes the folder first, the removal then fails,
-# and the old skill stays registered and linked.
+# .dotfiles/remove: the apply deletes the folder first, the removal then
+# fails, and the old skill stays registered and linked.
 RETIRED=(
     "ship" # renamed to commit (2026-11)
+    "sync-ecosystem-to-chezmoi" # renamed to sync-ecosystem-to-dotfiles (2026-12)
+    "setup-devenv-with-chezmoi" # renamed to setup-devenv-with-dotfiles (2026-12)
 )
 retire_skill() {
     local name="$1" dir="$HOME/.agents/skills/$1"
@@ -43,22 +45,22 @@ retire_skill() {
 }
 for name in ${RETIRED[@]+"${RETIRED[@]}"}; do
     [ -d "$HOME/.agents/skills/$name" ] || continue
-    [ -f "{{ .chezmoi.sourceDir }}/dot_agents/skills/$name/SKILL.md" ] && continue
+    [ -f "{{ source_dir }}/dot_agents/skills/$name/SKILL.md" ] && continue
     retire_skill "$name"
 done
 
-# Register from the deployed tree, never the chezmoi source: agentspec copies
-# files verbatim, so a source path re-introduces chezmoi attribute names
-# (executable_check-doc-hygiene.sh) into ~/.agents and chezmoi then flags the
-# real file as changed on every apply. chezmoi deploys ~/.agents before this
-# run_after script runs.
+# Register from the deployed tree, never the checkout: agentspec copies
+# files verbatim, so a source path re-introduces source name prefixes
+# (executable_check-doc-hygiene.sh) into ~/.agents and the next apply then
+# flags the real file as changed. ~/.agents is deployed before this run_after
+# hook runs.
 #
 # Register each dotfiles resource by name, never the whole ~/.agents tree:
 # that tree also holds anything a session or installer wrote there, and
 # registering the tree adopts those too and links them into every tool. A
 # project-specific skill dropped there by hand would become global.
 register_dotfiles_resources() {
-    local src="{{ .chezmoi.sourceDir }}/dot_agents" path name
+    local src="{{ source_dir }}/dot_agents" path name
     for path in "$src"/skills/*/SKILL.md; do
         [ -f "$path" ] || continue
         name="${path%/SKILL.md}"; name="${name##*/}"
@@ -80,24 +82,24 @@ if command -v jq >/dev/null 2>&1; then
 
     if ! agentspec --format json status >"$tmp_status" 2>/dev/null; then
         ui_warn "agentspec status failed; skipping the registry sync this time"
-        ui_hint "inspect: agentspec status (the next chezmoi apply retries)"
+        ui_hint "inspect: agentspec status (the next dotfiles apply --hooks retries)"
         exit 0
     fi
-    # v0.39.6 retired ship through .chezmoiremove, so the folder can be gone
+    # v0.39.6 retired ship through the remove list, so the folder can be gone
     # while the skill is still registered. The registry is the only sign left.
     for name in ${RETIRED[@]+"${RETIRED[@]}"}; do
-        [ -f "{{ .chezmoi.sourceDir }}/dot_agents/skills/$name/SKILL.md" ] && continue
+        [ -f "{{ source_dir }}/dot_agents/skills/$name/SKILL.md" ] && continue
         jq -e --arg n "$name" 'any(.managed[]; .kind == "skill" and .name == $n)' "$tmp_status" >/dev/null 2>&1 || continue
         retire_skill "$name"
     done
 
     hidden_list="${HIDDEN[*]+${HIDDEN[*]}}"
     {
-        find "{{ .chezmoi.sourceDir }}/dot_agents/skills" -mindepth 2 -maxdepth 2 -name SKILL.md -print 2>/dev/null |
+        find "{{ source_dir }}/dot_agents/skills" -mindepth 2 -maxdepth 2 -name SKILL.md -print 2>/dev/null |
             sed 's#.*/dot_agents/skills/##; s#/SKILL.md##' |
             awk -v hidden="$hidden_list" 'BEGIN { n = split(hidden, h, " "); for (i = 1; i <= n; i++) skip[h[i]] = 1 }
                 !($0 in skip) { print "skill\t" $0 }'
-        find "{{ .chezmoi.sourceDir }}/dot_agents/agents" -maxdepth 1 -name '*.md' -print 2>/dev/null |
+        find "{{ source_dir }}/dot_agents/agents" -maxdepth 1 -name '*.md' -print 2>/dev/null |
             sed 's#.*/dot_agents/agents/##; s#.md$##; s#^#agent\t#'
     } | sort >"$tmp_status.source"
 

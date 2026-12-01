@@ -9,3 +9,5 @@ Library/Logs/docker-cleanup.log
 # Retired skills do not belong here: run_after_sync-agent-resources retires
 # them (its RETIRED list), because agentspec must unregister a skill before
 # its folder goes.
+# The marker chezmoi wrote during the hand-off to the dotfiles CLI (v0.41).
+.config/dotfiles/chezmoi-bridge

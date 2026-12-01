@@ -1,11 +1,11 @@
 //! Changes to a machine's saved selection that ship with new releases, so
-//! they reach existing machines on `dotfiles update` / `dotfiles apply`
-//! instead of waiting for someone to re-run `chezmoi init`. Each migration
-//! decides from the config itself whether it already ran, so there is no
-//! record to lose; `.chezmoi.toml.tmpl` applies the same rules on init.
+//! they reach existing machines on `dotfiles update` / `dotfiles apply`.
+//! Each migration decides from the config itself whether it already ran,
+//! so there is no record to lose. A new config (`dotfiles config`) is
+//! written with every marker set.
 
 use crate::catalog::Catalog;
-use crate::chezmoi::Config;
+use crate::config::Config;
 use anyhow::Result;
 
 /// AI coding CLIs became catalog packages in v0.8.0. Configs from before got
@@ -66,7 +66,7 @@ mod tests {
             "[[package]]\nid = \"claude-code\"\nname = \"C\"\ndescription = \"d\"\ncategory = \"agents\"\n\n[[package]]\nid = \"codex\"\nname = \"X\"\ndescription = \"d\"\ncategory = \"agents\"\n",
         )
         .unwrap();
-        let mut config = Config::parse("[data]\n    packages = [\"codex\"]\n").unwrap();
+        let mut config = Config::parse("packages = [\"codex\"]\n").unwrap();
         let changes = run(&mut config, &catalog).unwrap();
         assert_eq!(changes, vec!["selected AI coding CLIs: claude-code"]);
         assert_eq!(config.packages(), vec!["claude-code", "codex"]);
@@ -79,8 +79,7 @@ mod tests {
             "[[package]]\nid = \"oag\"\nname = \"O\"\ndescription = \"d\"\ncategory = \"stack\"\n\n[[package]]\nid = \"skills-x\"\nname = \"S\"\ndescription = \"d\"\ncategory = \"skills\"\nskills = [\"a\"]\n\n[[package]]\nid = \"zig\"\nname = \"Z\"\ndescription = \"d\"\ncategory = \"languages\"\n",
         )
         .unwrap();
-        let mut config =
-            Config::parse("[data]\n    agents_seeded = true\n    packages = []\n").unwrap();
+        let mut config = Config::parse("agents_seeded = true\npackages = []\n").unwrap();
         run(&mut config, &catalog).unwrap();
         assert_eq!(config.packages(), vec!["oag", "skills-x"]);
         assert!(run(&mut config, &catalog).unwrap().is_empty());

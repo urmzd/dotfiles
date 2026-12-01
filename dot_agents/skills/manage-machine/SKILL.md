@@ -7,17 +7,18 @@ description: >
   company tools to a pack's catalog.toml, and stack packs (company, team, role overlays). Use when the user says "install
   linear", "remove discord", "what can I install", "why is python broken",
   "update everything", "add our VPN for everyone at work", "add the backend-engineer pack", or "is this machine
-  healthy". Do NOT use for editing the chezmoi source repo itself (templates,
-  run_ scripts, naming; use dotfiles), for a project's own toolchain or .envrc
+  healthy". Do NOT use for editing the dotfiles source tree itself (templates,
+  hooks, naming; use dotfiles), for moving a machine from chezmoi to the dotfiles
+  CLI, or a cautious update with preview and rollback (use migrate-machine), for a project's own toolchain or .envrc
   (use setup-devenv), for colors and themes (use manage-theme), or for a known shell/nvim/gpg error signature (use
   triage-dotfiles-env).
-allowed-tools: Read, Edit, Write, Bash(dotfiles *), Bash(command -v *), Bash(chezmoi source-path), Bash(chezmoi data *), Bash(git -C *)
+allowed-tools: Read, Edit, Write, Bash(dotfiles *), Bash(command -v *), Bash(git -C *)
 ---
 
 # Manage a machine with the dotfiles CLI
 
-Every action goes through `dotfiles`; it saves the selection to the local
-chezmoi config and applies it. Never hand-edit `~/.config/chezmoi/chezmoi.toml`
+Every action goes through `dotfiles`; it saves the selection to the machine
+config and applies it. Never hand-edit `~/.config/dotfiles/config.toml`
 or deployed files, and never run Homebrew or installers directly for catalog
 packages: the next apply would not know about them.
 
@@ -49,10 +50,15 @@ Check the CLI first: `command -v dotfiles`. If missing, tell the user to run
 | Find community packs | `dotfiles pack search [words] --format json` (GitHub topic `dotfiles-pack`) |
 | A pack is "ignored: not from you or your orgs" | Show the user the repo. Run `dotfiles pack add --allow-dangerous <spec>` only when the user says so: a pack runs code in every shell |
 | Update installed packages | `dotfiles package update` (`brew` or `ai` to narrow) |
-| Make the machine match the plan | `dotfiles apply --yes` |
+| Make the machine match the plan | `dotfiles apply --yes` (`--hooks` also re-runs the every-apply hooks; `--no-hooks` writes files only; `--force` replaces files edited on this machine, after backing them up) |
 | Also uninstall deselected packages | `dotfiles apply --yes --prune` (only ones the CLI installed; confirm with the user first) |
 
 Exit code 2 means nothing changed, not failure.
+
+An apply keeps files that were hand-edited on this machine and lists them in
+its report. Do not pass `--force` unless the user agrees to replace them. The
+previous version of every replaced file is saved under
+`~/.local/state/dotfiles/backups/`.
 
 ## Hand to the user (interactive)
 
@@ -67,7 +73,7 @@ command and say why:
 ## A tool that is not in the catalog
 
 - **Personal, or useful to anyone:** add a `[[package]]` entry to
-  `catalog.toml` in the source repo (`chezmoi source-path`), following the
+  `catalog.toml` in the checkout (`dotfiles source-path`), following the
   entries around it, then `dotfiles package add <id>`. That edits the repo, so
   the `dotfiles` skill's conventions apply.
 - **Company, team, or role-specific:** add it to that pack's `catalog.toml`
