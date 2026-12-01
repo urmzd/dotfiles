@@ -52,7 +52,7 @@ bash4='(declare|local|typeset) -[A-Za-z]*[An]\b|\bmapfile\b|\breadarray\b|\$\{[A
 # Partials (.dotfiles/templates/*.sh) are checked inside every hook that
 # includes them.
 files=$(cd "$src" && git ls-files |
-    grep -vE '^(cli|\.github|\.dotfiles|\.chezmoiscripts)/' |
+    grep -vE '^(cli|\.github|\.dotfiles)/' |
     grep -E '(^|/)(run_|modify_)|\.sh(\.tmpl)?$|\.zsh(\.tmpl)?$|(^|/)dot_z(shrc|shenv|profile)')
 
 # Split file lists on newlines only: managed paths can contain spaces
