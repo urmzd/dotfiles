@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.40.0 (2026-12-01)
+
+### Features
+
+- **packs**: pack offers, community search, and owner-based trust (#47) ([c3521a0](https://github.com/urmzd/dotfiles/commit/c3521a0359577dd42a1f992cdbd216b16d2dd298))
+- **cli**: add dotfiles tidy (#46) ([c77bed2](https://github.com/urmzd/dotfiles/commit/c77bed26eb98098623d8f77a9a894dd1f8c1531a))
+- **tmux**: label windows and panes with claude -p summaries (#45) ([83864ec](https://github.com/urmzd/dotfiles/commit/83864ec3353b9692dd055c2c0382a1faf20f5f8e))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.39.7...v0.40.0)
+
+
 ## 0.39.7 (2026-11-26)
 
 ### Bug Fixes
