@@ -102,11 +102,14 @@ pub struct Options {
 }
 
 impl Options {
-    pub fn everything(force: bool) -> Self {
+    /// Files and hooks. `force` replaces hand-edited files; otherwise `ask`
+    /// asks about each one when there is a terminal, and without it (or
+    /// without a terminal) they are kept and reported.
+    pub fn everything(force: bool, ask: bool) -> Self {
         Self {
             edited: if force {
                 Edited::Overwrite
-            } else if std::io::stdin().is_terminal() {
+            } else if ask && std::io::stdin().is_terminal() {
                 Edited::Ask
             } else {
                 Edited::Keep

@@ -28,8 +28,17 @@ struct Sandbox {
     bin: PathBuf,
 }
 
+/// git that ignores the developer's own config (signing, hooks, aliases).
+fn plain_git() -> Command {
+    let mut git = Command::new("git");
+    git.env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CONFIG_SYSTEM", "/dev/null")
+        .env("GIT_CONFIG_NOSYSTEM", "1");
+    git
+}
+
 fn git(dir: &Path, args: &[&str]) {
-    let out = Command::new("git")
+    let out = plain_git()
         .arg("-C")
         .arg(dir)
         .args(["-c", "user.name=t", "-c", "user.email=t@example.com"])
@@ -105,7 +114,7 @@ impl Sandbox {
         fill_checkout(&seed);
         git(&seed, &["add", "-A"]);
         git(&seed, &["commit", "-q", "-m", "first"]);
-        let out = Command::new("git")
+        let out = plain_git()
             .args(["clone", "-q", "--bare"])
             .arg(&seed)
             .arg(&remote)
@@ -118,7 +127,7 @@ impl Sandbox {
         );
         let checkout = self.home.join(rel);
         std::fs::create_dir_all(checkout.parent().unwrap()).unwrap();
-        let out = Command::new("git")
+        let out = plain_git()
             .args(["clone", "-q"])
             .arg(&remote)
             .arg(&checkout)

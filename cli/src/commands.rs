@@ -90,7 +90,7 @@ fn passes(check: &str) -> bool {
 /// are listed at the end, and a failed run-once or on-change hook is not
 /// recorded, so the next apply retries it.
 pub fn apply_files(paths: &Paths, config: &Config) -> Result<()> {
-    apply_engine(paths, config, &engine::Options::everything(false))
+    apply_engine(paths, config, &engine::Options::everything(false, true))
 }
 
 fn apply_engine(paths: &Paths, config: &Config, options: &engine::Options) -> Result<()> {
@@ -118,7 +118,7 @@ pub fn apply_targets(paths: &Paths, config: &Config, targets: &[&str]) -> Result
     let report = engine.apply(&engine::Options {
         hooks: false,
         only: targets.iter().map(|t| t.to_string()).collect(),
-        ..engine::Options::everything(false)
+        ..engine::Options::everything(false, true)
     })?;
     if !report.failed.is_empty() || !report.kept.is_empty() {
         bail!(
@@ -1467,7 +1467,8 @@ pub fn apply(ctx: &Ctx, opts: Apply) -> Result<Outcome> {
             &config,
             &engine::Options {
                 hooks: hooks != Hooks::Never,
-                ..engine::Options::everything(force)
+                // --yes means no questions: a hand-edited file is kept and reported.
+                ..engine::Options::everything(force, !yes)
             },
         )
     };
