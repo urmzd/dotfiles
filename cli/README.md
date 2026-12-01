@@ -33,6 +33,7 @@ dotfiles plan [--prune]              # desired vs installed: migrations, files, 
 dotfiles apply [--prune] [-y]        # make the machine match the plan
 dotfiles status                      # machine, packages, pending setup, tool versions
 dotfiles config                      # re-run the setup questions, keep saved answers
+dotfiles tidy                        # sort skill lists, format the CLI, remove junk files in the source
 dotfiles update                      # update the CLI, pull the dotfiles, then apply
 dotfiles self-update                 # update only this CLI
 ```
@@ -70,6 +71,7 @@ cargo fmt --all -- --check
 | `src/commands.rs` | one function per subcommand |
 | `src/catalog.rs` | `catalog.toml` schema |
 | `src/chezmoi.rs` | paths, running chezmoi, selection edits via `toml_edit` |
+| `src/tidy.rs` | `dotfiles tidy`: sorted skill lists, `cargo fmt`, junk files; `repo_is_tidy` test |
 | `src/ui.rs` | human output; mirrors [`.chezmoitemplates/ui.sh`](../.chezmoitemplates/ui.sh) |
 
 Rules: human output goes to stderr through `ui`, stdout is only `--format json` data; package data belongs in `catalog.toml`, not in code; interactive setup never runs during `chezmoi apply`; `update` updates the CLI plus the dotfiles; `self-update` is the binary alone. Not published to crates.io (`publish = false`): it only works with this repo.
