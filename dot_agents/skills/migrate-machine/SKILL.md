@@ -5,7 +5,8 @@ description: >
   it: the move from chezmoi to the dotfiles CLI (v0.41), or any update the
   user wants previewed first. Preflight, preview without touching the machine,
   apply files before hooks, verify, and roll back. Use when the user says
-  "move this machine off chezmoi", "migrate my dotfiles", "update carefully",
+  "move this machine off chezmoi", "migrate my dotfiles", "move my checkout
+  to ~/.dotfiles", "update carefully",
   "show me what the update will change first", "the update broke my shell,
   undo it", or when `dotfiles` reports "still in the chezmoi layout" or "needs
   a newer dotfiles CLI". Do NOT use for a routine update with no preview
@@ -74,6 +75,28 @@ chezmoi's own files are only read.
 | A file marked "edited on this machine" | Kept as it is. See section 5 |
 | A hook under "Hooks (n to run)" | Its inputs changed (package selection, catalog). It will install or configure something: tell the user which |
 | "Could not render" | A template error. Stop. Do not apply. Report it |
+
+### Move the checkout to ~/.dotfiles (optional)
+
+The move off chezmoi leaves the checkout at `~/.local/share/chezmoi`. That
+works: nothing depends on the folder name, and `ccd` follows
+`dotfiles source-path`. New machines use `~/.dotfiles`. Move the checkout
+only when the user asks. These commands change the machine, so print them for
+the user to run.
+
+1. Check the checkout is clean: `git -C "$SRC" status --porcelain` prints nothing.
+2. Check every worktree branch is pushed or merged: `git -C "$SRC" worktree list`. Show the user any that is not.
+3. Ask the user to close each terminal, editor and agent session that is open inside the checkout.
+4. Print these commands for the user to run:
+
+   ```sh
+   mv ~/.local/share/chezmoi ~/.dotfiles
+   git -C ~/.dotfiles worktree repair ~/.dotfiles/.worktrees/*   # only when .worktrees/ exists
+   sed -i.bak 's|^source = "~/.local/share/chezmoi"|source = "~/.dotfiles"|' ~/.config/dotfiles/config.toml
+   ```
+
+5. Verify: `dotfiles source-path` prints `~/.dotfiles`, and `git -C ~/.dotfiles worktree list` shows the new paths.
+6. Tell the user that AI tools remember projects by path. Claude Code keeps memory in `~/.claude/projects/<path key>/`: copy the old key's `memory/` folder to the new key. Codex asks to trust the new path again.
 
 A machine that still runs `chezmoi apply` or an older `dotfiles update` moves
 over by itself: the checkout carries a hand-off script that starts
