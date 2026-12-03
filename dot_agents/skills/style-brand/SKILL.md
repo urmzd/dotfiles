@@ -6,8 +6,8 @@ description: >
   the shared design standard, the mishaps to check for, and the designers we
   study. Use when building or changing a page or screen, reviewing a UI or a
   screenshot, fixing alignment, spacing, clutter or inconsistent controls,
-  keeping several sites on one brand, or when the user shares a design or
-  portfolio link as a reference. Also covers terminal themes and demo assets.
+  checking action priority and color roles, keeping related sites on one brand,
+  or studying a design or portfolio reference. Also covers terminal themes and demo assets.
 metadata:
   title: Visual Identity
   category: visual
@@ -24,6 +24,7 @@ metadata:
 | Product UI: an app screen, dashboard, panel or component | [Shared web design standard](references/web-design.md) |
 | An interface where people direct and review agent work | The standard, then [AI workspace design](references/ai-workspace-design.md) |
 | The user shared a link, or you need precedent | [Who to study](references/who-to-study.md) |
+| Design education, history, or evidence for a design rule | [Design foundations](references/design-foundations.md) |
 | A terminal theme or a demo capture | The sections at the end of this file |
 
 The web design standard applies to every screen, product UI included. Do not
@@ -33,19 +34,21 @@ and does not replace it.
 ## Order of work
 
 1. **Find the project's own design first.** Look for design notes, a brand
-   guide, a tokens file and the logo files. If the project belongs to a family
-   of sites or apps, open a sibling and match its palette, type, stroke weight,
-   logo and tone before you draw anything new. Reuse the logo file. Do not
-   redraw it.
+   guide, a tokens file and the logo files. Open a sibling in a family of
+   sites or apps and identify the approved shared roles and tokens. Keep each
+   product's approved palette, type, logo and tone. Reuse its logo file.
 2. **Read the reference** from the table above.
-3. **Name the job of the screen** and the person's next action. List the text
-   and controls you plan to put on it, each with what the person does or
-   learns from it. Drop the ones with no answer.
-4. **Build within the brief** and the project's existing architecture.
-5. **Look at it.** Run the real thing and capture it at a phone width and a
-   desktop width, in light and dark when both exist. Check the screenshot
-   against the mishap list below.
-6. **Report with the screenshots.** Name any state you did not see.
+3. **Name the job of the screen** and the person's next decision. For a
+   visual cleanup, mark the reading order, shared alignment edges, and
+   component roles on the current screen. Cut elements without a user need.
+   Fix the parent layout or shared component when the same issue repeats.
+4. **Build when requested.** Work within the brief and the project's existing
+   architecture.
+5. **Look at it.** For an implementation, run the real thing and capture it at
+   a phone width and a desktop width, in light and dark when both exist. For a
+   review limited to supplied captures, inspect those captures directly.
+6. **Report with the screenshots.** Check the mishap list below. Name any
+   state or behavior the available evidence could not verify.
 
 Keep project-specific fonts, palette, content decisions and approved
 exceptions in that project's design notes. Standardize the method and quality
