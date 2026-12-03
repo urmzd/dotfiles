@@ -585,7 +585,7 @@ presets = ["standard", "full"]
 [[package]]
 id = "skills-product"
 name = "Product skills"
-description = "Product thinking: product or project split, surfaces, positioning, naming, references and a prompt library"
+description = "Product thinking: product or project split, surfaces, naming, case references to learn from, and a prompt library"
 category = "skills"
 skills = ["shape-product"]
 presets = ["standard", "full"]

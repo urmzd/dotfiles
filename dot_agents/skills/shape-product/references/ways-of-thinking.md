@@ -15,7 +15,7 @@ exception is worth it.
 | 6 | [Trust before reach](#6-trust-before-reach) | Who can see and run this, and is that the least it can be? |
 | 7 | [Every feature earns its place](#7-every-feature-earns-its-place) | What job does it do, and what does it replace? |
 | 8 | [Build on what is open](#8-build-on-what-is-open) | Does this already exist, open, and why are we different? |
-| 9 | [Learn from references, never take their idea](#9-learn-from-references-never-take-their-idea) | Is this our principle or their product? |
+| 9 | [Learn from references, never take their idea](#9-learn-from-references-never-take-their-idea) | Is this a lesson we extracted, or their product? |
 | 10 | [One brand, many surfaces](#10-one-brand-many-surfaces) | Would a person know these pages belong together? |
 | 11 | [Simple interfaces](#11-simple-interfaces) | Is any field, call or option repeating what the system knows? |
 | 12 | [Prove it on the real thing](#12-prove-it-on-the-real-thing) | Did we look at it working, or only reason about it? |
@@ -154,11 +154,11 @@ $50/month for this" (2026-11-13).
   gap, or do not build.
 - Be software on top: an interface over open models, harnesses and providers,
   so people can bring their own.
-- Test the purpose against the giants. If a large platform will ship it with
-  more support, say what we do that they will not.
+- Learn from the large platforms. See what they already make easy before
+  building it, and put our effort where it teaches or adds something.
 
 **Not this:** adopting a paid service when an open one fits; a feature whose
-only reason is that a competitor has it.
+only reason is that another product has it.
 
 ## 9. Learn from references, never take their idea
 
@@ -168,8 +168,10 @@ and core idea stay theirs. "We don't want to copy it exactly, but the UI in
 general is clean and there's principles we should follow" (2026-11-21).
 
 - Compare with exactly the product the user named.
-- Do not take a competitor's concept as ours. If an idea overlaps another
+- Do not take another product's concept as ours. If an idea overlaps another
   company's, find what is ours or drop it.
+- Treat every product we study as a case to learn from, never a rival:
+  analysis, extraction of principles, references we can cite.
 - See [who to study](who-to-study.md).
 
 ## 10. One brand, many surfaces

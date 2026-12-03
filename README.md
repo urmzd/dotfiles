@@ -329,7 +329,7 @@ Related standards: [AGENTS.md](https://agents.md/) and [llms.txt](https://llmstx
 | `skills-review` | assess-quality, review-design, release-audit, repo-status, asd-ste100 |
 | `skills-agent-dev` | agent-design-doctrine, create-oss-skill, extend-oss-skills-to-claude, run-eval-harness |
 | `skills-ui` | style-brand (design standard, UI work practices, prompt library), [urmzd/urmzd.com](https://github.com/urmzd/urmzd.com) (visual-audit), [urmzd/teasr](https://github.com/urmzd/teasr) (teasr), [Nutlope/hallmark](https://github.com/Nutlope/hallmark) (hallmark) |
-| `skills-product` | shape-product (product or project split, surfaces, positioning, naming, references, prompt library) |
+| `skills-product` | shape-product (product or project split, surfaces, naming, case references, prompt library) |
 | `skills-ecosystem` | write-code-portfolio, sync-ecosystem, sync-ecosystem-to-dotfiles, setup-devenv-with-dotfiles, align-readmes |
 | `skills-vercel` | [vercel-labs/skills](https://github.com/vercel-labs/skills), [vercel/ai-elements](https://github.com/vercel/ai-elements), [vercel/streamdown](https://github.com/vercel/streamdown), [vercel/ai](https://github.com/vercel/ai) (ai-sdk) |
 | `skills-gemini` | [google-gemini/gemini-skills](https://github.com/google-gemini/gemini-skills) |
@@ -430,7 +430,7 @@ agentspec sync --fast                          # Discover, adopt, link, and veri
 | extend-oss-skills-to-claude | Claude-specific skill deltas (invocation control, subagent execution, model overrides) |
 | run-eval-harness | Run a project's eval suite end to end: launch, monitor, parse the report, diff against the previous run (forks to a sonnet subagent) |
 | scaffold-docs | Root-file allowlist, `docs/` layout (architecture, adrs, rfcs, guides, reference, runbooks, plans) and templates |
-| shape-product | Decide whether work is a product, a project or a platform and what surfaces it needs; positioning, naming, references and a product prompt library |
+| shape-product | Decide whether work is a product, a project or a platform and what surfaces it needs; naming, case references to learn from, and a product prompt library |
 | style-brand | Design, refine or critique websites, product UI, logos, motion and brand identity: shared design standard, UI work practices, a prompt library, mishaps to check for, and the designers we study. Also terminal theme and teasr demo templates |
 | sync-docs | Audit and synchronize project documentation (canonical doc-drift skill) |
 | write-readme | README structure and section order |

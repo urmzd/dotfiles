@@ -1,7 +1,10 @@
 # Who to study
 
-The companies and products behind our product decisions: the ones the user
-pointed at, and the ones our research reviewed. For designers and visual
+Case references: products we learn from. We are not competing with them. Each
+one is a worked example of a problem and a solution. We study it for analysis
+(what problem it solves, for whom, and how), extraction (the principle we can
+reuse) and reference (a real case to point at when we explain a choice). The
+list holds the ones the user pointed at and the ones our research reviewed. For designers and visual
 references, see the `style-brand` skill's who-to-study file. Links were
 checked on 2026-12-03. Products change: open the page again before you rely on
 a detail, and say which rows you did not verify.
@@ -15,75 +18,79 @@ a detail, and say which rows you did not verify.
 3. **Find its job**: who uses it, in what moment, and what they do next.
 4. **Separate the principle from the product.** Take the principle. Leave
    the palette, the names, the layout and the core idea.
-5. **Say what is different in fact**, not in claims, when the user asks why
-   someone would choose ours.
+5. **Extract one reusable lesson** and write it as a principle with the
+   evidence that supports it. Say what our work does differently in fact, not
+   in claims, only when that teaches something.
 6. **Add what you learn** to this file: a row in the right table, with the
-   date.
+   date. Never frame a row as a rivalry: no "why pick us instead", no "lead".
 
 | Group | Use it when |
 |---|---|
-| [Humagen's field](#humagens-field) | Positioning Humagen, or answering "why would someone choose it" |
-| [O4VE's field](#o4ves-field) | Positioning O4VE, or showing a research result |
+| [Agent workspaces and platforms](#agent-workspaces-and-platforms) | Learning how others organize shared agent work |
+| [Research, evaluation and training](#research-evaluation-and-training) | Learning how others study model behavior and show evidence |
 | [How developer products show the first step](#how-developer-products-show-the-first-step) | A landing page, README or quickstart |
 | [Cinematic references](#cinematic-references) | A splash, hero or motion piece |
 | [Agent workspace patterns](#agent-workspace-patterns) | A console screen or flow |
 | [Reviews and integrations](#reviews-and-integrations) | Slack, GitHub or review output |
 | [Component kits](#component-kits) | The base vocabulary for UI |
-| [Models and hosting](#models-and-hosting) | Where models run, and the purpose test against large platforms |
+| [Models and hosting](#models-and-hosting) | Where models run, and what large platforms already make easy |
 | [Tested and set aside](#tested-and-set-aside) | Before you suggest something again |
 
-## Humagen's field
+## Agent workspaces and platforms
 
-From the Humagen competitive landscape of 2026-10-26. The positioning it
-reached: **self-hosted, governed agent teams**. People and agents share
-project rooms, agents delegate several levels deep, and each child agent gets
-narrower access and a budget drawn from its caller. Owning the stack is not
-an advantage until it makes work more reliable than the alternatives.
-"Sourced" rows were researched with links. "Unverified" rows came from
-general knowledge: check them before you quote them.
+Cases from a landscape study of 2026-10-26, kept as references. What we took
+from them for Humagen: people and agents share project rooms, agents delegate
+several levels deep, and each child agent gets narrower access and a budget
+drawn from its caller. "Sourced" rows were researched with links.
+"Unverified" rows came from general knowledge: check them before you quote
+them.
 
-| Product | What it already does | Why someone would pick Humagen | Basis |
+| Product | What it does | What we learn from it | Basis |
 |---|---|---|---|
-| [Dust](https://dust.tt) | Shared spaces with tasks, conversations, files and agent collaboration; people and agents control the same work | They need to self-host and customize it | Sourced |
-| [Open WebUI](https://github.com/open-webui/open-webui) | Self-hosted, shared channels, tools, knowledge, sandboxed execution | They need delegation more than one level deep | Sourced |
-| [Paperclip](https://github.com/paperclipai/paperclip) | Self-hosting, budgets, permissions, per-person credentials, coordination of existing agent runtimes | They prefer shared rooms and branching conversations over tasks and an org chart. A preference, not a proven advantage | Sourced |
-| [LangGraph](https://www.langchain.com/langgraph) | A toolkit to build your own agent application | They want a finished workspace, not parts | Sourced |
-| [Dify](https://dify.ai) | A builder for publishing AI workflows and knowledge-base apps | Ongoing project work matters more than publishing workflows | Sourced |
-| [CrewAI](https://www.crewai.com) | Teams of agents defined in code | Governance, a UI and human decision points come included | Unverified |
-| Claude Desktop and Cowork | One person with projects, connectors and desktop tasks | Several people and agents in one room, under rules that only tighten, on any model | Unverified |
-| ChatGPT projects and agents | One person's assistant with projects, connectors and agent mode | The same, plus self-hosting and governance you control | Unverified |
-| [Claude Code](https://claude.com/product/claude-code) and [Codex](https://openai.com/codex/) | A coding agent for one developer, with subagents, hooks and skills | Work beyond code, governed for a team. Humagen can sit above coding agents | Unverified |
-| [Devin](https://devin.ai) and [Cursor](https://cursor.com) background agents | Autonomous engineering agents that work in Slack and open pull requests | One workspace for many kinds of agents | Unverified |
-| [Slack AI](https://slack.com/ai) and [Agentforce](https://www.salesforce.com/agentforce/) | Vendor agents inside chat and CRM, with admin policies | Self-hosted, not tied to one vendor; each person's own credential | Unverified |
-| [LibreChat](https://www.librechat.ai) | An open agent chat stack, assembled and hosted by teams ([ClickHouse's write-up](https://clickhouse.com/blog/librechat-open-source-agentic-data-stack)) | Being one more general chat app is not a reason | Sourced 2026-12-02 |
-| [OpenHands](https://github.com/OpenHands/OpenHands) | An open coding agent with a UI and Slack use | Study its coding-agent UI and README demo | Sourced 2026-11-19 |
+| [Dust](https://dust.tt) | Shared spaces with tasks, conversations, files and agent collaboration | People and agents can control the same work, with the same capabilities | Sourced |
+| [Open WebUI](https://github.com/open-webui/open-webui) | Self-hosted, shared channels, tools, knowledge, sandboxed execution | How a self-hosted workspace packages tools and knowledge; its subagents stop at one level, which raises the question of how deep delegation should go | Sourced |
+| [Paperclip](https://github.com/paperclipai/paperclip) | Self-hosting, budgets, permissions, per-person credentials, coordination of existing agent runtimes | Budgets and per-person credentials as first-class parts of agent work | Sourced |
+| [LangGraph](https://www.langchain.com/langgraph) | A toolkit to build your own agent application | Which parts builders want as primitives rather than a finished app | Sourced |
+| [Dify](https://dify.ai) | A builder for publishing AI workflows and knowledge-base apps | How a workflow is published and reused by others | Sourced |
+| [CrewAI](https://www.crewai.com) | Teams of agents defined in code | How roles and handoffs read when they are code | Unverified |
+| Claude Desktop and Cowork | One person with projects, connectors and desktop tasks | How projects and connectors feel for one person before a team joins | Unverified |
+| ChatGPT projects and agents | One person's assistant with projects, connectors and agent mode | The same, at a very large scale of users | Unverified |
+| [Claude Code](https://claude.com/product/claude-code) and [Codex](https://openai.com/codex/) | A coding agent for one developer, with subagents, hooks and skills | Oversight people can understand; skills and hooks as the extension model | Unverified |
+| [Devin](https://devin.ai) and [Cursor](https://cursor.com) background agents | Autonomous engineering agents that work in Slack and open pull requests | Work that starts where people are and streams back there | Unverified |
+| [Slack AI](https://slack.com/ai) and [Agentforce](https://www.salesforce.com/agentforce/) | Vendor agents inside chat and CRM, with admin policies | How admin policy is presented to an organization | Unverified |
+| [LibreChat](https://www.librechat.ai) | An open agent chat stack, assembled and hosted by teams ([ClickHouse's write-up](https://clickhouse.com/blog/librechat-open-source-agentic-data-stack)) | How an open stack is assembled from parts teams already run | Sourced 2026-12-02 |
+| [OpenHands](https://github.com/OpenHands/OpenHands) | An open coding agent with a UI and Slack use | Coding-agent UI ideas and a README demo that shows real work | Sourced 2026-11-19 |
 
-The user's test for this whole field (2026-12-02): "if there's so many
-available, why don't people just use one?" A map to test against: [Agenta's
-list of open-source agent platforms](https://agenta.ai/blog/best-open-source-ai-agent-platforms).
+The user's question for this group (2026-12-02): "if there's so many
+available, why don't people just use one?" Treat it as a research question
+about what people need, not as a contest. A map of the field to study:
+[Agenta's list of open-source agent platforms](https://agenta.ai/blog/best-open-source-ai-agent-platforms).
 
-Gaps the landscape named before Humagen can claim a lead: prove governed
-delegation is more reliable on the same task; run more than one replica;
-test Slack and GitHub against the live services; make the UI answer "who is
-working, what needs me, what happens next" at a glance.
+Open questions these cases raise for our own work: does governed delegation
+make work more reliable on the same task, and how would we measure it? What
+does it take to run more than one replica? Do Slack and GitHub behave the
+same against the live services as against simulations? Can a screen answer
+"who is working, what needs me, what happens next" at a glance?
 
-## O4VE's field
+## Research, evaluation and training
 
 From the O4VE landing page research of 2026-12-02 (12 companies, captured at
-1440 and 390). The finding that matters: automated evals alone are not a
-difference, because Surface already does them.
+1440 and 390). The lesson that matters: automated evals are already well
+studied (Surface writes about them in depth), so the interesting research
+lies elsewhere, for example in what shapes a model's decisions and in models
+of the constraints a behavior must meet.
 
-| Company | What it shows | What O4VE takes | Leave |
+| Company | What it shows | What we learn | Leave |
 |---|---|---|---|
-| [Surface](https://www.surfacearea.ai) | One system diagram that names the environment and its failure scenarios; tabs that tie actions to checks; articles on production traces, versioned evals and deployment gates | Name one workplace, one event and one failed rule above the fold | Its idea. "I don't really want to do the same thing as surfacearea and take their idea" |
-| Mercor (agent worlds and research) | Research claims tied to sample tasks, data, code and papers; a candid note when its judge failed and grading changed | Make a rubric change inspectable; the closest comparison the user named | Its framing. Its pages block scripted capture (HTTP 403) |
+| [Surface](https://www.surfacearea.ai) | One system diagram that names the environment and its failure scenarios; tabs that tie actions to checks; articles on production traces, versioned evals and deployment gates | Name one workplace, one event and one failed rule above the fold | Its idea as our own. "I don't really want to do the same thing as surfacearea and take their idea" |
+| Mercor (agent worlds and research) | Research claims tied to sample tasks, data, code and papers; a candid note when its judge failed and grading changed | Make a rubric change inspectable; the closest related work the user named | Its framing. Its pages block scripted capture (HTTP 403) |
 | [Epochal](https://epochal.com) | An atmospheric sunrise and a short thesis, then a concrete tool; dated examples with clear test conditions | Clear replay conditions, with the example closer to the top | |
 | [Braintrust](https://www.braintrust.dev/blog/patterns) | A loop from traces to patterns, evals and fixes; a finding shown with evidence beside a suggested fix | Show the defect before the terminology | Abstract hero art |
 | [Meticulous](https://www.meticulous.ai) | Recorded inputs replayed against two versions ([architecture](https://app.meticulous.ai/docs/concepts/architecture-overview)) | Compare two replies under one task, seed and rubric | Logos and a broad claim before the detail |
 | [Langfuse](https://langfuse.com) | Open-source tracing; a trace tree with each step's input, output and metadata | Let visitors open a public trace directly | A demo path that ends at sign-up |
 | [Agenta](https://www.agenta.ai) | A chat correction beside a version history of agent instructions | Show a reviewable rule change | A diagram with no result in it |
 | [Prime Intellect](https://www.primeintellect.ai) | Train, Deploy, Improve in the hero; a training panel with model, time and environment versions | Name the lifecycle once; reveal training detail only with a published run | A run with no stated lineage |
-| [Tinker](https://thinkingmachines.ai/tinker/) (Thinking Machines) | A distinct geometric visual; which steps developers own and which the service runs; a measured result with its conditions | The evidence format for when O4VE has a measured training result | |
+| [Tinker](https://thinkingmachines.ai/tinker/) (Thinking Machines) | A distinct geometric visual; which steps developers own and which the service runs; a measured result with its conditions | The evidence format to use when there is a measured training result | |
 
 ## How developer products show the first step
 
@@ -146,7 +153,7 @@ how a full-bleed background works.
 |---|---|---|
 | [Fireworks](https://fireworks.ai) | Where open models run for saige and Humagen; the list of open models to support | 2026-11-20 |
 | Anthropic and OpenAI APIs | The reference shape for our own API: keep it close to a messages API | 2026-11-07 |
-| Large platforms (for example Vercel) | A purpose test, not a rival to copy: say what we do that they will not | 2026-11-07 |
+| Large platforms (for example Vercel) | A learning case: see what they already make easy before building it, and put our effort where it teaches or adds something | 2026-11-07 |
 
 ## Tested and set aside
 

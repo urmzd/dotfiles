@@ -14,9 +14,10 @@ thinking](ways-of-thinking.md) and the order of work in the skill.
 | [`think`](#think) | You want an opinion on a product direction | Answer |
 | [`split`](#split) | You need to know if something is a product, a project or a platform | Answer |
 | [`surfaces`](#surfaces) | A product has several interfaces and you want each one's purpose | Answer |
-| [`position`](#position) | You need the one line: who it is for and why it matters | Answer, then Act |
+| [`describe`](#describe) | You need the one line: who it is for and what it does for them | Answer, then Act |
 | [`name`](#name) | You need a name, or to check one | Answer |
-| [`compare`](#compare) | You want to know why someone would choose it over alternatives | Answer |
+| [`case`](#case) | You want to learn from one product as a case reference | Answer |
+| [`extract`](#extract) | You want the reusable lessons across several cases | Answer |
 | [`earn`](#earn) | You doubt a feature, page or control belongs | Answer |
 | [`story`](#story) | A landing page or README needs its narrative, without selling | Show |
 | [`consolidate`](#consolidate) | Products or projects overlap and may fold together | Answer |
@@ -58,11 +59,11 @@ it must never do, and the one action that matters most on it. Then list
 overlaps, and say which surface owns each shared job.
 ```
 
-## position
+## describe
 
 ```text
-Write the positioning for <product>: one line on who it is for and what it
-does for them, then three to five tagline options.
+Describe <product> in one line: who it is for and what it does for them, then
+three to five tagline options.
 
 Rules: concrete nouns and verbs, no hype words, no promises we cannot keep,
 nothing that sells (no pricing, waitlist, early access or demo booking). Use
@@ -84,17 +85,31 @@ or ideas to avoid>.
 4. Pick three, then one. Copy any name I give you exactly as I typed it.
 ```
 
-## compare
+## case
 
 ```text
-Why would someone choose <product> over <the alternatives I name>? Compare
-with exactly those, not with our other projects.
+Study <product> as a case reference for <our product or question>. This is
+learning, not competition: do not rank it against us or say why someone
+should pick us instead.
 
-Open each alternative's site and repository. Give a table: what each one is
-for, who uses it, how it is run (hosted, self-hosted, library), and where
-<product> is different in fact, not in claims. End with the one honest reason
-to choose <product> today, or say that there is none yet and what would make
-one.
+Open its site, docs and repository. Answer: what problem it solves and for
+whom, how it solves it (the mechanism, not the marketing), what it shows as
+evidence, and what it gets wrong. Then name one principle we can reuse, with
+the evidence, and one thing we should leave. Add a dated row to
+shape-product's who-to-study.
+```
+
+## extract
+
+```text
+Extract the lessons across these cases: <products, or a section of
+who-to-study>. Question: <what we want to learn, for example "how do
+research groups show evidence of model behavior?">.
+
+For each case, one line on what it does about the question. Then the
+patterns that repeat across cases, each with the cases that show it, and the
+one pattern that matters most for us, with how we would apply it. No ranking
+and no winners: the output is principles and references.
 ```
 
 ## earn
