@@ -2,12 +2,15 @@
 name: style-brand
 description: >
   Design, refine or critique anything a person looks at: websites, product UI,
-  agent workspaces, single screens and components, and brand identity. Holds
-  the shared design standard, the mishaps to check for, and the designers we
-  study. Use when building or changing a page or screen, reviewing a UI or a
-  screenshot, fixing alignment, spacing, clutter or inconsistent controls,
-  keeping several sites on one brand, or when the user shares a design or
-  portfolio link as a reference. Also covers terminal themes and demo assets.
+  agent workspaces, single screens and components, logos, motion and brand
+  identity. Holds the shared design standard, the practices that stop common
+  misses on UI asks, a prompt library (fix, clean, think, show, study, sweep,
+  brand, motion, landing, speed, review), the mishaps to check for, and the
+  designers we study. Use for any UI, design, brand or landing page ask: when
+  building or changing a page or screen, reviewing a UI or a screenshot, fixing
+  alignment, spacing, clutter or inconsistent controls, keeping several sites
+  on one brand, or when the user shares a design or portfolio link as a
+  reference. Also covers terminal themes and demo assets.
 metadata:
   title: Visual Identity
   category: visual
@@ -20,6 +23,8 @@ metadata:
 
 | The work | Read |
 |---|---|
+| Any UI, design or brand ask, before anything else | [UI work practices](references/ui-work-practices.md) |
+| The user named a prompt (`/style-brand fix ...`) | [Prompt library](references/prompts.md) |
 | A website, landing page or docs site | [Shared web design standard](references/web-design.md) |
 | Product UI: an app screen, dashboard, panel or component | [Shared web design standard](references/web-design.md) |
 | An interface where people direct and review agent work | The standard, then [AI workspace design](references/ai-workspace-design.md) |
@@ -30,22 +35,37 @@ The web design standard applies to every screen, product UI included. Do not
 read only the AI workspace reference for product UI. It adds to the standard
 and does not replace it.
 
+## Prompts by name
+
+When the first word of the arguments is a prompt name from the [prompt
+library](references/prompts.md), load that prompt, fill it with the rest of
+the arguments and the attached screenshots, and follow it. With no name, work
+through the order below.
+
 ## Order of work
 
-1. **Find the project's own design first.** Look for design notes, a brand
+1. **Echo the ask.** List every item in the message, in the user's words, and
+   mark each one act, show or answer. See [UI work
+   practices](references/ui-work-practices.md) 1 and 2.
+2. **Read the decision log** in the project's design notes, and the session's
+   earlier corrections. Nothing the user rejected comes back. Every variant
+   you show gets a log row and a committed source (practice 7).
+3. **Find the project's own design first.** Look for design notes, a brand
    guide, a tokens file and the logo files. If the project belongs to a family
    of sites or apps, open a sibling and match its palette, type, stroke weight,
    logo and tone before you draw anything new. Reuse the logo file. Do not
    redraw it.
-2. **Read the reference** from the table above.
-3. **Name the job of the screen** and the person's next action. List the text
+4. **Read the reference** from the table above.
+5. **Name the job of the screen** and the person's next action. List the text
    and controls you plan to put on it, each with what the person does or
    learns from it. Drop the ones with no answer.
-4. **Build within the brief** and the project's existing architecture.
-5. **Look at it.** Run the real thing and capture it at a phone width and a
-   desktop width, in light and dark when both exist. Check the screenshot
+6. **Build within the brief** and the project's existing architecture.
+7. **Look where the user looks.** Open the URL the user uses, confirm it runs
+   your commit, and capture it at a phone width and a desktop width, in light
+   and dark when both exist. Test the user's browser. Check the screenshot
    against the mishap list below.
-6. **Report with the screenshots.** Name any state you did not see.
+8. **Report against the list** from step 1, with the screenshots. Name any
+   state you did not see.
 
 Keep project-specific fonts, palette, content decisions and approved
 exceptions in that project's design notes. Standardize the method and quality
@@ -76,6 +96,12 @@ each one on the screenshot, not in the code.
   differ between similar controls, or content that overflows its button.
 - **Copying a reference.** A link the user shares is something to study. See
   [who to study](references/who-to-study.md) for how.
+- **Drawn instead of made.** Letters drawn from nothing, and SVG gradients
+  that imitate 3D. Start from a typeface, a real 3D render or a video.
+- **Rejected work that comes back.** An element, color or label the user
+  removed reappears. Check the decision log before each change.
+- **A different build than the user's.** The preview serves another branch or
+  a stale server. Confirm the commit on the URL the user opens.
 
 The theme and terminal examples below are optional examples, not website
 defaults.

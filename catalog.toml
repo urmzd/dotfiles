@@ -564,12 +564,23 @@ skills = ["agent-design-doctrine", "create-oss-skill", "extend-oss-skills-to-cla
 [[package]]
 id = "skills-ecosystem"
 name = "urmzd ecosystem skills"
-description = "urmzd/* conventions: brand and demos, ecosystem drift audits, portfolio machine setup"
+description = "urmzd/* conventions: ecosystem drift audits, README alignment, portfolio machine setup"
 category = "skills"
 skills = [
-    "align-readmes", "setup-devenv-with-dotfiles", "style-brand",
-    "sync-ecosystem", "sync-ecosystem-to-dotfiles", "write-code-portfolio",
+    "align-readmes", "setup-devenv-with-dotfiles", "sync-ecosystem",
+    "sync-ecosystem-to-dotfiles", "write-code-portfolio",
 ]
+
+[[package]]
+id = "skills-ui"
+name = "UI and design skills"
+description = "Design standard, UI work practices and prompt library, visual audits, demo capture, Hallmark"
+category = "skills"
+skills = [
+    "Nutlope/hallmark@skills/hallmark", "style-brand",
+    "urmzd/teasr@crates/teasr-cli/skills/teasr", "urmzd/urmzd.com@skills/visual-audit",
+]
+presets = ["standard", "full"]
 
 [[package]]
 id = "skills-vercel"
