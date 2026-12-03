@@ -88,6 +88,8 @@ Show me what <change> would look like before you change the product.
 3. Give me two or three options side by side, each with one line on its
    trade-off and your pick.
 4. Open it and give me the link. Wait for my choice before building.
+5. Add each option to the decision log as pending, with where it lives.
+   Commit its source so a later session can rebuild it.
 ```
 
 ## study
@@ -129,6 +131,7 @@ poster, at 16 px in a browser tab, in one color">.
 2. Make three options. Test each at 16, 24 and 48 px and in one color.
 3. Put them in one gallery page with the tests visible, and open it.
 4. Do not apply any option to the product until I pick one.
+5. Log each option in the decision log and commit its source files.
 ```
 
 ## motion
@@ -146,6 +149,8 @@ Make <animation or page> feel <cinematic, smooth, 3D>. Reference:
 4. Record a short video of the result in my browser and show it next to the
    storyboard.
 5. Do not merge until I approve the recording.
+6. Commit the scene or render script, not only its output. Log the variant
+   in the decision log as pending until I decide.
 ```
 
 ## landing
