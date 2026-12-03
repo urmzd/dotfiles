@@ -22,6 +22,7 @@ metadata:
 |---|---|
 | A website, landing page or docs site | [Shared web design standard](references/web-design.md) |
 | Product UI: an app screen, dashboard, panel or component | [Shared web design standard](references/web-design.md) |
+| A logo, favicon, app icon, install manifest or link preview | [Logo, icons, install and link previews](references/site-icons-and-previews.md) |
 | An interface where people direct and review agent work | The standard, then [AI workspace design](references/ai-workspace-design.md) |
 | The user shared a link, or you need precedent | [Who to study](references/who-to-study.md) |
 | A terminal theme or a demo capture | The sections at the end of this file |
