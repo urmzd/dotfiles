@@ -123,6 +123,7 @@ A new repo has no `release` environment and no key. Terraform in `urmzd/infra` c
 3. Open a pull request. Read the plan preview comment. It must show only resources for the new repo.
 4. Merge it. Terraform applies on `main`.
 5. Check the result: `gh api repos/urmzd/<repo>/environments/release/secrets --jq '.secrets[].name'` prints `SR_RELEASER_PRIVATE_KEY`.
+6. If the repo publishes to crates.io, PyPI or npm, give each package name its trusted publisher before the first release. See `sync-release`, "Registry auth". Do not add a registry token as a secret.
 
 ## Pinned Actions
 
