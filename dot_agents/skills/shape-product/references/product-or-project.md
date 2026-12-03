@@ -82,7 +82,7 @@ on it: decisions move.
 | Work | Kind | Surfaces now | Notes |
 |---|---|---|---|
 | Humagen | Product | withhumagen.com, the console, docs, Slack and GitHub apps | A shared workspace for people and agents. Self-hostable. Its pages sell nothing |
-| O4VE | Research project | o4ve.com, its observatory of published runs, docs.o4ve.com | Studies how models act as their environment changes. Shares Humagen's brand foundation. Its open parts include vitrum |
+| O4VE | Research project | o4ve.com, its observatory of published runs, docs.o4ve.com | Studies how a system behaves when the model or harness driving it changes (tool calls, context, rules). Working toward a policy that says what to expect from each product line under another model or harness: not a reward model. Shares Humagen's brand foundation. Its open parts include vitrum |
 | saige | Project (library and harness) | README, docs, releases, CLI, MCP server | The one harness under both products. Orchestration layers fold into it |
 | agentspec, sr, teasr, fsrc, oag, incipit, lazyspeak.nvim, streamsafe, dotfiles | Project (tools) | README, demo, install, releases | Each should say what it does in its name or first line |
 | openlearn, languide | Project (learning content) | Their own sites under urmzd.com | The content is the surface. Languages live in languide |
