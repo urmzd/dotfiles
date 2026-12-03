@@ -48,7 +48,8 @@ through the order below.
    mark each one act, show or answer. See [UI work
    practices](references/ui-work-practices.md) 1 and 2.
 2. **Read the decision log** in the project's design notes, and the session's
-   earlier corrections. Nothing the user rejected comes back.
+   earlier corrections. Nothing the user rejected comes back. Every variant
+   you show gets a log row and a committed source (practice 7).
 3. **Find the project's own design first.** Look for design notes, a brand
    guide, a tokens file and the logo files. If the project belongs to a family
    of sites or apps, open a sibling and match its palette, type, stroke weight,

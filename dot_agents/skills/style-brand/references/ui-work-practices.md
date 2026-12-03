@@ -190,19 +190,28 @@ comparisons](https://playwright.dev/docs/test-snapshots).
 **What goes wrong.** The person rejects something. Two turns later it comes
 back: eyes on a splash page, a color they removed, a global setting they
 said belongs on the agent. One wrong spelling was saved to memory and then
-used for a repository name.
+used for a repository name. A shown variant gets lost: a scroll-driven planet
+was shown in a local gallery, left in a draft pull request, and never
+recorded. The next sessions did not know it existed, and the person asked
+four times where it went.
 
 **Do this.**
 
 1. When the person decides or rejects something, write one line: the date,
    the decision and their words.
 2. Keep the log in the project's design notes, for example
-   `docs/design/decisions.md`. In a short session, keep it in the
-   conversation.
-3. Read the log before every visual change.
-4. A rejected element does not come back unless the person asks for it.
+   `docs/design/decisions.md`. Never keep it only in the conversation: the
+   next session cannot read it there.
+3. Give every variant you show a row in the log: its name, where it lives,
+   and its state (chosen, rejected or pending). Update the row when the
+   person decides.
+4. Commit the source of every variant you show: the scene, the render
+   script, the storyboard. A screenshot or a local preview is not a source.
+5. Read the log before every visual change.
+6. A rejected element does not come back unless the person asks for it.
 
-**Check.** Any change to a logged item cites the log line.
+**Check.** Any change to a logged item cites the log line. Every variant
+shown in the session has a log row and a committed source.
 
 **References.** Michael Nygard, [Documenting architecture
 decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions):
