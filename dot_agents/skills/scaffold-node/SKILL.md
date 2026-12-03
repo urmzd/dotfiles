@@ -160,7 +160,7 @@ The `release` environment and its `SR_RELEASER_PRIVATE_KEY` secret do not exist 
 To enable npm publishing:
 
 1. Add `publish: { type: npm, workspace: true, access: public }` to `sr.yaml` (below). The sr npm publisher auto-detects pnpm/npm/yarn from the lockfile and skips `"private": true` packages.
-2. In the release job, uncomment `id-token: write`. Before the sr step, add `pnpm/action-setup`, `actions/setup-node` with `node-version: 24`, `pnpm install --frozen-lockfile` and the build. Do not set `registry-url` or `NODE_AUTH_TOKEN`: pnpm 11 and npm 11 publish with the job's OIDC token.
+2. In the release job, uncomment `id-token: write`. Before the sr step, add `pnpm/action-setup`, `actions/setup-node` with `node-version: 24` and no `cache:`, `pnpm install --frozen-lockfile` and the build. Do not set `registry-url` or `NODE_AUTH_TOKEN`: pnpm 11 and npm 11 publish with the job's OIDC token. Set `repository.url` in each published `package.json` to `https://github.com/urmzd/<repo>`.
 3. Publish each new package name once and trust the workflow. See `sync-release`, "Registry auth".
 
 `pnpm-lock.yaml` records workspace deps as `link:` and stores no member versions, so a bump never makes it stale: no `stage_files` entry and no post-release `pnpm install` commit. sr v9 does rewrite workspace sibling ranges (such as `^1.0.0`) in member `package.json` files, and, for npm projects, the root and member entries in `package-lock.json`.
