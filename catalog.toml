@@ -583,6 +583,14 @@ skills = [
 presets = ["standard", "full"]
 
 [[package]]
+id = "skills-product"
+name = "Product skills"
+description = "Product thinking: product or project split, surfaces, positioning, naming, references and a prompt library"
+category = "skills"
+skills = ["shape-product"]
+presets = ["standard", "full"]
+
+[[package]]
 id = "skills-vercel"
 name = "Vercel skills"
 description = "Vercel platform, AI SDK, AI Elements, and Streamdown skills"
