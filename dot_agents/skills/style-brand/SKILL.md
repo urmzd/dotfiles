@@ -8,9 +8,9 @@ description: >
   brand, motion, landing, speed, review), the mishaps to check for, and the
   designers we study. Use for any UI, design, brand or landing page ask: when
   building or changing a page or screen, reviewing a UI or a screenshot, fixing
-  alignment, spacing, clutter or inconsistent controls, keeping several sites
-  on one brand, or when the user shares a design or portfolio link as a
-  reference. Also covers terminal themes and demo assets.
+  alignment, spacing, clutter or inconsistent controls, checking action priority
+  and color roles, keeping related sites on one brand, or studying a design or
+  portfolio reference. Also covers terminal themes and demo assets.
 metadata:
   title: Visual Identity
   category: visual
@@ -30,6 +30,7 @@ metadata:
 | A logo, favicon, app icon, install manifest or link preview | [Logo, icons, install and link previews](references/site-icons-and-previews.md) |
 | An interface where people direct and review agent work | The standard, then [AI workspace design](references/ai-workspace-design.md) |
 | The user shared a link, or you need precedent | [Who to study](references/who-to-study.md) |
+| Design education, history, or evidence for a design rule | [Design foundations](references/design-foundations.md) |
 | A terminal theme or a demo capture | The sections at the end of this file |
 
 The web design standard applies to every screen, product UI included. Do not
@@ -52,18 +53,20 @@ through the order below.
    earlier corrections. Nothing the user rejected comes back. Every variant
    you show gets a log row and a committed source (practice 7).
 3. **Find the project's own design first.** Look for design notes, a brand
-   guide, a tokens file and the logo files. If the project belongs to a family
-   of sites or apps, open a sibling and match its palette, type, stroke weight,
-   logo and tone before you draw anything new. Reuse the logo file. Do not
-   redraw it.
+   guide, a tokens file and the logo files. Open a sibling in a family of
+   sites or apps and identify the approved shared roles and tokens. Keep each
+   product's approved palette, type, logo and tone. Reuse its logo file.
 4. **Read the reference** from the table above.
 5. **Name the job of the screen** and the person's next action. List the text
    and controls you plan to put on it, each with what the person does or
-   learns from it. Drop the ones with no answer.
-6. **Build within the brief** and the project's existing architecture.
+   learns from it. Drop the ones with no answer. For a visual cleanup, inspect
+   reading order, shared alignment edges and component roles. Fix the parent
+   layout or component when the same issue repeats.
+6. **Build when requested** within the brief and the project's architecture.
 7. **Look where the user looks.** Open the URL the user uses, confirm it runs
    your commit, and capture it at a phone width and a desktop width, in light
-   and dark when both exist. Test the user's browser. Check the screenshot
+   and dark when both exist. Test the user's browser. When the review uses
+   supplied captures, inspect those captures directly. Check the screenshot
    against the mishap list below.
 8. **Report against the list** from step 1, with the screenshots. Name any
    state you did not see.
