@@ -58,6 +58,21 @@ require_session() {
   tmux has-session -t "$1" 2>/dev/null || die "no fleet named '$1' (run: fleet.sh start $1)"
 }
 
+launch_dir() {
+  local dir="${1:-}" origin="$PWD" context
+  if [[ "$dir" != /* ]]; then
+    if [[ -n "${TMUX:-}" && -n "${TMUX_PANE:-}" ]]; then
+      context=$(tmux display-message -p -t "$TMUX_PANE" '#{pane_id} #{pane_current_path}') &&
+        [[ "$context" == "$TMUX_PANE /"* ]] ||
+        die "cannot resolve working directory for requesting pane '$TMUX_PANE'"
+      origin=${context#* }
+    fi
+    dir="$origin${dir:+/$dir}"
+  fi
+  [[ -d "$dir" ]] || die "working directory does not exist: $dir"
+  printf '%s\n' "$dir"
+}
+
 control_pane() {
   # Find the control pane by its @fleet_role tag (immune to window renaming);
   # fall back to the session's first pane.
@@ -123,9 +138,10 @@ cmd_start() {
     mkdir -p "$(rundir "$fleet")"
     echo "EXISTING=1"
   else
-    tmux new-session -d -s "$fleet" -n control
+    local dir ctrl
+    dir=$(launch_dir)
+    ctrl=$(tmux new-session -d -s "$fleet" -n control -c "$dir" -P -F '#{pane_id}')
     fleet_settings "$fleet"
-    local ctrl; ctrl=$(tmux list-panes -t "$fleet:control" -F '#{pane_id}' | head -1)
     tmux set -p -t "$ctrl" @fleet_role control
     mkdir -p "$(rundir "$fleet")"
   fi
@@ -166,7 +182,11 @@ cmd_adopt() {
 cmd_group() {
   local fleet="${1:?usage: group <fleet> <name>}" name="${2:?need window name}"
   require_session "$fleet"
-  local win; win=$(tmux new-window -t "$fleet" -n "$name" -P -F '#{window_id}')
+  local dir target win pane
+  dir=$(launch_dir)
+  target=$(tmux new-window -d -t "$fleet:" -n "$name" -c "$dir" -P -F '#{window_id} #{pane_id}')
+  IFS=' ' read -r win pane <<< "$target"
+  tmux set-option -p -t "$pane" @fleet_spawn_ready 1
   echo "WINDOW=$win"
 }
 
@@ -185,27 +205,28 @@ cmd_spawn() {
   require_session "$fleet"
   local bin; bin=$(resolve_tool "$tool")
   [[ -n "$name" ]] || name="$bin"
+  dir=$(launch_dir "$dir")
 
-  # Reuse a window's auto-created shell pane for its FIRST agent (tracked by a
-  # marker keyed on window id, so it is deterministic regardless of boot timing);
-  # split for every agent after that.
-  local win_id pane marker
-  win_id=$(tmux display-message -p -t "$fleet:$window" '#{window_id}')
-  marker="$(rundir "$fleet")/win${win_id//@/}.init"
-  if [[ ! -e "$marker" ]]; then
-    pane=$(tmux list-panes -t "$fleet:$window" -F '#{pane_id}' | head -1)
-    : >"$marker"
-  else
-    pane=$(tmux split-window -t "$fleet:$window" -P -F '#{pane_id}')
+  local target win_id pane reusable
+  # list-panes rejects a missing window. display-message may use another pane.
+  target=$(tmux list-panes -t "$fleet:$window" -F '#{window_id} #{pane_id}' | sed -n '1p') ||
+    die "cannot resolve window '$window' in fleet '$fleet'"
+  IFS=' ' read -r win_id pane <<< "$target"
+  [[ "$win_id" == @* && "$pane" == %* ]] || die "window '$window' has no pane"
+  # Only a shell created by group can be reused. Claim it once on the server
+  # so parallel launches cannot send input to the same pane.
+  reusable=$(tmux if-shell -F -t "$pane" '#{@fleet_spawn_ready}' \
+    "set-option -pu -t $pane @fleet_spawn_ready ; display-message -p -t $pane '#{pane_id}'")
+  if [[ "$reusable" != "$pane" ]]; then
+    pane=$(tmux split-window -d -t "$win_id" -c "$dir" -P -F '#{pane_id}')
   fi
-  tmux select-layout -t "$fleet:$window" tiled >/dev/null
+  tmux select-layout -t "$win_id" tiled >/dev/null
   # Tag the pane: this is how list/ping/state find agents, immune to renaming.
   tmux set -p -t "$pane" @fleet_role agent
   tmux set -p -t "$pane" @fleet_name "$name"
   tmux set -p -t "$pane" @fleet_tool "$bin"
 
-  local launch="$bin"
-  [[ -n "$dir" ]] && launch="cd $(printf %q "$dir") && $launch"
+  local launch="cd $(printf %q "$dir") && $(printf %q "$bin")"
   # clear, label, launch the CLI bare so its own permission prompts stay on.
   tmux send-keys -t "$pane" -l "$launch"
   tmux send-keys -t "$pane" Enter
