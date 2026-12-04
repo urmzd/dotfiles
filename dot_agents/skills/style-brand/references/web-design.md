@@ -147,9 +147,11 @@ Check these behaviors directly when the change affects them.
 - **Navigation.** Reload shareable URLs. Use Back and Forward to check that
   filters, tabs and scroll positions restore where applicable.
 - **Feedback.** Keep the action label while it loads. Check that a polite live
-  region announces background updates and that failures give a recovery path.
+  region announces status messages such as toasts and inline validation. Check
+  that failures give a recovery path.
 - **Forms.** Check labels, paste and autofill. Submit invalid data and check
-  that each error appears by its field and focus moves to the first error.
+  that field errors appear next to their fields. Check that focus moves to the
+  first invalid field.
 - **Layout and performance.** Check zoom, safe areas and long content. Use
   throttling when profiling loading, layout shifts or input delay.
 
