@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.42.1 (2026-12-04)
+
+### Bug Fixes
+
+- **catalog**: install the AI SDK skill from its new path in vercel/ai (#56) ([5ced575](https://github.com/urmzd/dotfiles/commit/5ced57568d511b93169fbe58492176250faccfb4))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.42.0...v0.42.1)
+
+
 ## 0.42.0 (2026-12-03)
 
 ### Features
