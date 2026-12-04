@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.44.0 (2026-12-04)
+
+### Features
+
+- **skills**: check docs claims against the code in sync-docs (#57) ([5b4fe1b](https://github.com/urmzd/dotfiles/commit/5b4fe1b30248f8958c8d920c2dac68dc36e50de2))
+
+### Misc
+
+- **skills**: ground interface reviews in design foundations (#50) ([b043200](https://github.com/urmzd/dotfiles/commit/b043200c75084859c0b3a2312a3684e535ace0f4))
+- **migrate-machine**: explain how to move the checkout to ~/.dotfiles (#49) ([1c689bd](https://github.com/urmzd/dotfiles/commit/1c689bddc85453dcc7c5d879b1f8d53a0b0507ec))
+- **style-brand**: add the standard for logos, icons, install and link previews (#55) ([4e40983](https://github.com/urmzd/dotfiles/commit/4e40983fe532d0c5e6edd983cc9e500f8743d4ce))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.43.0...v0.44.0)
+
+
 ## 0.43.0 (2026-12-04)
 
 ### Features
