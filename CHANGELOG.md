@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.43.0 (2026-12-04)
+
+### Features
+
+- **skills**: publish to crates.io, PyPI and npm with trusted publishing (#54) ([e8b786a](https://github.com/urmzd/dotfiles/commit/e8b786a0eb5f711ce2d40649bdffad316e6fe656))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.42.1...v0.43.0)
+
+
 ## 0.42.1 (2026-12-04)
 
 ### Bug Fixes
