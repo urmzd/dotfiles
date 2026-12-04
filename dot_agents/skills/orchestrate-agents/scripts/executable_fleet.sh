@@ -182,9 +182,11 @@ cmd_adopt() {
 cmd_group() {
   local fleet="${1:?usage: group <fleet> <name>}" name="${2:?need window name}"
   require_session "$fleet"
-  local dir win
+  local dir target win pane
   dir=$(launch_dir)
-  win=$(tmux new-window -d -t "$fleet:" -n "$name" -c "$dir" -P -F '#{window_id}')
+  target=$(tmux new-window -d -t "$fleet:" -n "$name" -c "$dir" -P -F '#{window_id} #{pane_id}')
+  IFS=' ' read -r win pane <<< "$target"
+  tmux set-option -p -t "$pane" @fleet_spawn_ready 1
   echo "WINDOW=$win"
 }
 
@@ -205,19 +207,17 @@ cmd_spawn() {
   [[ -n "$name" ]] || name="$bin"
   dir=$(launch_dir "$dir")
 
-  # Reuse a window's auto-created shell pane for its FIRST agent (tracked by a
-  # marker keyed on window id, so it is deterministic regardless of boot timing);
-  # split for every agent after that.
-  local target win_id pane marker
+  local target win_id pane reusable
   # list-panes rejects a missing window. display-message may use another pane.
   target=$(tmux list-panes -t "$fleet:$window" -F '#{window_id} #{pane_id}' | sed -n '1p') ||
     die "cannot resolve window '$window' in fleet '$fleet'"
   IFS=' ' read -r win_id pane <<< "$target"
   [[ "$win_id" == @* && "$pane" == %* ]] || die "window '$window' has no pane"
-  marker="$(rundir "$fleet")/win${win_id//@/}.init"
-  if [[ ! -e "$marker" ]]; then
-    : >"$marker"
-  else
+  # Only a shell created by group can be reused. Claim it once on the server
+  # so parallel launches cannot send input to the same pane.
+  reusable=$(tmux if-shell -F -t "$pane" '#{@fleet_spawn_ready}' \
+    "set-option -pu -t $pane @fleet_spawn_ready ; display-message -p -t $pane '#{pane_id}'")
+  if [[ "$reusable" != "$pane" ]]; then
     pane=$(tmux split-window -d -t "$win_id" -c "$dir" -P -F '#{pane_id}')
   fi
   tmux select-layout -t "$win_id" tiled >/dev/null
@@ -226,7 +226,7 @@ cmd_spawn() {
   tmux set -p -t "$pane" @fleet_name "$name"
   tmux set -p -t "$pane" @fleet_tool "$bin"
 
-  local launch="cd $(printf %q "$dir") && $bin"
+  local launch="cd $(printf %q "$dir") && $(printf %q "$bin")"
   # clear, label, launch the CLI bare so its own permission prompts stay on.
   tmux send-keys -t "$pane" -l "$launch"
   tmux send-keys -t "$pane" Enter

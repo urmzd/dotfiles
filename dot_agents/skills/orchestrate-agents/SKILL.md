@@ -92,8 +92,8 @@ for each CLI's launch, headless, auto-approve, and resume flags.
    `adopt` tags a running pane (no restart) so `list`/`state`/`ping` and
    guardians cover it; tool is auto-detected from the pane's foreground command
    (override with `--tool`). `spawn <fleet> <window> <tool>` where tool is
-   `auto|claude|codex|copilot|agy`; it reuses the window's first pane for the
-   first agent, splits for the rest.
+   `auto|claude|codex|copilot|agy`. The first agent in a new group uses its
+   reserved shell. Launches into adopted windows and later launches open a split.
 
 6. **Brief each agent.** Wait until the pane shows a ready input box
    (`"$fleet" capture <pane>` until the CLI has booted), then send the task:
