@@ -3,10 +3,12 @@ name: sync-docs
 description: >
   Audit and synchronize project documentation. Enforce clean prose, no em dashes,
   evidence-backed accuracy, current embedded examples, command drift checks,
-  and cross-reference consistency. Use after feature changes, refactors, stale
-  docs, README/AGENTS/llms.txt edits, or when the user asks to clean up docs.
-  Delegates file-specific structure to owning skills.
-allowed-tools: Read, Grep, Glob, Bash(git *), Bash(fsrc *), Bash(agentspec *), Bash(jq *), Edit, Write
+  claims checked against the code, and cross-reference consistency. Use after
+  feature changes, refactors, stale docs, README/AGENTS/llms.txt edits, when
+  the user asks to clean up docs, asks whether docs are stale or out of date,
+  or wants a weekly docs check. Delegates file-specific structure to owning
+  skills.
+allowed-tools: Read, Grep, Glob, Bash(git *), Bash(rg *), Bash(fsrc *), Bash(agentspec *), Bash(jq *), Bash(gh pr view *), Bash(gh repo view *), Bash(lsof *), Edit, Write
 user-invocable: true
 metadata:
   title: Documentation Sync
@@ -79,6 +81,26 @@ rg -l '<!--[[:space:]]*fsrc[[:space:]]+src=' . -g '*.md' -g '*.mdx' -g '*.txt' |
 
 **Deleted references.** Grep docs for names of files, modules, or commands that no longer exist in the tree.
 
+**Claims against code.** Most stale docs are a sentence that was true when it was written: a label, a limit, a flag, a "not yet". Check each concrete claim against its source of truth:
+
+| Claim in a doc | Check it against |
+|----------------|------------------|
+| A command or task target | The Makefile, justfile or `package.json` scripts |
+| A CLI subcommand or flag | The command's `-h` output, or its flag definitions |
+| A route, permission or error shape | The OpenAPI spec and the route registration |
+| A config key or env var | The config structs; `rg` the variable name in code |
+| A UI label a guide says to click | The UI's source strings and its route table |
+| A version or pin | `go.mod`, `package.json`, `.nvmrc`, the CI workflows |
+| A number: limit, default, timeout | The constant in code |
+| A list: tools, event types, enum values | The list the code or a test pins |
+| "Not yet", "planned", "after #N", "until X lands" | `gh pr view N --json state` or the code |
+| An old product or package name | The repo's rename allowlist, if it has one |
+
+- Run the examples. Start the program locally and run each documented command or request, then compare the output with the doc. Pick a free port first (`lsof -iTCP:<port> -sTCP:LISTEN`): a port in use can belong to another session's server.
+- Remove dated history from user docs: "Before #N this used...", "What has been checked" records, test logs. They describe the past, not what a reader can do. They belong in pull requests or the changelog.
+- Record each finding as `file:line | the doc says | the code says (file:line) | fix`.
+- For a large docs tree, split the sweep by area (for example guides and reference) across read-only subagents on `model: sonnet`, with the table above as the brief. Check a sample of their findings yourself before you edit.
+
 **Agent resource drift.** If the repo has `dot_agents/`, validate every skill and agent, then confirm local source resources are managed by agentspec:
 
 ```sh
@@ -120,19 +142,22 @@ Facts to cross-check when more than one doc mentions them: project name, tagline
 
 ### 5. Fix or flag
 
-- Fix drift that is unambiguous (fsrc refresh, stale command names, dead internal links)
+- Fix drift that is unambiguous (fsrc refresh, stale command names, dead internal links, a wrong label or number with code evidence)
 - Flag drift that needs judgment (architectural changes, new features without docs, description rewrites)
 - Report what was fixed and what needs human review
+- In a public repo, report the flagged list in the session or in a private place the user names. Never put it in a pull request body, an issue or a doc: it is a work list. Check with `gh repo view --json visibility`.
 
 ## CI Integration
 
 Repos that use `fsrc` should verify it in CI so drift is caught at PR time rather than by this skill. See `setup-ci` for the workflow pattern.
 
-## Scheduled Sync
+## Weekly Check
 
-When invoked on a schedule:
+Run the check once a week, on a schedule (a cloud scheduled task or `/loop`) or by hand:
 
-1. Run the audit loop above against whatever the repo contains
-2. Auto-fix mechanical drift (fsrc, dead internal links, command renames)
-3. Flag structural issues for the next human review
-4. Emit a short summary **what was fixed / what needs attention**
+1. **Scope it to what changed.** List code changed since the last check: `git log --since=<last check> --name-only --format= -- . ':!docs' ':!*.md'`. Use 7 days when there is no earlier check. Grep the docs for the commands, flags, routes, config keys, labels and constants those files define.
+2. **Run the audit loop** above on the docs that name them, with the claims table.
+3. **Run the gates**: the hygiene checker, the docs site build in strict mode (if the repo has one), and any test the repo has for docs (for example a rename allowlist test).
+4. **Fix only drift with evidence.** Each fix cites the code line that proves it.
+5. **Open one draft pull request** on a branch named `docs/drift-YYYY-MM-DD`. Open none when nothing drifted. Never merge it.
+6. **Report** what was fixed, with the pull request URL, and what needs judgment, under the public-repo rule in Fix or flag.
