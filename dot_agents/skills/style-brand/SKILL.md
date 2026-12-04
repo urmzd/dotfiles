@@ -37,6 +37,10 @@ The web design standard applies to every screen, product UI included. Do not
 read only the AI workspace reference for product UI. It adds to the standard
 and does not replace it.
 
+Apply the [web verification checklist](references/web-design.md#verification-before-calling-it-finished)
+whenever you build, change, or review a web interface, including when you use
+a named prompt.
+
 ## Prompts by name
 
 When the first word of the arguments is a prompt name from the [prompt

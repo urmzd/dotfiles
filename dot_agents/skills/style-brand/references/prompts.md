@@ -193,7 +193,8 @@ Review <pull request or branch> as a visual reviewer. You did not build it.
 2. Run the change, open each changed screen at phone and desktop, light and
    dark, and capture it. Compare with the before state at the same size.
 3. Check each item, the mishap list in style-brand, and the project's
-   decision log.
+   decision log. For web UI, apply the verification checklist in
+   references/web-design.md.
 4. Report blockers first, each with a capture path. Say what you could not
    see.
 ```
