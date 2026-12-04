@@ -306,7 +306,7 @@ Per-tool AI config is tracked and deployed by the dotfiles:
 | ---- | ------ | --------------- |
 | Claude Code | `dot_claude/` | Settings, custom statusline, project-scoped skills |
 | Codex | `dot_codex/` | Workspace-write "Auto" base (auto-run safe ops, guardian auto-reviewer vets escalations) + `writer`/`reviewer`/`plan`/`guardian` profile overlays and `/agent` subagents |
-| Antigravity CLI (agy) | `dot_gemini/` | Legacy Gemini CLI settings kept as agy first-run migration seed; agy config lives in `~/.gemini/antigravity-cli/` (authored in-app via `/config` and `/permissions`) |
+| Antigravity CLI (agy) | `dot_gemini/` | Legacy Gemini CLI settings kept as agy first-run migration seed; agy config lives in `~/.gemini/antigravity-cli/` (authored in-app via `/config` and `/permissions`). The dotfiles merge in the chrome-devtools MCP (`~/.gemini/config/mcp_config.json`) and its allow rules for local servers |
 | GitHub Copilot | `dot_copilot/` | `settings.json` with model, `xhigh` effort, theme |
 | OpenCode | `dot_config/opencode/` | Shared instructions; agentspec renders agents into `~/.config/opencode/agents/` with inherited models and provider-specific overrides |
 

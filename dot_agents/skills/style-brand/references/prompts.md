@@ -82,12 +82,16 @@ would help, make a throwaway mockup and give me the link.
 ```text
 Show me what <change> would look like before you change the product.
 
-1. Build a throwaway preview: a Storybook story, a static page or a mockup
-   on a local URL. Do not open a pull request and do not edit product code.
+1. Build a throwaway preview on a local URL: a Storybook story that renders
+   the real components. Use a static page only when no component can render
+   alone, and tell me. Do not open a pull request and do not edit product
+   code.
 2. Use the product's own components, palette and type.
 3. Give me two or three options side by side, each with one line on its
    trade-off and your pick.
-4. Open it and give me the link. Wait for my choice before building.
+4. Open it on my screen yourself, then give me its full path or URL. Open it
+   again after each change. Do not ask me to open or refresh it. Wait for my
+   choice before building.
 5. Add each option to the decision log as pending, with where it lives.
    Commit its source so a later session can rebuild it.
 ```

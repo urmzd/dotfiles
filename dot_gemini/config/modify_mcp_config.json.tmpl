@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+{% include "bash-modern.sh" %}
+# modify_ script for ~/.gemini/config/mcp_config.json, the MCP server list of
+# the Antigravity CLI (agy). agentspec registers MCP servers in the legacy
+# ~/.gemini/settings.json only, so agy started with no browser tool and fell
+# back to headless Chrome in its terminal sandbox: no loopback, and a viewport
+# that macOS keeps at 500 px or more. The chrome-devtools server fixes both.
+# agy writes this file itself (agy mcp add/remove), so merge: live servers
+# win, the managed baseline only fills in missing ones. The allow rules for
+# these tools live in ../antigravity-cli/modify_private_settings.json.tmpl.
+set -euo pipefail
+
+current="$(cat)"
+managed='{"mcpServers":{"chrome-devtools":{"command":"npx","args":["chrome-devtools-mcp@latest"],"disabled":false}}}'
+
+# First bootstrap: jq arrives via the Brewfile, after files apply. Seed an
+# empty target with the baseline; never touch a non-empty one without jq.
+if ! command -v jq >/dev/null 2>&1; then
+    if case "$current" in *[![:space:]]*) false ;; esac; then
+        printf '%s\n' "$managed"
+    else
+        printf '%s' "$current"
+    fi
+    exit 0
+fi
+
+if case "$current" in *[![:space:]]*) false ;; esac; then
+    current='{}'
+fi
+
+# A live file agy can't parse is already broken; leave it as-is.
+if ! jq -e . >/dev/null 2>&1 <<<"$current"; then
+    echo "modify_mcp_config.json: live ~/.gemini/config/mcp_config.json is not valid JSON; leaving it untouched" >&2
+    printf '%s' "$current"
+    exit 0
+fi
+
+jq -n --argjson managed "$managed" --argjson current "$current" '$managed * $current'
