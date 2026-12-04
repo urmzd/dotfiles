@@ -74,7 +74,7 @@ Machines set up before v0.41 move over automatically on `dotfiles update`. No ma
 
 - **Config:** `~/.config/chezmoi/chezmoi.toml` becomes `~/.config/dotfiles/config.toml`.
 - **State:** chezmoi's record of written files and of scripts that already ran is carried over, so setup hooks do not run again.
-- **Checkout:** an existing checkout at `~/.local/share/chezmoi` stays where it is. `dotfiles source-path` prints it.
+- **Checkout:** an existing checkout at `~/.local/share/chezmoi` stays where it is. `dotfiles source-path` prints it, and `ccd` follows it. To move it to `~/.dotfiles`, see [Move the checkout](dot_agents/skills/migrate-machine/SKILL.md#move-the-checkout-to-dotfiles-optional) in the `migrate-machine` skill.
 - **Left alone:** chezmoi's own files are never changed. Delete them (`~/.config/chezmoi` and the chezmoi binary) after `dotfiles doctor` is clean.
 - **Preview:** `dotfiles --dry-run plan` shows the move without saving anything.
 

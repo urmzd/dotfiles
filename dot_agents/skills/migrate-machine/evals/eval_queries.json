@@ -38,6 +38,11 @@
       "note": "Only after verification; the user deletes it."
     },
     {
+      "query": "ccd still goes to ~/.local/share/chezmoi, move my checkout to ~/.dotfiles",
+      "should_trigger": true,
+      "note": "Section 2, Move the checkout: the user runs mv, worktree repair, and the config edit."
+    },
+    {
       "query": "apply said ~/.zshrc was edited on this machine and kept, what now",
       "should_trigger": true,
       "note": "Failure table: diff, then move the edit or force with consent."
