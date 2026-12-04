@@ -6,10 +6,17 @@
 # fills missing keys. Baseline: auto mode with the terminal sandbox, which
 # auto mode requires. agy falls back to default mode where auto is unavailable
 # (business/GCP auth, unsupported hosts).
+#
+# permissions.allow is unioned, so managed rules reach machines that already
+# have their own. The rules let the chrome-devtools MCP (registered by
+# ../config/modify_mcp_config.json.tmpl) open local servers without a prompt.
+# The terminal sandbox blocks loopback for commands, so headless Chrome run
+# from the terminal gets net::ERR_ACCESS_DENIED on 127.0.0.1. Other hosts
+# still ask.
 set -euo pipefail
 
 current="$(cat)"
-managed='{"agentMode":"auto","enableTerminalSandbox":true}'
+managed='{"agentMode":"auto","enableTerminalSandbox":true,"permissions":{"allow":["mcp(chrome-devtools/*)","execute_url(127.0.0.1)","execute_url(localhost)"]}}'
 
 # First bootstrap: jq arrives via the Brewfile, after files apply. Seed an
 # empty target with the baseline; never touch a non-empty one without jq.
@@ -33,4 +40,8 @@ if ! jq -e . >/dev/null 2>&1 <<<"$current"; then
     exit 0
 fi
 
-jq -n --argjson managed "$managed" --argjson current "$current" '$managed * $current'
+jq -n --argjson managed "$managed" --argjson current "$current" '
+    ($managed * $current)
+    | .permissions.allow = (($current.permissions.allow // []) + ($managed.permissions.allow // [])
+        | reduce .[] as $rule ([]; if index([$rule]) then . else . + [$rule] end))
+'

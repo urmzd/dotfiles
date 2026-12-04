@@ -44,7 +44,7 @@ These paths are **source paths** inside the checkout (`dotfiles source-path` pri
 | `dot_config/` | `~/.config/` | Tool configs (Neovim, Ghostty, Tmux, direnv) |
 | `dot_zsh/` | `~/.zsh/` | Zsh functions and customizations |
 | `dot_codex/` | `~/.codex/` | Codex CLI config: workspace-write "Auto" base + `writer`/`reviewer`/`plan`/`guardian` profile overlays and matching `/agent` subagents in `dot_codex/agents/` |
-| `dot_gemini/` | `~/.gemini/` | Legacy Gemini CLI settings, kept as Antigravity CLI (agy) first-run migration seed; agy config lives in `~/.gemini/antigravity-cli/` (`settings.json` merged: auto mode + terminal sandbox baseline) |
+| `dot_gemini/` | `~/.gemini/` | Legacy Gemini CLI settings, kept as Antigravity CLI (agy) first-run migration seed; agy config lives in `~/.gemini/antigravity-cli/` (`settings.json` merged: auto mode + terminal sandbox baseline, plus allow rules for the chrome-devtools MCP on `127.0.0.1` and `localhost`); `config/mcp_config.json` merged: the chrome-devtools MCP, because agentspec writes MCP servers only to the legacy `settings.json` |
 | `dot_config/opencode/` | `~/.config/opencode/` | OpenCode instructions; native install, update, and status managed by dotfiles; portable agents rendered by agentspec |
 | `dot_copilot/` | `~/.copilot/` | GitHub Copilot CLI config (`settings.json`: model, effort, theme) |
 | `.dotfiles/` | (not deployed) | Engine files: `templates/` (partials such as `ui.sh` and `bash-modern.sh`), `ignore` (target paths to skip, a template), `remove` (target paths to delete), `engine.toml` (`format = 1`, the source-tree layout version) |
