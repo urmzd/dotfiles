@@ -47,7 +47,7 @@ Bootstrap a complete repository from zero to pushed.
 
 6. **Set metadata**: `gh repo edit --add-topic <topics> --description "<description>"` with relevant topics for the language/type.
 
-7. **Register for releases**: Add the repo to `managed_repos` in `urmzd/infra` `variables.tf`, and to `public_repos` when it is public. Merge that pull request before the first release, or the Release workflow fails at "Generate app token". See `setup-ci` for the steps and the check.
+7. **Register for releases**: Add the repo to `managed_repos` in `urmzd/infra` `variables.tf`, and to `public_repos` when it is public. Merge that pull request before the first release, or the Release workflow fails at "Generate app token". See `setup-ci` for the steps and the check. If the repo publishes a package, also do its first publish and trusted publisher (`sync-release`, "Registry auth").
 
 8. **Initial commit and push**:
    - `git add -A` (safe here since it's a brand new repo)

@@ -114,6 +114,7 @@ jobs:
     environment: release
     permissions:
       contents: write
+      id-token: write   # crates.io trusted publishing
     steps:
       - name: Generate app token
         id: app-token
@@ -128,10 +129,18 @@ jobs:
           fetch-depth: 0
           token: ${{ steps.app-token.outputs.token }}
 
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+
+      # Trades the job's OIDC token for a short-lived crates.io token.
+      - id: crates-io
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+
       - uses: urmzd/sr@v9
         id: sr
         with:
           github-token: ${{ steps.app-token.outputs.token }}
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates-io.outputs.token }}
 
     outputs:
       released: ${{ steps.sr.outputs.released }}
@@ -215,30 +224,11 @@ jobs:
             chmod +x "${BIN_NAME}-${{ matrix.target }}"
             gh release upload "$TAG" "${BIN_NAME}-${{ matrix.target }}" --clobber
           fi
-
-  # Uncomment for crates.io publishing:
-  # publish:
-  #   needs: release
-  #   if: needs.release.outputs.released == 'true'
-  #   runs-on: ubuntu-latest
-  #   permissions:
-  #     id-token: write
-  #     contents: read
-  #   steps:
-  #     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-  #       with:
-  #         ref: ${{ needs.release.outputs.tag }}
-  #     - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
-  #     - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-  #     - id: auth
-  #       uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
-  #     - name: Publish
-  #       env:
-  #         CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
-  #       run: cargo publish --allow-dirty
 ```
 
 The `release` environment and its `SR_RELEASER_PRIVATE_KEY` secret do not exist in a new repo. Register the repo in `urmzd/infra` first, or the job fails at "Generate app token". See `setup-ci`.
+
+The release job publishes to crates.io with trusted publishing, so no `CARGO_REGISTRY_TOKEN` secret is stored. A new crate must be published once by hand and then trust this workflow, or the job fails at the `crates-io` step. See `sync-release`, "Registry auth". A crate that is not published to crates.io drops the `crates-io` step, `id-token: write` and the `publish` block in `sr.yaml`.
 
 ### `sr.yaml`
 

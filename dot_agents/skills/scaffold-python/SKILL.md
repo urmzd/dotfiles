@@ -98,6 +98,9 @@ jobs:
     runs-on: ubuntu-latest
     # The sr-releaser key lives in this environment. Only main can use it.
     environment: release
+    permissions:
+      contents: write
+      # id-token: write   # uncomment for PyPI publishing (trusted publishing)
     steps:
       - name: Generate app token
         id: app-token
@@ -126,7 +129,7 @@ jobs:
 
 The `release` environment and its `SR_RELEASER_PRIVATE_KEY` secret do not exist in a new repo. Register the repo in `urmzd/infra` first, or the job fails at "Generate app token". See `setup-ci`.
 
-For PyPI publishing, use the `pypi` typed publisher in `sr.yaml` (below) and split into `sr prepare` → `uv build` → `sr release` jobs so wheels embed the bumped version. See `sync-release` for the multi-job pattern.
+For PyPI publishing, use the `pypi` typed publisher in `sr.yaml` (below) and split into `sr prepare` → `uv build` → `sr release` so wheels embed the bumped version. See `sync-release` for the multi-job pattern. Uncomment `id-token: write`: `uv publish` uses PyPI trusted publishing, so no `UV_PUBLISH_TOKEN` is stored. Add the pending publisher on pypi.org before the first release (`sync-release`, "Registry auth").
 
 ### `sr.yaml`
 
@@ -268,5 +271,5 @@ uv.lock
 - Python version comes from `pyproject.toml` `requires-python` field; `uv python install` resolves it
 - `astral-sh/setup-uv` handles caching automatically
 - `astral-sh/setup-uv` has published no major or minor tags since v8, so `@v10` does not resolve. It is pinned to a commit like every other action. See `setup-ci`, "Pinned Actions"
-- For PyPI publishing, `uv publish` uses trusted publishers (OIDC). Configure on pypi.org first
+- For PyPI publishing, `uv publish` uses trusted publishers (OIDC). Add a pending publisher on pypi.org first, bound to `release.yml` and the `release` environment. Never store `PYPI_TOKEN` or `UV_PUBLISH_TOKEN`
 - sr v9 rewrites the project's own entries in `uv.lock` (sources `editable`, `virtual`, `directory`) during the bump and stages it in the release commit. Do not list `uv.lock` in `stage_files` or add a post-release `uv lock` commit. Keep `uv.lock` beside `pyproject.toml` (or in a parent directory) so sr discovers it

@@ -164,11 +164,93 @@ packages:
 | Type | Command | Notes |
 |------|---------|-------|
 | `cargo` | `cargo publish` (per workspace member when `workspace: true`) | Reads `[workspace].members` |
-| `npm` | `npm publish` / `pnpm publish -r` / `yarn workspaces foreach` | Auto-detects tool by lockfile; set `access: public` for scoped packages |
+| `npm` | `npm publish` / `pnpm publish -r` / `yarn workspaces foreach` | Auto-detects tool by lockfile; set `access: public` for scoped packages. Private packages are skipped |
 | `pypi` | `uv publish` | `workspace: true` iterates `[tool.uv.workspace].members` |
 | `docker` | `docker buildx build --push` | Configure `image`, `platforms`, `dockerfile` |
 | `go` | No-op (Go modules publish via git tag) | sr already cuts the tag |
 | `custom` | Your `command`; optional `check` to skip when already published | Receives `SR_VERSION` / `SR_TAG` env |
+
+### Registry auth
+
+No registry token is stored: not as a GitHub secret, and not in 1Password for CI. The job that runs `sr release` trades a GitHub OIDC token for a short-lived upload token (trusted publishing). The only CI secret is `SR_RELEASER_PRIVATE_KEY`, which `urmzd/infra` writes into each repo's `release` environment (see `setup-ci`).
+
+```
+urmzd/infra (Terraform) ──▶ urmzd/<repo>: environment "release" (main only) + SR_RELEASER_PRIVATE_KEY
+
+release.yml, job with environment: release and id-token: write
+  ├─ sr-releaser token ──▶ commit, tag, GitHub release, binaries for install.sh
+  ├─ OIDC ───────────────▶ crates.io, PyPI, npm
+  └─ GITHUB_TOKEN ───────▶ ghcr.io/urmzd/<image>
+```
+
+| Registry | What the release job needs | Publisher |
+|---|---|---|
+| crates.io | A `rust-lang/crates-io-auth-action` step. Pass its `token` output to the sr step as `CARGO_REGISTRY_TOKEN`. | `cargo` |
+| PyPI | `astral-sh/setup-uv`, then `sr prepare`, `uv build`, `sr release`. `uv publish` does the exchange. | `pypi` |
+| npm | Node 24 (npm 11) and pnpm 11. Both do the exchange. Do not set `registry-url` or `NODE_AUTH_TOKEN`. | `npm` |
+| GHCR | `docker/login-action` with `GITHUB_TOKEN` and `packages: write` | `docker` |
+| Go | Nothing. The tag is the release. | `go` |
+
+Rules:
+
+- Publish from the `urmzd` account on every registry. Do not create a registry organization for a project.
+- Put the publish in the repo's own `release.yml`, in the job with `environment: release` and `id-token: write`. Do not move it into a reusable workflow in another repo: PyPI refuses that publisher.
+- Bind every trusted publisher to the same three values: repo `urmzd/<repo>`, workflow `release.yml`, environment `release`. A run from another branch, workflow or environment then gets no upload token. linear-gp is the one exception: its environment is `crates-io`.
+- Never add `CARGO_REGISTRY_TOKEN`, `NPM_TOKEN`, `PYPI_TOKEN` or `UV_PUBLISH_TOKEN` as a GitHub secret. npm and uv use a stored token instead of OIDC when one is set.
+- Give `id-token: write` to the publishing job only, never at workflow level. Every job with it can mint an upload token.
+- Keep caches out of the publishing job: no `Swatinem/rust-cache`, `actions/cache`, or `cache:` on `setup-node` and `setup-uv`. A poisoned cache runs code in the job that holds the upload token.
+- Pin every action in the publishing job to a commit SHA (`setup-ci`, "Pinned Actions"). A moved tag runs code in that job.
+
+#### First publish of a new name
+
+Each registry needs the trusted publisher once per package name. Do it before the first release that publishes the name, or the release job fails.
+
+**PyPI** (no token):
+
+1. Open <https://pypi.org/manage/account/publishing/> and add a pending publisher: the `name` from `pyproject.toml`, owner `urmzd`, the repo, `release.yml`, `release`.
+2. Merge to `main`. The first release creates the project.
+
+**crates.io** (the crate must exist before it can trust a workflow):
+
+1. On <https://crates.io/settings/tokens>, create a token with scope `publish-new`, the crate name as its crate scope, and a 1-day expiry.
+2. Store it with the clipboard, never as an argument: `op item create --vault Private --category "API Credential" --title crates-io-bootstrap credential="$(pbpaste)"`.
+3. From a clean checkout of `main`, publish once: `CARGO_REGISTRY_TOKEN=op://Private/crates-io-bootstrap/credential op run -- cargo publish -p <crate>`. Repeat for each new crate in a workspace, leaf crates first.
+4. On crates.io, open the crate, then Settings, then Trusted Publishing. Add GitHub: owner `urmzd`, the repo, `release.yml`, `release`.
+5. On the same page, turn on "Require trusted publishing for all new versions".
+6. Revoke the token on crates.io. Delete the item: `op item delete crates-io-bootstrap --vault Private`.
+
+**npm** (the package must exist before it can trust a workflow):
+
+1. Check that `repository.url` in `package.json` is exactly `https://github.com/urmzd/<repo>`. npm refuses the OIDC publish when it differs.
+2. Sign in with 2FA: `npm login`.
+3. From a clean checkout of `main`, in the package directory: `pnpm publish --access public` (`npm publish --access public` without pnpm).
+4. Trust the workflow: `npx -y npm@latest trust github <name> --repo urmzd/<repo> --file release.yml --env release --allow-publish --yes`. sr runs a direct publish, so `--allow-publish` is required. npm 11.12 and older do not have that flag.
+5. On npmjs.com, set the package's Publishing access to "Require two-factor authentication and disallow tokens". Trusted publishing still works.
+6. Sign out: `npm logout`.
+7. Merge the next release within 2 days. npm deletes a trusted publisher that has not published by then.
+
+#### Lifecycle
+
+| When | Do |
+|---|---|
+| A new package name | The first publish above. |
+| Every release | Nothing by hand. Read the registry's publish email; one you did not expect means a compromise. |
+| A package leaves the workspace | Keep "Require trusted publishing" (crates.io) or "disallow tokens" (npm) on. Remove its trusted publisher. |
+| A repo, `release.yml` or the `release` environment is renamed | Change every trusted publisher of that repo first, or publishing stops. |
+| A suspected compromise | Remove the trusted publisher. Yank (crates.io) or deprecate (npm, PyPI) the version. Rotate the sr-releaser key in `urmzd/infra`. |
+| Every quarter | Run the audit below. Fix every crate it flags. |
+
+Audit crates.io (prints crates that still accept a token, and the latest versions a token published):
+
+```sh
+UA='registry-audit (urmzd)'
+uid=$(curl -s -A "$UA" https://crates.io/api/v1/users/urmzd | jq .user.id)
+for c in $(curl -s -A "$UA" "https://crates.io/api/v1/crates?user_id=$uid&per_page=100" | jq -r '.crates[].name'); do
+  curl -s -A "$UA" "https://crates.io/api/v1/crates/$c" |
+    jq -r '"\(.crate.name)\t\(.versions[0].num)\ttrustpub_only=\(.crate.trustpub_only)\tlatest_by=\(if .versions[0].trustpub_data then "trusted publishing" else "token" end)"'
+  sleep 1
+done | grep -E 'trustpub_only=false|latest_by=token'
+```
 
 ### Pre-release validation
 
