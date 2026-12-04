@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.43.0 (2026-12-04)
+
+### Features
+
+- **skills**: publish to crates.io, PyPI and npm with trusted publishing (#54) ([e8b786a](https://github.com/urmzd/dotfiles/commit/e8b786a0eb5f711ce2d40649bdffad316e6fe656))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.42.1...v0.43.0)
+
+
+## 0.42.1 (2026-12-04)
+
+### Bug Fixes
+
+- **catalog**: install the AI SDK skill from its new path in vercel/ai (#56) ([5ced575](https://github.com/urmzd/dotfiles/commit/5ced57568d511b93169fbe58492176250faccfb4))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.42.0...v0.42.1)
+
+
+## 0.42.0 (2026-12-03)
+
+### Features
+
+- **skills**: add a product skill pack with shape-product (#53) ([309ce22](https://github.com/urmzd/dotfiles/commit/309ce224baef03e45329c0677c9d1538d2038b78))
+- **skills**: add a UI skill pack with practices and prompts (#52) ([c65a4b6](https://github.com/urmzd/dotfiles/commit/c65a4b6c47291cc4984cd4e028efe2aeaa780c24))
+
+### Misc
+
+- **agents**: default Claude Code to Opus 5.5 at xhigh and Codex to gpt-6.2-sol at high (#51) ([bc5e008](https://github.com/urmzd/dotfiles/commit/bc5e00810fd6ebc3a2623b06b98fb4e0e31a71cf))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.41.0...v0.42.0)
+
+
 ## 0.41.0 (2026-12-01)
 
 ### Features

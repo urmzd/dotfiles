@@ -71,8 +71,9 @@
 - [setup-ci](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/setup-ci/SKILL.md): CI/CD pipeline setup and workflow conventions
 - [setup-devenv](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/setup-devenv/SKILL.md): Per-language version manager + direnv pattern (portable)
 - [setup-devenv-with-dotfiles](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/setup-devenv-with-dotfiles/SKILL.md): Dotfiles helpers for pinned installers and tracked `.envrc` templates
+- [shape-product](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/shape-product/SKILL.md): Decide whether work is a product, a project or a platform and what surfaces it needs; naming, case references to learn from, and a product prompt library
 - [standardize-cli](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/standardize-cli/SKILL.md): Make a CLI meet the tool contract: standard verbs, bundled skill, `bootstrap`, MCP server, with an audit script
-- [style-brand](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/style-brand/SKILL.md): Design, refine or critique websites, product UI and brand identity: shared design standard, mishaps to check for, and the designers we study. Also terminal theme and teasr demo templates
+- [style-brand](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/style-brand/SKILL.md): Design, refine or critique websites, product UI, logos, motion and brand identity: shared design standard, UI work practices, a prompt library, mishaps to check for, and the designers we study. Also terminal theme and teasr demo templates
 - [sync-docs](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/sync-docs/SKILL.md): Audit and synchronize project documentation (canonical doc-drift skill)
 - [sync-ecosystem](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/sync-ecosystem/SKILL.md): Audit one repository against ecosystem conventions and emit a drift report (portable)
 - [sync-ecosystem-to-dotfiles](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/sync-ecosystem-to-dotfiles/SKILL.md): Apply a sync-ecosystem drift report back into the dotfiles checkout
