@@ -87,7 +87,8 @@ Show me what <change> would look like before you change the product.
 2. Use the product's own components, palette and type.
 3. Give me two or three options side by side, each with one line on its
    trade-off and your pick.
-4. Open it and give me the link. Wait for my choice before building.
+4. Open it on my screen yourself, then give me its full path or URL. Do not
+   ask me to open it. Wait for my choice before building.
 5. Add each option to the decision log as pending, with where it lives.
    Commit its source so a later session can rebuild it.
 ```

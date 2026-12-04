@@ -63,16 +63,21 @@ the product and opens a pull request.
 | The person says | Kind | You deliver |
 |---|---|---|
 | fix, remove, change, make it | **Act** | The change, running, with screenshots |
-| show me, open it, preview, what would it look like, storybook | **Show** | A throwaway preview they can open. No product change, no pull request |
+| show me, open it, preview, what would it look like, storybook | **Show** | A throwaway preview, already open on their screen. No product change, no pull request |
 | what do you think, should we, is this better, think it through | **Answer** | Your view and one recommendation. No code, no plan file |
 
 1. When a message mixes kinds, answer first, then show, then act.
 2. Ask a question only when a wrong guess is costly to undo. Otherwise state
    your guess in one line and carry on.
 3. Do not merge or deploy work the person just called not good enough.
+4. Open every Show yourself, for example with `open <path or URL>` on macOS.
+   Do not tell the person to open it. If a sandbox blocks the open, ask to
+   run it outside the sandbox.
+5. Write every path in full, from `/`. A path that starts at a hidden folder
+   name is read against the wrong folder.
 
-**Check.** No commit for an Answer. No plan file for an Act. A link or a
-local URL for every Show.
+**Check.** No commit for an Answer. No plan file for an Act. Every Show is
+open on the person's screen, with its full path or URL in the report.
 
 **References.** Dust on prototypes over mockups, in [who to
 study](who-to-study.md). [Storybook](https://storybook.js.org/docs) for
@@ -167,16 +172,26 @@ right.
 **Do this.**
 
 1. Open the same URL and port the person uses. Confirm that server runs your
-   commit, not an older build or another branch.
-2. Capture a phone width and a desktop width, in light and dark.
-3. Test the person's browser. If they use Safari, test Safari: Playwright's
+   commit, not an older build or another branch. For a public site, that is
+   the public URL, not a local copy of its build.
+2. Capture a phone width and a desktop width, in light and dark. Set the
+   phone width with viewport emulation: the chrome-devtools `emulate` tool,
+   a Playwright `viewport`, or CDP `Emulation.setDeviceMetricsOverride`. Do
+   not use Chrome's `--window-size`: on macOS the viewport stays at least 500
+   pixels wide and the image is cropped. Read `window.innerWidth` and confirm it
+   matches the width you asked for. An image of the right size can still
+   show a cropped wider layout.
+3. If a sandbox blocks the browser, for example `net::ERR_ACCESS_DENIED` on
+   `127.0.0.1`, ask to run the capture outside the sandbox. Do not drop the
+   page from the report.
+4. Test the person's browser. If they use Safari, test Safari: Playwright's
    WebKit is not Safari.
-4. For motion, record a short video or a strip of frames. One still does not
+5. For motion, record a short video or a strip of frames. One still does not
    prove an animation.
-5. Put your capture next to the person's screenshot and compare.
-6. Measure what you claim. "Centered" means you read the box positions in
+6. Put your capture next to the person's screenshot and compare.
+7. Measure what you claim. "Centered" means you read the box positions in
    the browser.
-7. Name every state you did not see.
+8. Name every state you did not see.
 
 **Check.** The report lists the capture paths and says what was not seen.
 
