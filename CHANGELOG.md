@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.45.0 (2026-12-04)
+
+### Features
+
+- **tmux**: anchor agent work to the requesting pane (#60) ([4e352ad](https://github.com/urmzd/dotfiles/commit/4e352ad7483d094d0e71662affaf1421f99452c5))
+
+### Misc
+
+- **style-brand**: add Vercel UI review checklist (#59) ([d19dab5](https://github.com/urmzd/dotfiles/commit/d19dab5e5028b73668c368054f38c44f1b5a33e5))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.44.1...v0.45.0)
+
+
 ## 0.44.1 (2026-12-04)
 
 ### Bug Fixes

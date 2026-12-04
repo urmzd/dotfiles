@@ -331,7 +331,7 @@ dependencies = [
 
 [[package]]
 name = "dotfiles-cli"
-version = "0.44.1"
+version = "0.45.0"
 dependencies = [
  "agentspec-update",
  "anyhow",
