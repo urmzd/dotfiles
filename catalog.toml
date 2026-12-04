@@ -595,7 +595,7 @@ id = "skills-vercel"
 name = "Vercel skills"
 description = "Vercel platform, AI SDK, AI Elements, and Streamdown skills"
 category = "skills"
-skills = ["vercel-labs/skills", "vercel/ai-elements", "vercel/ai@skills/use-ai-sdk", "vercel/streamdown"]
+skills = ["vercel-labs/skills", "vercel/ai-elements", "vercel/ai@skills/ai-sdk", "vercel/streamdown"]
 
 [[package]]
 id = "skills-gemini"
