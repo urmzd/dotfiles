@@ -67,7 +67,9 @@ through the order below.
    your commit, and capture it at a phone width and a desktop width, in light
    and dark when both exist. Test the user's browser. When the review uses
    supplied captures, inspect those captures directly. Check the screenshot
-   against the mishap list below.
+   against the mishap list below. For web UI, run the [web verification
+   checklist](references/web-design.md#verification-before-calling-it-finished)
+   on the changed flows.
 8. **Report against the list** from step 1, with the screenshots. Name any
    state you did not see.
 

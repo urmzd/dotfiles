@@ -137,6 +137,22 @@ affects. Use realistic data and a long label to test alignment and layout.
 Inspect the screenshots for reading order, shared edges, contrast, overflow,
 visible branding, and controls obscured by fixed bars. Check that fonts loaded.
 Exercise the primary flow, affected routes, keyboard focus and reduced motion.
+
+Review each changed flow against the applicable guidance from Interactions
+through Design in [Vercel's Web Interface Guidelines](https://vercel.com/design/guidelines#interactions).
+Check these behaviors directly when the change affects them.
+
+- **Input.** Use the keyboard through the full flow. Check visible focus and
+  measure hit areas of at least 24 × 24 CSS pixels, or 44 × 44 on mobile.
+- **Navigation.** Reload shareable URLs. Use Back and Forward to check that
+  filters, tabs and scroll positions restore where applicable.
+- **Feedback.** Keep the action label while it loads. Check that a polite live
+  region announces background updates and that failures give a recovery path.
+- **Forms.** Check labels, paste and autofill. Submit invalid data and check
+  that each error appears by its field and focus moves to the first error.
+- **Layout and performance.** Check zoom, safe areas and long content. Use
+  throttling when profiling loading, layout shifts or input delay.
+
 Run the project's normal checks. For each material finding, record the screen
 and state, what the person loses, and the smallest correction. If a state could
 not be observed, state the limit. Keep preview access explicit.
