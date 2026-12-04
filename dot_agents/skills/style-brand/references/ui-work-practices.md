@@ -71,9 +71,14 @@ the product and opens a pull request.
    your guess in one line and carry on.
 3. Do not merge or deploy work the person just called not good enough.
 4. Open every Show yourself, for example with `open <path or URL>` on macOS.
-   Do not tell the person to open it. If a sandbox blocks the open, ask to
-   run it outside the sandbox.
-5. Write every path in full, from `/`. A path that starts at a hidden folder
+   After each update, open it again so the person sees the new version. Do
+   not tell the person to open or refresh it. If a sandbox blocks the open,
+   ask to run it outside the sandbox.
+5. Build a Show from the product's real components, in a Storybook story
+   when the app can render them alone. A static page that redraws the
+   components drifts from the product. Use one only when no component can
+   render alone, and say so in the report.
+6. Write every path in full, from `/`. A path that starts at a hidden folder
    name is read against the wrong folder.
 
 **Check.** No commit for an Answer. No plan file for an Act. Every Show is
