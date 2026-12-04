@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.44.1 (2026-12-04)
+
+### Bug Fixes
+
+- open previews, capture true phone widths, give agy a browser (#58) ([bbf020c](https://github.com/urmzd/dotfiles/commit/bbf020ca0ccdc2c89c7b4eb474a6b31c33b672ef))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.44.0...v0.44.1)
+
+
 ## 0.44.0 (2026-12-04)
 
 ### Features
