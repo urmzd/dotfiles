@@ -409,6 +409,7 @@ agentspec sync --fast                          # Discover, adopt, link, and veri
 | repo-status | Scan a folder of git repos and report recent activity, branch divergence, and uncommitted state (renamed from `status`) |
 | sync-ecosystem | Audit one repository against ecosystem conventions and emit a drift report |
 | sync-ecosystem-to-dotfiles | Apply a sync-ecosystem drift report back into the dotfiles checkout |
+| tmux | Resolve pane and window numbers to stable IDs and start work in the requesting pane's directory |
 | trending | No-login digest of what is trending: GitHub trending and new repos, Hacker News, Lobsters, with the themes across them |
 | triage-dotfiles-env | Playbook of known dotfiles-stack failure modes (pipx shims, gpg signing, nix shellHook, P10k, nvim Lua APIs) with mandatory verification |
 | update-repo-meta | Update GitHub repo topics, description, homepage |

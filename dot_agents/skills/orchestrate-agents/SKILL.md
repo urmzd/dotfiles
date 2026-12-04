@@ -36,6 +36,11 @@ fleet="${CLAUDE_SKILL_DIR:-$HOME/.agents/skills}/orchestrate-agents/scripts/flee
 
 If `doctor` shows a CLI missing, it just drops out of the preference order.
 
+Use the `tmux` skill to resolve the requesting pane and any numbered targets.
+New sessions, windows, and agent panes start in the requesting pane's directory.
+A relative `--dir` starts from that directory. Outside tmux, use the command's
+working directory.
+
 ## Model
 
 - **Fleet** = one tmux session. One per orchestration run.
