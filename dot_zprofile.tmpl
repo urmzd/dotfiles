@@ -11,6 +11,12 @@ elif [ -d "/usr/local/bin" ]; then
     export PATH="/usr/local/bin:/usr/local/sbin:$PATH"
 fi
 
+# Use the local choose-tree crash backport while Homebrew provides tmux 3.8.
+if [[ -x "$HOME/.local/share/tmux/3.8-backport/bin/tmux" &&
+      ${commands[tmux]:A} == */Cellar/tmux/3.8/bin/tmux ]]; then
+    path=("$HOME/.local/share/tmux/3.8-backport/bin" $path)
+fi
+
 # Android SDK configuration
 if [ -d "$HOME/Library/Android/sdk" ]; then
     export ANDROID_HOME="$HOME/Library/Android/sdk"

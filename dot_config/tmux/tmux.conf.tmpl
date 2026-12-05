@@ -46,6 +46,10 @@ set-option -ga terminal-overrides ",*256col*:Tc"
 # clicks, so use cmd+shift+click in Ghostty. tmux 3.4+.
 set -as terminal-features ",*:hyperlinks"
 
+# Codex checks for full graphics passthrough when it starts in tmux.
+# Enable it only in the pane where you intend to run fullscreen Codex.
+bind-key -N 'Enable image previews for Codex in this pane' I set-option -p allow-passthrough all \; display-message 'Image previews enabled for the next Codex launch in this pane'
+
 # prefix + u: fuzzy-pick a URL from the pane's scrollback and open it
 {%- if is_macos %}
 bind-key u run-shell -b "tmux capture-pane -J -p -S -3000 | grep -oE 'https?://[^[:space:]\"<>]+' | sort -u | fzf-tmux -p 80%,40% --tac | xargs -I{} open {}"
