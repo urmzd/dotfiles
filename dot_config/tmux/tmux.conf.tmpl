@@ -48,7 +48,7 @@ set -as terminal-features ",*:hyperlinks"
 
 # Codex checks for full graphics passthrough when it starts in tmux.
 # Enable it only in the pane where you intend to run fullscreen Codex.
-bind-key -N 'Enable image previews for Codex in this pane' I set-option -p allow-passthrough all \; display-message 'Image previews enabled for the next Codex launch in this pane'
+bind-key -N 'Enable image previews for Codex in this pane' G set-option -p allow-passthrough all \; display-message 'Image previews enabled for the next Codex launch in this pane'
 
 # prefix + u: fuzzy-pick a URL from the pane's scrollback and open it
 {%- if is_macos %}
