@@ -1,5 +1,15 @@
 # Changelog
 
+<!-- sr:release 0.45.1 -->
+## 0.45.1 (2026-12-06)
+
+### Bug Fixes
+
+- **terminal**: restore Codex previews and tmux stability (#61) ([31b1383](https://github.com/urmzd/dotfiles/commit/31b1383c4b6f59c3fa55643842d701d5932439b0))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.45.0...v0.45.1)
+
+
 ## 0.45.0 (2026-12-04)
 
 ### Features
