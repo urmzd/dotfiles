@@ -155,6 +155,7 @@ Provide a concise reason identifying the action and its authorization or risk.
 # threads via /agent. max_depth=1 keeps fan-out flat (workers cannot
 # themselves spawn agents), matching Claude Code's Agent-tool model.
 [agents]
+enabled = true
 max_threads = 6
 max_depth = 1
 job_max_runtime_seconds = 1800
@@ -173,7 +174,7 @@ writable_roots = []
 # ---- Feature flags ---------------------------------------------------------
 [features]
 guardian_approval = true   # arms the approvals_reviewer / auto_review path
-multi_agent = true         # required for /agent and spawned subagent threads
+multi_agent_v2 = true      # use the supported subagent tools
 hooks = true               # SubagentStart / SubagentStop visibility
 memories = true            # opt-out; AGENTS.md is the source of truth
 js_repl = false            # node_repl MCP stays wired, but no in-session JS REPL
