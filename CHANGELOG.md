@@ -1,5 +1,15 @@
 # Changelog
 
+<!-- sr:release 0.45.2 -->
+## 0.45.2 (2026-12-07)
+
+### Bug Fixes
+
+- **zsh**: add native artifact and Codex image previews (#62) ([9a1b4a6](https://github.com/urmzd/dotfiles/commit/9a1b4a6838c9d69159c6f64a1903c8388b94751d))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.45.1...v0.45.2)
+
+
 <!-- sr:release 0.45.1 -->
 ## 0.45.1 (2026-12-06)
 
