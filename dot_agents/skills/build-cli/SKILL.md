@@ -500,4 +500,4 @@ Platform targets (Rust musl): `x86_64-unknown-linux-musl`, `aarch64-unknown-linu
 | `--format json\|human` | `sr/crates/sr-cli/src/main.rs`, `oag/crates/oag-cli/src/main.rs` |
 | install.sh | `sr/install.sh` |
 | Cobra root setup | inline 20-line example below |
-| Go self-update | `saige/internal/updater/updater.go` (after migration) |
+| Go self-update | [Humagen SDK updater](https://github.com/urmzd/humagen-sdk/blob/81c69793d4edd83e20d6d171d7ec3dbb7e617843/cmd/saige/update.go) |

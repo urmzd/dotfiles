@@ -151,7 +151,7 @@ how a full-bleed background works.
 
 | Product | Role | Noted |
 |---|---|---|
-| [Fireworks](https://fireworks.ai) | Where open models run for saige and Humagen; the list of open models to support | 2026-11-20 |
+| [Fireworks](https://fireworks.ai) | Where open models run for the Humagen SDK and workspace; the list of open models to support | 2026-11-20 |
 | Anthropic and OpenAI APIs | The reference shape for our own API: keep it close to a messages API | 2026-11-07 |
 | Large platforms (for example Vercel) | A learning case: see what they already make easy before building it, and put our effort where it teaches or adds something | 2026-11-07 |
 

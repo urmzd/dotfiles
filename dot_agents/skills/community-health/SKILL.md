@@ -39,7 +39,7 @@ Templates contain `{PLACEHOLDER}` tokens that must be replaced when copied into 
 | Placeholder | Source | Example |
 |-------------|--------|---------|
 | `{OWNER}` | GitHub owner (user or org) from the remote URL or `gh repo view --json owner` | `urmzd` |
-| `{REPO}` | Repo name on GitHub (without owner) | `sr`, `teasr`, `saige` |
+| `{REPO}` | Repo name on GitHub (without owner) | `sr`, `teasr`, `humagen-sdk` |
 | `{CURRENT_MAJOR}` | Current major version from the project manifest (Cargo.toml, pyproject.toml, package.json, etc.). Use `0` for pre-1.0 projects and adjust the supported-versions table accordingly. | `6`, `1`, `0` |
 | `{CHECK_COMMAND}` | The quality-gate command from the project's task runner | `just check`, `npm run ci`, `cargo test --workspace`, `go test ./...` |
 

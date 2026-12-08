@@ -7,7 +7,7 @@ description: >
   cost), and diff against the previous run with per-case regressions
   explained. Use when asked to "run the evals", re-run after a change, or
   score a new dataset in any repo with an eval harness. Do NOT use for the
-  GAP benchmark suite (use run-evals), SAIGE provider-boundary checks (use
+  GAP benchmark suite (use run-evals), Humagen SDK provider-boundary checks (use
   verify), or designing new eval sets (that is authoring work, not a run).
 allowed-tools: Read, Grep, Glob, Bash
 user-invocable: true
