@@ -37,12 +37,12 @@ binary (install.sh, update)
 
 | Language | Use | Reference |
 |----------|-----|-----------|
-| Go | `github.com/modelcontextprotocol/go-sdk` | `saige/cmd/saige-mcp/bridge.go` |
+| Go | `github.com/modelcontextprotocol/go-sdk` | [Humagen SDK MCP bridge](https://github.com/urmzd/humagen-sdk/blob/81c69793d4edd83e20d6d171d7ec3dbb7e617843/cmd/saige-mcp/bridge.go) |
 | Rust, stdio only, few tools | newline-delimited JSON-RPC on `serde_json` | `teasr/crates/teasr-cli/src/mcp.rs` |
 
 - A hand-written server handles `initialize`, `ping`, `tools/list`, `tools/call`. It ignores every notification. It answers an unknown method with `-32601` and bad JSON with `-32700` and `id: null`.
 - `initialize` echoes the client's `protocolVersion` when the server knows it. Otherwise it returns the newest version the server knows.
-- Add HTTP only when a remote caller needs it. Then require a bearer token and refuse a non-loopback address without TLS, as `saige-mcp` does.
+- Add HTTP only when a remote caller needs it. Then require a bearer token and refuse a non-loopback address without TLS, as the Humagen SDK MCP server does.
 
 ## Tools
 
