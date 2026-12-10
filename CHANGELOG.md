@@ -1,5 +1,19 @@
 # Changelog
 
+<!-- sr:release 0.45.3 -->
+## 0.45.3 (2026-12-10)
+
+### Bug Fixes
+
+- **nvim**: protect unsaved edits when closing file tabs (#64) ([f49c307](https://github.com/urmzd/dotfiles/commit/f49c307383382561c03c983ae49903b8db675b0f))
+
+### Misc
+
+- **skills**: update Humagen SDK references (#63) ([d9d1d0c](https://github.com/urmzd/dotfiles/commit/d9d1d0cf9064dd423be0eb537032b0b6714f9e80))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.45.2...v0.45.3)
+
+
 <!-- sr:release 0.45.2 -->
 ## 0.45.2 (2026-12-07)
 
