@@ -166,6 +166,14 @@ vim.keymap.set("n", "<S-Tab>", "<cmd>BufferLineCyclePrev<CR>", { desc = "Previou
 vim.keymap.set("n", "gtn", "<cmd>BufferLineCycleNext<CR>", { desc = "Go to next buffer" })
 vim.keymap.set("n", "gtp", "<cmd>BufferLineCyclePrev<CR>", { desc = "Go to previous buffer" })
 
+-- Cancelling :confirm bdelete raises E516. Keep the buffer open quietly.
+local function close_buffer(bufnr)
+	local ok, err = pcall(vim.cmd.bdelete, { args = { tostring(bufnr) }, mods = { confirm = true } })
+	if not ok and not tostring(err):find("E516:", 1, true) then
+		vim.notify(tostring(err), vim.log.levels.ERROR)
+	end
+end
+
 -- Additional buffer commands
 vim.keymap.set("n", "<leader>bp", "<cmd>BufferLinePick<CR>", { desc = "Pick buffer" })
 vim.keymap.set("n", "<leader>bc", "<cmd>bdelete<CR>", { desc = "Close buffer" })
@@ -481,8 +489,8 @@ require("lazy").setup({
 				mode = "buffers",
 				themable = true,
 				numbers = "none",
-				close_command = "bdelete! %d",
-				right_mouse_command = "bdelete! %d",
+				close_command = close_buffer,
+				right_mouse_command = close_buffer,
 				left_mouse_command = "buffer %d",
 				middle_mouse_command = nil,
 				indicator = {
