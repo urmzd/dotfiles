@@ -1,0 +1,25 @@
+[default]
+sso_session = urmzd
+sso_account_id = 746199276778
+sso_role_name = ReadOnly
+region = us-east-1
+output = json
+
+[sso-session urmzd]
+sso_start_url = https://d-9066670cf6.awsapps.com/start
+sso_region = us-east-1
+sso_registration_scopes = sso:account:access
+
+[profile readonly]
+sso_session = urmzd
+sso_account_id = 746199276778
+sso_role_name = ReadOnly
+region = us-east-1
+output = json
+
+[profile sso-admin]
+sso_session = urmzd
+sso_account_id = 746199276778
+sso_role_name = Admin
+region = us-east-1
+output = json
