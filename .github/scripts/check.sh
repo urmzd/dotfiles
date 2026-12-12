@@ -86,6 +86,15 @@ for machine in personal work; do
         render "$cfg" "$os" "${platform#*/}" "$out"
         echo "  ✓ rendered $(find "$out" -type f | wc -l | tr -d ' ') files"
 
+        for guide in PRODUCT.md DESIGN.md ARCHITECTURE.md; do
+            [ -s "$src/$guide" ] && grep -Fq "($guide)" "$src/AGENTS.md" ||
+                { echo "Missing or unlinked guide: $guide" >&2; exit 1; }
+            if [ -e "$out/home/$guide" ]; then
+                echo "Repository guide leaked into render: $guide" >&2
+                exit 1
+            fi
+        done
+
         count=0
         while IFS= read -r script; do
             "$shell" -n "$script"

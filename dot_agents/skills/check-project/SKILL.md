@@ -26,7 +26,10 @@ Every project must have these. Report FAIL if missing:
 | File | What to Check |
 |------|---------------|
 | `README.md` | Exists; has centered header block |
-| `AGENTS.md` | Exists |
+| `AGENTS.md` | Links all three root guides with working relative links and explains when to read each |
+| `PRODUCT.md` | Identifies a user, their job, a success condition and a boundary |
+| `DESIGN.md` | Describes the main interaction, failure and recovery for the actual interface |
+| `ARCHITECTURE.md` | Names owners, a data path, an invariant and a verification command or link |
 | `LICENSE` | Exists; contains "Apache" |
 | `CONTRIBUTING.md` | Exists |
 | `CODE_OF_CONDUCT.md` | Exists; Contributor Covenant 2.1 (see `community-health`) |
@@ -41,6 +44,9 @@ Every project must have these. Report FAIL if missing:
 | `skills/*/SKILL.md` | At least one skill exists |
 | `.github/workflows/ci.yml` | Exists (or `terraform.yml` for Terraform projects) |
 | `.github/workflows/release.yml` | Exists (or `terraform.yml` for Terraform projects) |
+
+Flag placeholders, contradictory guidance, broken evidence links and proposals presented as shipped behavior.
+Recommend the `configure-ai` project guidance workflow for missing context. Keep this audit read-only.
 
 ## Documentation Completeness
 
