@@ -1,5 +1,15 @@
 # Changelog
 
+<!-- sr:release 0.47.0 -->
+## 0.47.0 (2026-12-12)
+
+### Features
+
+- **aws**: manage AWS SSO config and add aws-login helper (#66) ([552d7d5](https://github.com/urmzd/dotfiles/commit/552d7d56e717164eb5076aa1ca9a59777f9a5207))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.46.0...v0.47.0)
+
+
 <!-- sr:release 0.46.0 -->
 ## 0.46.0 (2026-12-12)
 
