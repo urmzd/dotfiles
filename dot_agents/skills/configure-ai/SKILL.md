@@ -1,7 +1,7 @@
 ---
 name: configure-ai
-description: Authors AGENTS.md and defines the skills-vs-docs boundary for a repo. Configures AI coding tools (Claude Code, Codex, Antigravity CLI, Copilot) and the skills-as-docs philosophy. Use when creating or auditing AGENTS.md, setting up AI tooling for a project, or deciding what belongs in a skill versus docs/. Do NOT use for README structure -> use write-readme; for llms.txt generation -> use create-llms-txt; for Claude-specific skill features (invocation control, subagents, model overrides) -> use extend-oss-skills-to-claude.
-allowed-tools: Read, Grep, Glob
+description: Authors AGENTS.md, PRODUCT.md, DESIGN.md and ARCHITECTURE.md and defines the skills-vs-docs boundary for a repo. Configures AI coding tools (Claude Code, Codex, Antigravity CLI, Copilot) and the skills-as-docs philosophy. Use when creating or auditing AGENTS.md, setting up AI tooling for a project, or deciding what belongs in a skill versus docs/. Do NOT use for README structure -> use write-readme; for llms.txt generation -> use create-llms-txt; for Claude-specific skill features (invocation control, subagents, model overrides) -> use extend-oss-skills-to-claude.
+allowed-tools: Read, Grep, Glob, Edit, Write, Bash(git log *), Bash(agentspec session search *)
 metadata:
   title: AI Workflows
   category: ai
@@ -55,10 +55,13 @@ Claude Code is configured per-project via `CLAUDE.md` files at the repository ro
 
 Every repo MUST have `AGENTS.md` at root.
 
+Use [project guidance](references/project-guidance.md) to create or refresh the three companion files.
+Keep the instructions usable without installed skills or an AgentSpec account.
+
 ### Template Structure
 
 1. **Identity** project name, one-line description
-2. **Architecture** high-level component overview
+2. **Reading order** link PRODUCT.md for intent, DESIGN.md for behavior and ARCHITECTURE.md for implementation
 3. **Commands** build, test, lint, run
 4. **Code Style** language-specific conventions
 5. **Extension Guide** how to add features

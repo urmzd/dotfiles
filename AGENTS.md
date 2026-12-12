@@ -1,5 +1,9 @@
 [dotfiles] Dotfiles Management & Agent Skills Registry
 
+Read [PRODUCT.md](PRODUCT.md) for goals and boundaries.
+Use [DESIGN.md](DESIGN.md) for user-facing behavior and [ARCHITECTURE.md](ARCHITECTURE.md) for ownership and verification.
+Update the relevant file when a decision changes.
+
 ## Project Overview
 
 Cross-platform dotfiles applied by the `dotfiles` CLI (Rust, in `cli/`). Targets macOS (primary) with Nix/Homebrew for package management. Also serves as the source-of-truth for a portable agent skills catalog and a small set of subagents (architect, curator, debugger, guardian, ideator, strategist, technical-documentation-architect, writer). The catalog is **cross-project**: once installed via [`agentspec`](https://github.com/urmzd/agentspec), the same skills and subagents are available to any tool (claude-code, codex, gemini, copilot) from any project, not just this repo.

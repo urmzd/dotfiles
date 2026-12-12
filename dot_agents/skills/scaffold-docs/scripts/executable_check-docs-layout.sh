@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "${1:-.}"
 
-allowed_root="README.md CONTRIBUTING.md USAGE.md CODEOWNERS LICENSE LICENSE.md CODE_OF_CONDUCT.md SECURITY.md SUPPORT.md NOTICE LICENSING.md CHANGELOG.md AGENTS.md CLAUDE.md GEMINI.md llms.txt"
+allowed_root="README.md CONTRIBUTING.md USAGE.md CODEOWNERS LICENSE LICENSE.md CODE_OF_CONDUCT.md SECURITY.md SUPPORT.md NOTICE LICENSING.md CHANGELOG.md AGENTS.md PRODUCT.md DESIGN.md ARCHITECTURE.md CLAUDE.md GEMINI.md llms.txt"
 allowed_dirs="architecture adrs rfcs guides reference runbooks plans assets internal"
 found=0
 report() { echo "$1"; found=1; }

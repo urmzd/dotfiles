@@ -38,6 +38,7 @@ Only these files sit at the repo root. Everything else that is prose goes in `do
 | `NOTICE`, `LICENSING.md` | Legal files that `LICENSE` or package metadata names |
 | `CHANGELOG.md` | Written by the release tool (sr) |
 | `AGENTS.md`, `CLAUDE.md` | Read from root by AI tools (see `configure-ai`) |
+| `PRODUCT.md`, `DESIGN.md`, `ARCHITECTURE.md` | Project decisions linked from `AGENTS.md` (see `configure-ai`) |
 | `llms.txt` | Spec requires root (see `create-llms-txt`) |
 
 Also allowed outside `docs/`:
@@ -59,7 +60,8 @@ produces lives next to the code that produces it.
 | Images, screenshots, rendered diagrams embedded in docs | `docs/assets/`, with a diagram's source (`.d2`, `.mmd`) beside its render |
 | Demo captures | `showcase/` (owned by teasr) |
 
-Anything else at root moves: `ARCHITECTURE.md` to `docs/architecture/overview.md`,
+Keep the architecture summary at root. Link detailed explanations under `docs/architecture/`.
+Move other documents, including
 `ROADMAP.md` to `docs/plans/roadmap.md` (or GitHub Issues), `MIGRATION.md` or
 `UPGRADING.md` to `docs/guides/upgrading.md`, `INSTALL.md` into the README.
 

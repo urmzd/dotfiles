@@ -1,15 +1,15 @@
 ---
 name: scaffold-project
 description: >
-  Generates cross-language standard files (README, AGENTS.md, LICENSE,
+  Generates cross-language standard files (README, AGENTS.md, PRODUCT.md, DESIGN.md, ARCHITECTURE.md, LICENSE,
   CONTRIBUTING.md, SECURITY.md, sr.yaml, .envrc, llms.txt), documentation
   conventions, and project structure, then dispatches to language-specific
   scaffolds. Use first for cross-language standard files and structure, THEN load
   the matching scaffold-<lang> skill (scaffold-rust, scaffold-go, scaffold-python,
   scaffold-node, scaffold-terraform) for CI/CD, release pipelines, and tooling. Use
-  when creating or standardizing projects. Do NOT use alone for a single-language
-  project; co-load the matching scaffold-<lang> skill for its CI/CD and tooling.
-allowed-tools: Read, Grep, Glob, Edit, Write, Bash(git *)
+  when creating or standardizing projects. For guidance-only requests, use the project guidance workflow alone.
+  For language tooling, co-load the matching scaffold-<lang> skill.
+allowed-tools: Read, Grep, Glob, Edit, Write, Bash(git *), Bash(agentspec session search *)
 metadata:
   title: Project Scaffolding
   category: development
@@ -21,6 +21,12 @@ metadata:
 ## Development Philosophy
 
 Every project should be understandable by a junior developer. Self-documenting structure. Skills as documentation. Minimal setup friction.
+
+## Project guidance
+
+For new and existing projects, use the [project guidance workflow](../configure-ai/references/project-guidance.md).
+Use AgentSpec session search when relevant history exists. Write only the requested files.
+For a guidance-only request, skip language scaffolds, CI, licensing and unrelated repository setup.
 
 ## Language-Specific Scaffolds
 
@@ -34,7 +40,7 @@ After generating standard files, load the appropriate language skill for CI/CD, 
 | Node/TS | `scaffold-node` | pnpm, biome, tsc |
 | Terraform | `scaffold-terraform` | terraform, AWS OIDC |
 
-Always generate the standard files below first, then apply the language-specific scaffold.
+For a full scaffold, generate the standard files below before the language-specific scaffold.
 
 ## Standard Files (Every Project)
 
@@ -42,6 +48,9 @@ Always generate the standard files below first, then apply the language-specific
 |------|---------|
 | `README.md` | Human-facing documentation (see `write-readme`) |
 | `AGENTS.md` | AI-facing project context (see `configure-ai`) |
+| `PRODUCT.md` | People, jobs, success criteria and limits |
+| `DESIGN.md` | User journeys, interaction rules and recovery |
+| `ARCHITECTURE.md` | Ownership, data flow, constraints and checks |
 | `LICENSE` | Apache-2.0 (standard for all repos) |
 | `CONTRIBUTING.md` | How to contribute (see template below) |
 | `CODE_OF_CONDUCT.md` | Contributor Covenant 2.1 (see `community-health`) |
