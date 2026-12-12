@@ -1,5 +1,15 @@
 # Changelog
 
+<!-- sr:release 0.46.0 -->
+## 0.46.0 (2026-12-12)
+
+### Features
+
+- **skills**: scaffold project guidance from repository and AgentSpec evidence (#65) ([c7512df](https://github.com/urmzd/dotfiles/commit/c7512df544ee1f046772ac32ce1e96a9af39296c))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.45.3...v0.46.0)
+
+
 <!-- sr:release 0.45.3 -->
 ## 0.45.3 (2026-12-10)
 
