@@ -1,5 +1,15 @@
 # Changelog
 
+<!-- sr:release 0.48.0 -->
+## 0.48.0 (2026-12-13)
+
+### Features
+
+- **codex**: default to GPT-6.3 Astra (#68) ([d5f34aa](https://github.com/urmzd/dotfiles/commit/d5f34aa9c201d31b100d68e5ba6e7933a900eaaa))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.47.0...v0.48.0)
+
+
 <!-- sr:release 0.47.0 -->
 ## 0.47.0 (2026-12-12)
 
