@@ -265,8 +265,8 @@ def fetch_markdown(src: dict) -> list[dict]:
                 title = text_of(bold.group(1))
             else:
                 lines_ = [ln for ln in item if ln.strip()]
-                # Skip a tag line such as "Feature · Model: x · API: y" when text follows it.
-                if len(lines_) > 1 and " · " in lines_[0]:
+                # Skip a tag line such as "Update" or "Feature · Model: x" when text follows it.
+                if len(lines_) > 1 and (" · " in lines_[0] or len(text_of(lines_[0]).split()) <= 2):
                     lines_ = lines_[1:]
                 title = headline(lines_[0] if lines_ else text)
             out.append(entry(src, make_id(date.isoformat(), text_of(text)[:300]), date, title, src.get("home", ""), text))
