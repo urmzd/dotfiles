@@ -324,7 +324,7 @@ Related standards: [AGENTS.md](https://agents.md/) and [llms.txt](https://llmstx
 
 | Pack | Skills |
 | ---- | ------ |
-| (core, always) | commit, pr, land, work-status, trending, review-diff, merge-ready, diagnose-ci, diagnose-runtime, fix-and-retry, use-worktrees, write-code, test-code, clean-docs, sync-docs, scaffold-docs, audit-security, manage-secrets, sync-release, dotfiles, manage-machine, migrate-machine, manage-theme, triage-dotfiles-env, orchestrate-agents |
+| (core, always) | commit, pr, land, work-status, trending, track-changelogs, review-diff, merge-ready, diagnose-ci, diagnose-runtime, fix-and-retry, use-worktrees, write-code, test-code, clean-docs, sync-docs, scaffold-docs, audit-security, manage-secrets, sync-release, dotfiles, manage-machine, migrate-machine, manage-theme, triage-dotfiles-env, orchestrate-agents |
 | `skills-scaffold` | scaffold-project, scaffold-go/node/python/rust/terraform, repo-init, check-project, community-health, setup-ci, setup-devenv, choose-stack, build-cli, standardize-cli, write-readme, create-llms-txt, configure-ai, update-repo-meta |
 | `skills-review` | assess-quality, review-design, release-audit, repo-status, asd-ste100 |
 | `skills-agent-dev` | agent-design-doctrine, create-oss-skill, extend-oss-skills-to-claude, run-eval-harness |
@@ -410,6 +410,7 @@ agentspec sync --fast                          # Discover, adopt, link, and veri
 | sync-ecosystem | Audit one repository against ecosystem conventions and emit a drift report |
 | sync-ecosystem-to-dotfiles | Apply a sync-ecosystem drift report back into the dotfiles checkout |
 | tmux | Resolve pane and window numbers to stable IDs and start work in the requesting pane's directory |
+| track-changelogs | Release notes of the products we use and build on (Slack, Claude, Codex, OpenAI, Devin, Linear, Granola, GitHub and more), with a ledger of what was seen and a digest of what to act on |
 | trending | No-login digest of what is trending: GitHub trending and new repos, Hacker News, Lobsters, with the themes across them |
 | triage-dotfiles-env | Playbook of known dotfiles-stack failure modes (pipx shims, gpg signing, nix shellHook, P10k, nvim Lua APIs) with mandatory verification |
 | update-repo-meta | Update GitHub repo topics, description, homepage |
