@@ -1,5 +1,15 @@
 # Changelog
 
+<!-- sr:release 0.49.0 -->
+## 0.49.0 (2026-12-15)
+
+### Features
+
+- **codex**: move the reviewer and writer agents and profiles to GPT-6.3 Astra (#69) ([492289f](https://github.com/urmzd/dotfiles/commit/492289f485c55fb7e37eed7cfc21d86ff784e0a7))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.48.0...v0.49.0)
+
+
 <!-- sr:release 0.48.0 -->
 ## 0.48.0 (2026-12-13)
 
