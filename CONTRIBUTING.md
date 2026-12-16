@@ -50,12 +50,12 @@ Format: `type(scope): description`. Scope by tool/area (e.g., `feat(nvim):`, `fi
 
 ## Contributing Skills and Subagents
 
-Skills and subagents live in `dot_agents/skills/<name>/SKILL.md` and `dot_agents/agents/<name>.md` respectively. They are deployed to `~/.agents/skills/` and `~/.agents/agents/` on `dotfiles apply` and become available to every tool linked via [`agentspec`](https://github.com/urmzd/agentspec).
+Skills and subagents live in `dot_agents/skills/<name>/SKILL.md` and `dot_agents/agents/<name>.md` respectively. They are deployed to `~/.agents/skills/` and `~/.agents/agents/` on `dotfiles apply` and become available to every tool linked via [`anycontext`](https://github.com/urmzd/anycontext).
 
 **Scaffolding**
 
 ```bash
-agentspec manage create <name>     # Scaffold a new skill or subagent
+anycontext manage create <name>     # Scaffold a new skill or subagent
 ```
 
 **Frontmatter rules** (see [create-oss-skill](dot_agents/skills/create-oss-skill/SKILL.md) for the full spec):
@@ -67,14 +67,14 @@ agentspec manage create <name>     # Scaffold a new skill or subagent
 **Validation**
 
 ```bash
-agentspec manage validate dot_agents/skills/<name>/SKILL.md
-agentspec manage validate dot_agents/agents/<name>.md
+anycontext manage validate dot_agents/skills/<name>/SKILL.md
+anycontext manage validate dot_agents/agents/<name>.md
 ```
 
 **Testing**
 
 1. `dotfiles apply` to deploy
-2. `agentspec sync --fast` to link
+2. `anycontext sync --fast` to link
 3. Invoke from your tool of choice (for example, `/<name>` in Claude Code) and confirm the description triggers correctly
 4. For documentation changes, run `/clean-docs` or `dot_agents/skills/sync-docs/scripts/executable_check-doc-hygiene.sh .`
 
@@ -82,7 +82,7 @@ agentspec manage validate dot_agents/agents/<name>.md
 
 - No em dashes. Use bold indexing (**A**, **B**) or commas instead
 - Tables over prose for matrices
-- Cross-project: never hard-code paths into the checkout (find it with `dotfiles source-path`). Reference deployed locations (`~/.agents/skills/<name>/`) or `$AGENTSPEC_HOME`
+- Cross-project: never hard-code paths into the checkout (find it with `dotfiles source-path`). Reference deployed locations (`~/.agents/skills/<name>/`)
 
 ## Code Style
 

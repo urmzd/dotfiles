@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Check documentation hygiene for Markdown/TXT docs, skill metadata, and the
-# agentspec registry. Designed for repo-local use and for the sync-docs skill.
+# anycontext registry. Designed for repo-local use and for the sync-docs skill.
 
 set -euo pipefail
 
@@ -83,13 +83,13 @@ else
   echo "PASS: no fsrc markers found"
 fi
 
-section "agentspec validation"
-if [ -d dot_agents ] && have agentspec; then
+section "anycontext validation"
+if [ -d dot_agents ] && have anycontext; then
   validate_failures=0
   for path in dot_agents/skills/*/SKILL.md dot_agents/agents/*.md; do
     [ -e "$path" ] || continue
-    if ! agentspec manage validate "$path" >/dev/null; then
-      echo "FAIL: agentspec validation failed for $path"
+    if ! anycontext manage validate "$path" >/dev/null; then
+      echo "FAIL: anycontext validation failed for $path"
       validate_failures=$((validate_failures + 1))
     fi
   done
@@ -99,14 +99,14 @@ if [ -d dot_agents ] && have agentspec; then
     record_failure
   fi
 elif [ -d dot_agents ]; then
-  echo "FAIL: dot_agents exists but agentspec is not installed"
+  echo "FAIL: dot_agents exists but anycontext is not installed"
   record_failure
 else
   echo "SKIP: no dot_agents directory"
 fi
 
-section "agentspec registry"
-if [ -d dot_agents ] && have agentspec && have jq; then
+section "anycontext registry"
+if [ -d dot_agents ] && have anycontext && have jq; then
   {
     find dot_agents/skills -mindepth 2 -maxdepth 2 -name SKILL.md -print 2>/dev/null |
       sed 's#dot_agents/skills/##; s#/SKILL.md##; s#^#skill\t#'
@@ -114,40 +114,40 @@ if [ -d dot_agents ] && have agentspec && have jq; then
       sed 's#dot_agents/agents/##; s#.md$##; s#^#agent\t#'
   } | LC_ALL=C sort > "$tmpdir/source-resources.tsv"
 
-  agentspec --format json status > "$tmpdir/agentspec-status.json"
+  anycontext --format json status > "$tmpdir/anycontext-status.json"
   jq -r '.managed[] | select(.kind=="skill" or .kind=="agent") | "\(.kind)\t\(.name)"' \
-    "$tmpdir/agentspec-status.json" |
+    "$tmpdir/anycontext-status.json" |
     LC_ALL=C sort > "$tmpdir/managed-resources.tsv"
 
   comm -23 "$tmpdir/source-resources.tsv" "$tmpdir/managed-resources.tsv" > "$tmpdir/unmanaged-source.tsv"
   if [ -s "$tmpdir/unmanaged-source.tsv" ]; then
-    echo "FAIL: local source resources are deployed but not managed by agentspec"
+    echo "FAIL: local source resources are deployed but not managed by anycontext"
     cat "$tmpdir/unmanaged-source.tsv"
-    echo "Fix: agentspec manage add \"$(pwd)/dot_agents\" --all-tools"
-    echo "If existing shared-store resources are skipped, adopt each listed name with: agentspec manage add <name> --all-tools"
-    echo "Then run: agentspec sync --fast"
+    echo "Fix: anycontext manage add \"$(pwd)/dot_agents\" --all-tools"
+    echo "If existing shared-store resources are skipped, adopt each listed name with: anycontext manage add <name> --all-tools"
+    echo "Then run: anycontext sync --fast"
     record_failure
   else
     echo "PASS: all local source skills and agents are managed"
   fi
 
-  agentspec manage verify --format json > "$tmpdir/agentspec-verify.json" 2>/dev/null || true
+  anycontext manage verify --format json > "$tmpdir/anycontext-verify.json" 2>/dev/null || true
   jq -r --rawfile names "$tmpdir/source-resources.tsv" '
     ($names | split("\n") | map(split("\t")) | map(select(length == 2)) | map(.[1])) as $local |
     .[] | . as $issue | select($local | index($issue.name)) |
     "\($issue.kind)\t\($issue.name)\texpected=\($issue.expected)\tactual=\($issue.actual)"
-  ' "$tmpdir/agentspec-verify.json" > "$tmpdir/local-integrity-issues.tsv"
+  ' "$tmpdir/anycontext-verify.json" > "$tmpdir/local-integrity-issues.tsv"
 
   if [ -s "$tmpdir/local-integrity-issues.tsv" ]; then
-    echo "FAIL: local source resources have stale agentspec integrity hashes"
+    echo "FAIL: local source resources have stale anycontext integrity hashes"
     cat "$tmpdir/local-integrity-issues.tsv"
-    echo "Fix: cut -f2 $tmpdir/source-resources.tsv | xargs -n1 agentspec manage verify --accept --name"
+    echo "Fix: cut -f2 $tmpdir/source-resources.tsv | xargs -n1 anycontext manage verify --accept --name"
     record_failure
   else
-    echo "PASS: local source agentspec integrity hashes are current"
+    echo "PASS: local source anycontext integrity hashes are current"
   fi
 elif [ -d dot_agents ]; then
-  echo "SKIP: registry coverage needs agentspec and jq"
+  echo "SKIP: registry coverage needs anycontext and jq"
 else
   echo "SKIP: no dot_agents directory"
 fi

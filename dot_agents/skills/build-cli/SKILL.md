@@ -476,7 +476,7 @@ REPO="<owner>/<repo>"
 # ... (full template in sr/install.sh)
 ```
 
-Prefix naming: `SR_` → `TEASR_`, `AGENTSPEC_`, `OAG_`, `MNEMONIST_`, `LGP_`, `EMBED_SRC_`, etc.
+Prefix naming: `SR_` → `TEASR_`, `ANYCONTEXT_`, `OAG_`, `MNEMONIST_`, `LGP_`, `EMBED_SRC_`, etc.
 
 Platform targets (Rust musl): `x86_64-unknown-linux-musl`, `aarch64-unknown-linux-musl`, `x86_64-apple-darwin`, `aarch64-apple-darwin`.
 

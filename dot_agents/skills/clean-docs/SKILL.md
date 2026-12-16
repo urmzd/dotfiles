@@ -6,7 +6,7 @@ description: >
   resolved internal links, and user-focused guidance. Use when the user invokes
   /clean-docs, asks to clean docs, make docs up to date, improve README/AGENTS
   prose, remove AI-looking punctuation, or make docs easier for users to act on.
-allowed-tools: Read, Grep, Glob, Bash(git *), Bash(rg *), Bash(fsrc *), Bash(agentspec *), Bash(jq *), Edit, Write
+allowed-tools: Read, Grep, Glob, Bash(git *), Bash(rg *), Bash(fsrc *), Bash(anycontext *), Bash(jq *), Edit, Write
 user-invocable: true
 metadata:
   title: Clean Docs
@@ -44,7 +44,7 @@ Clean documentation so users can act on it quickly and agents can parse it relia
 
 3. **Verify claims before editing.** Check commands with `--help`, manifests, source files, tests, and existing configuration. Do not preserve claims that cannot be verified.
 4. **Edit in place.** Improve structure, wording, examples, and links. Keep the existing document's purpose and do not invent unsupported features.
-5. **Rerun the gate.** Fix failures until text hygiene, embedded examples, and agentspec validation pass.
+5. **Rerun the gate.** Fix failures until text hygiene, embedded examples, and anycontext validation pass.
 6. **Report changes.** Summarize files changed, facts verified, and any items that still need a human decision.
 
 ## Cleanup Rules
@@ -97,9 +97,9 @@ Troubleshooting: one or two common failures with fixes.
 - [ ] Internal links point to existing files or anchors.
 - [ ] Examples are runnable or clearly marked as illustrative.
 - [ ] README and AGENTS.md agree on project purpose and key commands.
-- [ ] Skill and agent files validate with `agentspec manage validate`.
-- [ ] New or changed local skills are managed with `agentspec manage add "$(pwd)/dot_agents" --all-tools`.
-- [ ] Local skill and agent hashes are accepted with `agentspec manage verify --accept --name <name>`.
+- [ ] Skill and agent files validate with `anycontext manage validate`.
+- [ ] New or changed local skills are managed with `anycontext manage add "$(pwd)/dot_agents" --all-tools`.
+- [ ] Local skill and agent hashes are accepted with `anycontext manage verify --accept --name <name>`.
 
 ## Gotchas
 

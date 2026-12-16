@@ -76,4 +76,4 @@ the script if a tool's wording drifts.
   `Unauthorized`, `rate limit`, `quota exceeded`, `usage limit`, `context length`.
 - **idle:** pane buffer unchanged for `FLEET_IDLE_SECS` (default 30s) and matching
   no prompt pattern. Often means done, or genuinely stuck. Verify with the
-  transcript via `agentspec session export <tool> --last`.
+  transcript via `anycontext session export <tool> --last`.

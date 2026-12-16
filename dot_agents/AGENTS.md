@@ -2,9 +2,9 @@
 
 ## Overview
 
-`~/.agents/` is the user-level resource registry managed by [agentspec](https://github.com/urmzd/agentspec). It separates **agents** (personas/subagents that define thinking style) from **skills** (capabilities that define what to do).
+`~/.agents/` is the user-level resource registry managed by [anycontext](https://github.com/urmzd/anycontext). It separates **agents** (personas/subagents that define thinking style) from **skills** (capabilities that define what to do).
 
-The registry is **cross-project**. Once deployed, agents and skills are usable from any project, by any tool (claude-code, codex, gemini, copilot), via `agentspec manage link <name> <tool>`. They are not specific to the dotfiles repo.
+The registry is **cross-project**. Once deployed, agents and skills are usable from any project, by any tool (claude-code, codex, gemini, copilot), via `anycontext manage link <name> <tool>`. They are not specific to the dotfiles repo.
 
 ## Structure
 
@@ -20,7 +20,7 @@ The registry is **cross-project**. Once deployed, agents and skills are usable f
 │   ├── strategist.md    # Multi-system orchestration
 │   ├── technical-documentation-architect.md  # Structured docs & architecture
 │   └── writer.md        # Technical documentation
-└── skills/              # Capabilities; agentspec links to tools
+└── skills/              # Capabilities; anycontext links to tools
 ```
 
 ## Agents vs Skills
@@ -30,16 +30,16 @@ The registry is **cross-project**. Once deployed, agents and skills are usable f
 | Format | `<name>.md` with agent frontmatter | `<name>/SKILL.md` with skill frontmatter |
 | Purpose | Define HOW to think and communicate | Define WHAT to do and WHEN |
 | Usage | Subagent types, persona activation | Tool invocation, domain knowledge |
-| Managed by | agentspec (source typically tracked in a dotfile manager) | agentspec |
+| Managed by | anycontext (source typically tracked in a dotfile manager) | anycontext |
 
 ## Commands
 
 ```bash
-agentspec manage list              # List all managed resources
-agentspec manage add <source>      # Add a skill or agent
-agentspec manage link <name> <tool> # Link resource to a tool (claude-code, codex, etc.)
-agentspec sync --fast              # Sync and discover resources
-agentspec status                   # Show managed vs unmanaged inventory
+anycontext manage list              # List all managed resources
+anycontext manage add <source>      # Add a skill or agent
+anycontext manage link <name> <tool> # Link resource to a tool (claude-code, codex, etc.)
+anycontext sync --fast              # Sync and discover resources
+anycontext status                   # Show managed vs unmanaged inventory
 ```
 
 ## Editing Agents and Skills
@@ -48,10 +48,10 @@ For users of this repo, the **source** for agents and skills lives in the dotfil
 
 ```bash
 dotfiles apply   # Deploy to ~/.agents/
-agentspec sync   # Re-discover, adopt, and link
+anycontext sync   # Re-discover, adopt, and link
 ```
 
-If you maintain agents/skills outside the dotfiles checkout (different dotfile manager, no manager at all, or another git repo), `~/.agents/` is still the canonical deployed location. Point your own sync mechanism at it, then run `agentspec sync`.
+If you maintain agents/skills outside the dotfiles checkout (different dotfile manager, no manager at all, or another git repo), `~/.agents/` is still the canonical deployed location. Point your own sync mechanism at it, then run `anycontext sync`.
 
 ## Using Agents in Other Projects
 
@@ -59,10 +59,10 @@ After `dotfiles apply` (or however you populate `~/.agents/`), the agents and sk
 
 ```bash
 # Inside ~/work/some-other-project
-agentspec manage link architect claude-code
-agentspec manage link guardian codex
-agentspec manage link orchestrate-agents claude-code
-agentspec sync --fast
+anycontext manage link architect claude-code
+anycontext manage link guardian codex
+anycontext manage link orchestrate-agents claude-code
+anycontext sync --fast
 ```
 
 This creates the tool-specific symlinks (e.g., `~/.claude/agents/architect.md`, `~/.codex/agents/guardian.md`) so the tool sees the resource. Nothing about this is dotfiles-repo-specific.
@@ -72,9 +72,9 @@ This creates the tool-specific symlinks (e.g., `~/.claude/agents/architect.md`, 
 After agents are deployed, link them to specific AI tools:
 
 ```bash
-agentspec manage link architect claude-code
-agentspec manage link debugger claude-code
-agentspec manage link guardian codex      # guardian also ships as a Codex profile
+anycontext manage link architect claude-code
+anycontext manage link debugger claude-code
+anycontext manage link guardian codex      # guardian also ships as a Codex profile
 ```
 
 This creates the appropriate symlinks (e.g., `~/.claude/agents/architect.md`).

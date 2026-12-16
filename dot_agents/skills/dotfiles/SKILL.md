@@ -1,7 +1,7 @@
 ---
 name: dotfiles
-description: "Conventions for the dotfiles source tree as applied by the `dotfiles` CLI: file naming, Jinja templates, hooks, modify scripts, ignore and remove lists, the edit loop, and syncing agent skills and subagents through agentspec. Use when modifying dotfiles, adding new managed files, writing templates or hooks, or checking a change before a pull request. Do NOT use for installing tools, running doctor, or updating a machine through the `dotfiles` CLI; use manage-machine. Do NOT use for moving a machine off chezmoi or carrying it across an update with preview and rollback; use migrate-machine."
-allowed-tools: Read, Grep, Glob, Bash(dotfiles *), Bash(agentspec *)
+description: "Conventions for the dotfiles source tree as applied by the `dotfiles` CLI: file naming, Jinja templates, hooks, modify scripts, ignore and remove lists, the edit loop, and syncing agent skills and subagents through anycontext. Use when modifying dotfiles, adding new managed files, writing templates or hooks, or checking a change before a pull request. Do NOT use for installing tools, running doctor, or updating a machine through the `dotfiles` CLI; use manage-machine. Do NOT use for moving a machine off chezmoi or carrying it across an update with preview and rollback; use migrate-machine."
+allowed-tools: Read, Grep, Glob, Bash(dotfiles *), Bash(anycontext *)
 ---
 
 # Dotfiles Source Conventions
@@ -83,19 +83,19 @@ cd cli && cargo fmt --all -- --check && cargo clippy --all-targets -- -D warning
 - **Agents** live in `dot_agents/agents/*.md` and define how to think.
 - **Skills** live in `dot_agents/skills/*/SKILL.md` and define what to do.
 - Both deploy to `~/.agents/`. Edit the checkout, not the deployed copies.
-- The `run_after_sync-agent-resources.sh.tmpl` hook adopts, verifies, and links them with `agentspec` on every apply.
+- The `run_after_sync-agent-resources.sh.tmpl` hook adopts, verifies, and links them with `anycontext` on every apply.
 
 ```sh
-agentspec manage validate dot_agents/skills/<name>/SKILL.md
-agentspec manage validate dot_agents/agents/<name>.md
-agentspec status
+anycontext manage validate dot_agents/skills/<name>/SKILL.md
+anycontext manage validate dot_agents/agents/<name>.md
+anycontext status
 ```
 
-After editing a skill or agent: run `dotfiles apply`, then `agentspec status`.
+After editing a skill or agent: run `dotfiles apply`, then `anycontext status`.
 
 ## Gotchas
 
 - Do not edit deployed copies under `~/.agents/skills/` or `~/.agents/agents/`; the next apply replaces them.
-- When a new skill exists in `dot_agents/skills/` but appears unmanaged, adopt it with `agentspec manage add <name> --all-tools`.
+- When a new skill exists in `dot_agents/skills/` but appears unmanaged, adopt it with `anycontext manage add <name> --all-tools`.
 - Use `private_` for sensitive configs. Do not manage SSH keys, API keys, or tokens.
 - On a fresh Mac, `#!/usr/bin/env bash` hooks run under `/bin/bash` 3.2 until Homebrew installs bash 5. Check rendered hooks with `/bin/bash -n`; 3.2 misparses a heredoc inside `$(...)`.
