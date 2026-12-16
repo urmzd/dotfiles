@@ -150,7 +150,7 @@ dotfiles tidy                    # Sort skill lists, format the CLI, remove junk
 | ai | Claude, ChatGPT (desktop apps), Warp Agent CLI (`warp`, runs in Ghostty), Hugging Face CLI (`hf`), Claude Platform CLI (`ant`), OpenAI CLI (`openai`) |
 | media | Spotify |
 | work | Atlassian CLI (`acli`), Teamwork Graph CLI (`twg`) |
-| stack | teasr (README screenshots and GIFs), oag (OpenAPI client codegen) |
+| stack | anyshot (README screenshots and GIFs), oag (OpenAPI client codegen) |
 | skills | Agent skill packs: scaffolding, review, agent authoring, UI and design, product, urmzd ecosystem, Vercel, Gemini, FastAPI, Better Auth, gh-stack |
 
 **Bundles** group packages so you pick a toolchain, not ten ids. Selecting a bundle selects all of its packages; drop any one afterwards in the package list.
@@ -162,13 +162,13 @@ dotfiles tidy                    # Sort skill lists, format the CLI, remove junk
 | `framework-skills` | skills-vercel, skills-gemini, skills-fastapi, skills-better-auth, skills-gh-stack | full |
 | `mobile` | android, cocoapods | none |
 | `languages` | zig, scala, mise | none |
-| `ecosystem` | teasr, oag, skills-ecosystem | none |
+| `ecosystem` | anyshot, oag, skills-ecosystem | none |
 
 **Always installed**, whatever the selection: the core Brewfile, `anycontext`, `sr`, the `dotfiles` CLI, every subagent, and the core skills (every skill in `dot_agents/skills/` that no skill pack lists).
 
 Entries install through Homebrew (formulae and casks), `npm -g` into fnm's default Node, or `uv tool install` for Python CLIs. Each machine's selection is the list of ids at `packages` in its machine config. Change it with `dotfiles package`: first a bundle list (space to toggle a whole bundle), then the search-as-you-type package list to refine. `dotfiles package add cloud` takes bundle ids too. [`Brewfile.tmpl`](Brewfile.tmpl) renders the selected entries on macOS; on Linux, [`run_onchange_after_install-catalog-linux.sh.tmpl`](run_onchange_after_install-catalog-linux.sh.tmpl) installs their `apt`/`dnf`/`pacman` names (entries without any are macOS-only). Packages that need sign-in (acli, twg) finish with `dotfiles package setup`, never during apply.
 
-On first init, `package_preset` seeds the selection: `minimal` = always-installed only (plus Obsidian), `standard` = + `cloud`, `dev-skills`, Nerd Fonts, `full` = + `framework-skills`, and `custom` opens the bundle multi-select. Heavy toolchains (`mobile`, Temporal, Zig, Scala, mise) and the apps beyond Obsidian are never preset; pick them explicitly. Machines set up before skill packs existed keep every skill pack plus teasr and oag, once, unasked (`skills_seeded`). `pkg_exclude` still drops individual core packages by name. To offer a new package, add a `[[package]]` entry to `catalog.toml` (and to a `[[bundle]]` if it belongs to one); no CLI release is needed. Every entry needs a `category`; for a GUI app use one from the table above and map each cask to its app bundle (`apps = { "<cask>" = "<App>.app" }`) so an app already in `/Applications` is skipped instead of failing the install.
+On first init, `package_preset` seeds the selection: `minimal` = always-installed only (plus Obsidian), `standard` = + `cloud`, `dev-skills`, Nerd Fonts, `full` = + `framework-skills`, and `custom` opens the bundle multi-select. Heavy toolchains (`mobile`, Temporal, Zig, Scala, mise) and the apps beyond Obsidian are never preset; pick them explicitly. Machines set up before skill packs existed keep every skill pack plus anyshot and oag, once, unasked (`skills_seeded`). `pkg_exclude` still drops individual core packages by name. To offer a new package, add a `[[package]]` entry to `catalog.toml` (and to a `[[bundle]]` if it belongs to one); no CLI release is needed. Every entry needs a `category`; for a GUI app use one from the table above and map each cask to its app bundle (`apps = { "<cask>" = "<App>.app" }`) so an app already in `/Applications` is skipped instead of failing the install.
 
 The Brewfile installer continues past individual package failures, retries the remainder once, and prints categorized next steps (tap, permission, unknown formula, network, conflict) rather than aborting the whole apply. A cask that conflicts with an app already on disk is reported, not retried.
 
@@ -328,7 +328,7 @@ Related standards: [AGENTS.md](https://agents.md/) and [llms.txt](https://llmstx
 | `skills-scaffold` | scaffold-project, scaffold-go/node/python/rust/terraform, repo-init, check-project, community-health, setup-ci, setup-devenv, choose-stack, build-cli, standardize-cli, write-readme, create-llms-txt, configure-ai, update-repo-meta |
 | `skills-review` | assess-quality, review-design, release-audit, repo-status, asd-ste100 |
 | `skills-agent-dev` | agent-design-doctrine, create-oss-skill, extend-oss-skills-to-claude, run-eval-harness |
-| `skills-ui` | style-brand (design standard, UI work practices, prompt library), [urmzd/urmzd.com](https://github.com/urmzd/urmzd.com) (visual-audit), [urmzd/teasr](https://github.com/urmzd/teasr) (teasr), [Nutlope/hallmark](https://github.com/Nutlope/hallmark) (hallmark) |
+| `skills-ui` | style-brand (design standard, UI work practices, prompt library), [urmzd/urmzd.com](https://github.com/urmzd/urmzd.com) (visual-audit), [urmzd/anyshot](https://github.com/urmzd/anyshot) (anyshot), [Nutlope/hallmark](https://github.com/Nutlope/hallmark) (hallmark) |
 | `skills-product` | shape-product (product or project split, surfaces, naming, case references, prompt library) |
 | `skills-ecosystem` | write-code-portfolio, sync-ecosystem, sync-ecosystem-to-dotfiles, setup-devenv-with-dotfiles, align-readmes |
 | `skills-vercel` | [vercel-labs/skills](https://github.com/vercel-labs/skills), [vercel/ai-elements](https://github.com/vercel/ai-elements), [vercel/streamdown](https://github.com/vercel/streamdown), [vercel/ai](https://github.com/vercel/ai) (ai-sdk) |
@@ -432,7 +432,7 @@ anycontext sync --fast                          # Discover, adopt, link, and ver
 | run-eval-harness | Run a project's eval suite end to end: launch, monitor, parse the report, diff against the previous run (forks to a sonnet subagent) |
 | scaffold-docs | Root-file allowlist, `docs/` layout (architecture, adrs, rfcs, guides, reference, runbooks, plans) and templates |
 | shape-product | Decide whether work is a product, a project or a platform and what surfaces it needs; naming, case references to learn from, and a product prompt library |
-| style-brand | Design, refine or critique websites, product UI, logos, motion and brand identity: shared design standard, UI work practices, a prompt library, mishaps to check for, and the designers we study. Also terminal theme and teasr demo templates |
+| style-brand | Design, refine or critique websites, product UI, logos, motion and brand identity: shared design standard, UI work practices, a prompt library, mishaps to check for, and the designers we study. Also terminal theme and anyshot demo templates |
 | sync-docs | Audit and synchronize project documentation (canonical doc-drift skill) |
 | write-readme | README structure and section order |
 

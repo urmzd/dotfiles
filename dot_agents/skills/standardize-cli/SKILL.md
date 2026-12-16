@@ -66,7 +66,7 @@ Every verb that prints data accepts `--format json` and then prints one JSON doc
 - Write `<tool>.toml` or `<tool>.yaml` in the working directory and print its path.
 - Refuse to overwrite an existing file. `--force` overwrites.
 - The file it writes must pass the tool's own validation with no edit.
-- Offer named templates with a positional argument and `--list`, as `sr init` and `teasr init` do. Test that the tool loads each template.
+- Offer named templates with a positional argument and `--list`, as `sr init` and `anyshot init` do. Test that the tool loads each template.
 - The default template must run on a fresh machine with nothing else installed.
 - Never ask a question when stdin is not a terminal.
 
@@ -90,7 +90,7 @@ Every verb that prints data accepts `--format json` and then prints one JSON doc
 - Print one line for each check, with the command that fixes a failed one.
 - Exit 1 when a required check fails. With `--format json`, print `{"checks": [{"id", "ok", "detail", "fix"}]}`.
 - Do not install anything. `doctor` reads; `bootstrap` and `init` write.
-- Reference: `teasr/crates/teasr-cli/src/doctor.rs`.
+- Reference: `anyshot/crates/anyshot-cli/src/doctor.rs`.
 
 ### `bootstrap`
 
@@ -107,7 +107,7 @@ Every verb that prints data accepts `--format json` and then prints one JSON doc
 - A different skill with the same name is kept: anycontext's rule is that the first one installed wins. Report that it was kept. `--force` runs `anycontext manage remove <tool>` first.
 - `bootstrap` is idempotent and takes `--force` and `--dry-run`. With `--format json` it prints each command it ran and whether it passed.
 
-Reference: `teasr/crates/teasr-cli/src/bootstrap.rs`.
+Reference: `anyshot/crates/anyshot-cli/src/bootstrap.rs`.
 
 ## The bundled skill
 

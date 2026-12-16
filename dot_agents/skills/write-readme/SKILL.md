@@ -97,10 +97,10 @@ When in doubt, describe the hero in one sentence. If the sentence has a verb tha
 - **Say what is real.** The caption names where it was recorded and what was edited, for example "Real models on a local preview. Idle pauses shortened."
 - **Keep it short.** 15 to 30 seconds, 1200 px wide, 12 fps, under 5 MB, looping. Open on a readable starting state and hold the result for about 4 seconds at the end.
 - **Shorten idle time only.** Cap gaps where nothing changes (about 1 second). Do not speed up the action itself.
-- **Script it in the repo.** The capture is a committed script behind a `make` target (or `teasr.toml` for terminal demos), so anyone can record it again. Re-record it in the same change as a redesign. A demo of an old UI misleads more than no demo.
+- **Script it in the repo.** The capture is a committed script behind a `make` target (or `anyshot.toml` for terminal demos), so anyone can record it again. Re-record it in the same change as a redesign. A demo of an old UI misleads more than no demo.
 - **Alt text says what happens**, not "Demo".
 
-For web apps, teasr's web scenes emit a frame only at each `snapshot`, which turns streaming into a slideshow. Drive the browser with Playwright, record a CDP screencast (`Page.startScreencast`) with the frame timestamps, and encode with ffmpeg. Set `Emulation.setDeviceMetricsOverride` on the screencast's own CDP session: the screencast ignores Playwright's viewport and otherwise records the bare window at 1x. Then check the frame size.
+For web apps, anyshot's web scenes emit a frame only at each `snapshot`, which turns streaming into a slideshow. Drive the browser with Playwright, record a CDP screencast (`Page.startScreencast`) with the frame timestamps, and encode with ffmpeg. Set `Emulation.setDeviceMetricsOverride` on the screencast's own CDP session: the screencast ignores Playwright's viewport and otherwise records the bare window at 1x. Then check the frame size.
 
 ```sh
 # GIF from the recorded MP4: shared palette, small and sharp

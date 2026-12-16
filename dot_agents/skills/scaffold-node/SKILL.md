@@ -240,7 +240,7 @@ then delete the old lockfile when converting an npm project.
     "fmt": "biome check --write",
     "typecheck": "tsc --noEmit",
     "check": "pnpm run fmt && pnpm run lint && pnpm run typecheck && pnpm test",
-    "record": "teasr showme",
+    "record": "anyshot showme",
     "dev": "tsc --watch"
   }
 }

@@ -65,8 +65,8 @@ For a full scaffold, generate the standard files below before the language-speci
 | `.ai-memory/` | Tool-agnostic AI memory (see `memory` skill) |
 | `.github/workflows/ci.yml` | Quality gate |
 | `.github/workflows/release.yml` | Automated releases |
-| `teasr.toml` | Demo recording config (optional -- add for CLIs/visual output; see `style-brand`) |
-| `showcase/` | Demo assets: demo.gif, demo.png, feature captures (optional -- add with teasr.toml) |
+| `anyshot.toml` | Demo recording config (optional -- add for CLIs/visual output; see `style-brand`) |
+| `showcase/` | Demo assets: demo.gif, demo.png, feature captures (optional -- add with anyshot.toml) |
 | `examples/` | Runnable example code (optional -- add for libraries/SDKs/configurable tools) |
 | `spec/` | API specifications (optional -- add when project exposes/consumes a formal API) |
 
@@ -94,7 +94,7 @@ lint    . static analysis
 fmt     . format code
 check   . fmt + lint + test (quality gate)
 run     . execute the project
-record  . capture demo assets with teasr (when teasr.toml exists)
+record  . capture demo assets with anyshot (when anyshot.toml exists)
 ```
 
 ## Examples Convention
@@ -127,16 +127,16 @@ Projects with a CLI or visual output include demo assets for the README.
 
 | File | Purpose |
 |------|---------|
-| `teasr.toml` | Demo recording config (see `style-brand` for template and theme) |
+| `anyshot.toml` | Demo recording config (see `style-brand` for template and theme) |
 | `showcase/demo.gif` | Hero demo animation (referenced in README at 80% width) |
 | `showcase/demo.png` | Hero demo screenshot (fallback if no GIF) |
 | `showcase/<feature>.png` | Feature-specific captures |
 
-The `record` task invokes `teasr showme` which reads `teasr.toml` and outputs to `showcase/`. For projects recording their own CLI, build first:
+The `record` task invokes `anyshot showme` which reads `anyshot.toml` and outputs to `showcase/`. For projects recording their own CLI, build first:
 
 ```make
 record: build
-    teasr showme
+    anyshot showme
 ```
 
 ## Spec Convention
