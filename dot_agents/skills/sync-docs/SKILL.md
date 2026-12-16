@@ -8,7 +8,7 @@ description: >
   the user asks to clean up docs, asks whether docs are stale or out of date,
   or wants a weekly docs check. Delegates file-specific structure to owning
   skills.
-allowed-tools: Read, Grep, Glob, Bash(git *), Bash(rg *), Bash(fsrc *), Bash(agentspec *), Bash(jq *), Bash(gh pr view *), Bash(gh repo view *), Bash(lsof *), Edit, Write
+allowed-tools: Read, Grep, Glob, Bash(git *), Bash(rg *), Bash(fsrc *), Bash(anycontext *), Bash(jq *), Bash(gh pr view *), Bash(gh repo view *), Bash(lsof *), Edit, Write
 user-invocable: true
 metadata:
   title: Documentation Sync
@@ -101,23 +101,23 @@ rg -l '<!--[[:space:]]*fsrc[[:space:]]+src=' . -g '*.md' -g '*.mdx' -g '*.txt' |
 - Record each finding as `file:line | the doc says | the code says (file:line) | fix`.
 - For a large docs tree, split the sweep by area (for example guides and reference) across read-only subagents on `model: sonnet`, with the table above as the brief. Check a sample of their findings yourself before you edit.
 
-**Agent resource drift.** If the repo has `dot_agents/`, validate every skill and agent, then confirm local source resources are managed by agentspec:
+**Agent resource drift.** If the repo has `dot_agents/`, validate every skill and agent, then confirm local source resources are managed by anycontext:
 
 ```sh
 for file_path in dot_agents/skills/*/SKILL.md dot_agents/agents/*.md; do
-  agentspec manage validate "$file_path"
+  anycontext manage validate "$file_path"
 done
-agentspec manage add "$(pwd)/dot_agents" --all-tools
-agentspec status
+anycontext manage add "$(pwd)/dot_agents" --all-tools
+anycontext status
 # If local shared-store resources are still unmanaged, adopt them by name:
-# agentspec manage add <name> --all-tools
+# anycontext manage add <name> --all-tools
 for name in $(find dot_agents/skills -mindepth 2 -maxdepth 2 -name SKILL.md | sed 's#dot_agents/skills/##; s#/SKILL.md##'); do
-  agentspec manage verify --accept --name "$name"
+  anycontext manage verify --accept --name "$name"
 done
 for name in $(find dot_agents/agents -maxdepth 1 -name '*.md' | sed 's#dot_agents/agents/##; s#.md$##'); do
-  agentspec manage verify --accept --name "$name"
+  anycontext manage verify --accept --name "$name"
 done
-agentspec sync --fast
+anycontext sync --fast
 ```
 
 ### 3. Delegate specifics

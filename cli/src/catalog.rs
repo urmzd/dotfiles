@@ -141,7 +141,7 @@ pub struct Package {
     #[serde(default)]
     pub machines: Vec<String>,
     /// Agent skills: a bare name is a dotfiles skill (dot_agents/skills), an
-    /// `owner/repo[@path]` an agentspec source.
+    /// `owner/repo[@path]` an anycontext source.
     #[serde(default)]
     pub skills: Vec<String>,
     /// Work pack only: installs on every machine using the pack, selected or not.

@@ -124,7 +124,7 @@ After editing any canonical skill (dotfiles users only):
 
 ```sh
 dotfiles apply
-agentspec sync --fast
+anycontext sync --fast
 ```
 
 ## Gotchas

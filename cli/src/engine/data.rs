@@ -152,7 +152,7 @@ fn catalog(paths: &Paths, packs: &[Pack]) -> Result<(Vec<Value>, Vec<Value>)> {
 ///   hidden:  dotfiles skills (bare names, dot_agents/skills) of packs not
 ///            selected; the ignore list skips them and the
 ///            sync-agent-resources hook unlinks any left behind.
-///   sources: agentspec sources (owner/repo[@path]) of selected packs.
+///   sources: anycontext sources (owner/repo[@path]) of selected packs.
 ///   packs:   ids of the selected skill packs.
 /// Bare names count only from catalog.toml: a pack cannot hide them.
 fn skills(own: &[Value], all: &[Value], selected: &[String], seeded: bool) -> Value {

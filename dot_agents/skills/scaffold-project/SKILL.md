@@ -9,7 +9,7 @@ description: >
   scaffold-node, scaffold-terraform) for CI/CD, release pipelines, and tooling. Use
   when creating or standardizing projects. For guidance-only requests, use the project guidance workflow alone.
   For language tooling, co-load the matching scaffold-<lang> skill.
-allowed-tools: Read, Grep, Glob, Edit, Write, Bash(git *), Bash(agentspec session search *)
+allowed-tools: Read, Grep, Glob, Edit, Write, Bash(git *), Bash(anycontext session search *)
 metadata:
   title: Project Scaffolding
   category: development
@@ -25,7 +25,7 @@ Every project should be understandable by a junior developer. Self-documenting s
 ## Project guidance
 
 For new and existing projects, use the [project guidance workflow](../configure-ai/references/project-guidance.md).
-Use AgentSpec session search when relevant history exists. Write only the requested files.
+Use anycontext session search when relevant history exists. Write only the requested files.
 For a guidance-only request, skip language scaffolds, CI, licensing and unrelated repository setup.
 
 ## Language-Specific Scaffolds

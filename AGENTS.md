@@ -6,7 +6,7 @@ Update the relevant file when a decision changes.
 
 ## Project Overview
 
-Cross-platform dotfiles applied by the `dotfiles` CLI (Rust, in `cli/`). Targets macOS (primary) with Nix/Homebrew for package management. Also serves as the source-of-truth for a portable agent skills catalog and a small set of subagents (architect, curator, debugger, guardian, ideator, strategist, technical-documentation-architect, writer). The catalog is **cross-project**: once installed via [`agentspec`](https://github.com/urmzd/agentspec), the same skills and subagents are available to any tool (claude-code, codex, gemini, copilot) from any project, not just this repo.
+Cross-platform dotfiles applied by the `dotfiles` CLI (Rust, in `cli/`). Targets macOS (primary) with Nix/Homebrew for package management. Also serves as the source-of-truth for a portable agent skills catalog and a small set of subagents (architect, curator, debugger, guardian, ideator, strategist, technical-documentation-architect, writer). The catalog is **cross-project**: once installed via [`anycontext`](https://github.com/urmzd/anycontext), the same skills and subagents are available to any tool (claude-code, codex, gemini, copilot) from any project, not just this repo.
 
 ## Build & Apply
 
@@ -48,8 +48,8 @@ These paths are **source paths** inside the checkout (`dotfiles source-path` pri
 | `dot_config/` | `~/.config/` | Tool configs (Neovim, Ghostty, Tmux, direnv) |
 | `dot_zsh/` | `~/.zsh/` | Zsh functions and customizations |
 | `dot_codex/` | `~/.codex/` | Codex CLI config: workspace-write "Auto" base + `writer`/`reviewer`/`plan`/`guardian` profile overlays and matching `/agent` subagents in `dot_codex/agents/` |
-| `dot_gemini/` | `~/.gemini/` | Legacy Gemini CLI settings, kept as Antigravity CLI (agy) first-run migration seed; agy config lives in `~/.gemini/antigravity-cli/` (`settings.json` merged: auto mode + terminal sandbox baseline, plus allow rules for the chrome-devtools MCP on `127.0.0.1` and `localhost`); `config/mcp_config.json` merged: the chrome-devtools MCP, because agentspec writes MCP servers only to the legacy `settings.json` |
-| `dot_config/opencode/` | `~/.config/opencode/` | OpenCode instructions; native install, update, and status managed by dotfiles; portable agents rendered by agentspec |
+| `dot_gemini/` | `~/.gemini/` | Legacy Gemini CLI settings, kept as Antigravity CLI (agy) first-run migration seed; agy config lives in `~/.gemini/antigravity-cli/` (`settings.json` merged: auto mode + terminal sandbox baseline, plus allow rules for the chrome-devtools MCP on `127.0.0.1` and `localhost`); `config/mcp_config.json` merged: the chrome-devtools MCP, because anycontext writes MCP servers only to the legacy `settings.json` |
+| `dot_config/opencode/` | `~/.config/opencode/` | OpenCode instructions; native install, update, and status managed by dotfiles; portable agents rendered by anycontext |
 | `dot_copilot/` | `~/.copilot/` | GitHub Copilot CLI config (`settings.json`: model, effort, theme) |
 | `.dotfiles/` | (not deployed) | Engine files: `templates/` (partials such as `ui.sh` and `bash-modern.sh`), `ignore` (target paths to skip, a template), `remove` (target paths to delete), `engine.toml` (`format = 1`, the source-tree layout version) |
 | `catalog.toml` | (not deployed) | Optional packages, skill packs (`skills`), and `[[bundle]]` groups with their presets. Selected per machine at `packages` in the machine config; rendered by `Brewfile.tmpl`; templates read skill packs as the variable `skills`; managed with the `dotfiles` CLI in `cli/` |
@@ -67,10 +67,10 @@ Use `tree` for directory layout and `ripgrep`/`ag` for finding files and pattern
 Once `dotfiles apply` has run on the host, skills live at `~/.agents/skills/` and subagents at `~/.agents/agents/`. They are not bound to this repo. From any project:
 
 ```bash
-agentspec manage list                   # Inspect what's installed
-agentspec manage link <name> claude-code # Link a skill/agent to claude-code
-agentspec manage link <name> codex       # ...or codex, gemini, etc.
-agentspec sync --fast                    # Re-discover and re-link everything
+anycontext manage list                   # Inspect what's installed
+anycontext manage link <name> claude-code # Link a skill/agent to claude-code
+anycontext manage link <name> codex       # ...or codex, gemini, etc.
+anycontext sync --fast                    # Re-discover and re-link everything
 ```
 
 The `guardian` subagent and the `orchestrate-agents` skill are designed to work together for multi-agent fleets: `orchestrate-agents` drives the tmux panes, `guardian` supervises them.

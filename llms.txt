@@ -1,6 +1,6 @@
 # dotfiles
 
-> Cross-platform dotfiles applied by the `dotfiles` CLI for macOS and Linux. Homebrew/apt is the source of truth for CLIs, with pinned upstream installers for tools that need it (gcloud, aws-cli, Snowflake Cortex). Per-language version managers handle runtimes (fnm, uv, rustup). Includes Zsh + Oh My Zsh + Powerlevel10k, Tmux with Catppuccin theme, Neovim with full LSP support, and a portable agent skills catalog plus subagents (architect, curator, debugger, guardian, ideator, strategist, technical-documentation-architect, writer) in `dot_agents/`. Skills and subagents are cross-project: installable via [agentspec](https://github.com/urmzd/agentspec) into any tool (claude-code, codex, gemini, copilot) from any project.
+> Cross-platform dotfiles applied by the `dotfiles` CLI for macOS and Linux. Homebrew/apt is the source of truth for CLIs, with pinned upstream installers for tools that need it (gcloud, aws-cli, Snowflake Cortex). Per-language version managers handle runtimes (fnm, uv, rustup). Includes Zsh + Oh My Zsh + Powerlevel10k, Tmux with Catppuccin theme, Neovim with full LSP support, and a portable agent skills catalog plus subagents (architect, curator, debugger, guardian, ideator, strategist, technical-documentation-architect, writer) in `dot_agents/`. Skills and subagents are cross-project: installable via [anycontext](https://github.com/urmzd/anycontext) into any tool (claude-code, codex, gemini, copilot) from any project.
 
 ## Docs
 

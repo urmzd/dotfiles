@@ -10,9 +10,9 @@ description: >
   others, or when the user mentions "bootstrap", "mcp serve", "tool contract",
   "standard verbs", or "same way as the other tools". Loads on top of build-cli,
   which owns how to implement output, --format, self-update and install.sh. Do NOT
-  use to register or debug someone else's MCP server (use agentspec-usage), to write
+  use to register or debug someone else's MCP server (use anycontext), to write
   the skill's prose (use create-oss-skill), or for README structure (use write-readme).
-allowed-tools: Read, Grep, Glob, Edit, Write, Bash(cargo *), Bash(go *), Bash(git *), Bash(agentspec *), Bash(jq *), Bash(sh *audit-cli.sh *)
+allowed-tools: Read, Grep, Glob, Edit, Write, Bash(cargo *), Bash(go *), Bash(git *), Bash(anycontext *), Bash(jq *), Bash(sh *audit-cli.sh *)
 user-invocable: true
 metadata:
   title: Standardize CLI
@@ -98,13 +98,13 @@ Every verb that prints data accepts `--format json` and then prints one JSON doc
 
 1. Embed the usage skill in the binary at build time: `include_str!` in Rust, `embed` in Go.
 2. Write it to a directory the tool owns: `~/.local/share/<tool>/skills/<tool>/SKILL.md` (`$XDG_DATA_HOME` first). Always overwrite it. It is the tool's own copy.
-3. Run `agentspec manage add <that directory> --all-tools`. The first run installs the skill in every AI tool. A later run skips it and exits 0.
-4. Run `agentspec manage update <tool>`. It refreshes a skill that came from that directory, for example after `<tool> update`.
-5. If the tool serves MCP, run `agentspec mcp add <tool> --command <tool> --args "mcp serve"`. It is safe to repeat.
-6. If `agentspec` is not on `PATH`, print the skill path and the MCP JSON snippet, and exit 0.
+3. Run `anycontext manage add <that directory> --all-tools`. The first run installs the skill in every AI tool. A later run skips it and exits 0.
+4. Run `anycontext manage update <tool>`. It refreshes a skill that came from that directory, for example after `<tool> update`.
+5. If the tool serves MCP, run `anycontext mcp add <tool> --command <tool> --args "mcp serve"`. It is safe to repeat.
+6. If `anycontext` is not on `PATH`, print the skill path and the MCP JSON snippet, and exit 0.
 
-- Never write into `~/.agents` or a tool's config directly. `agentspec manage add` skips a skill that is already in `~/.agents/skills`, so a file written there is never registered or linked.
-- A different skill with the same name is kept: agentspec's rule is that the first one installed wins. Report that it was kept. `--force` runs `agentspec manage remove <tool>` first.
+- Never write into `~/.agents` or a tool's config directly. `anycontext manage add` skips a skill that is already in `~/.agents/skills`, so a file written there is never registered or linked.
+- A different skill with the same name is kept: anycontext's rule is that the first one installed wins. Report that it was kept. `--force` runs `anycontext manage remove <tool>` first.
 - `bootstrap` is idempotent and takes `--force` and `--dry-run`. With `--format json` it prints each command it ran and whether it passed.
 
 Reference: `teasr/crates/teasr-cli/src/bootstrap.rs`.
@@ -113,7 +113,7 @@ Reference: `teasr/crates/teasr-cli/src/bootstrap.rs`.
 
 - One skill is named after the binary: `skills/<tool>/SKILL.md`. It is the usage skill, and it is the one `bootstrap` installs.
 - The file must be where the build can embed it. A crate published to crates.io packages only its own directory, so keep the file at `crates/<cli>/skills/<tool>/SKILL.md` and make `skills/<tool>` at the repo root a relative link to it.
-- Run `agentspec manage validate skills/<tool>` in the same change. A frontmatter value that starts with `[` or contains `: ` must be quoted, or the file is not valid YAML and no tool loads it.
+- Run `anycontext manage validate skills/<tool>` in the same change. A frontmatter value that starts with `[` or contains `: ` must be quoted, or the file is not valid YAML and no tool loads it.
 - It tells an agent when to use the tool, the verbs, the `--format json` shapes, and the gotchas. It does not repeat `--help`.
 - A tool can ship more skills beside it, for example `skills/<tool>-dev/` for people who change the tool. `bootstrap` does not install those.
 - Change the skill in the same pull request as the behaviour it describes.
@@ -161,11 +161,11 @@ Read [references/mcp-server.md](references/mcp-server.md) before you add or revi
 | Project files, CI and the release pipeline | `scaffold-<lang>`, `sync-release` |
 | README structure | `write-readme` |
 | Writing a skill | `create-oss-skill` |
-| Registering a server or a skill in AI tools | `agentspec-usage` |
+| Registering a server or a skill in AI tools | `anycontext` |
 
 ## Gotchas
 
-- A verb name that is already taken changes the rule, not the name. `agentspec mcp` manages other servers, so `agentspec` would serve with `agentspec mcp serve` beside `mcp add`.
+- A verb name that is already taken changes the rule, not the name. `anycontext mcp` manages other servers, so `anycontext` would serve with `anycontext mcp serve` beside `mcp add`.
 - Do not start the server from bare `<tool> mcp`. Print help. A server started by accident blocks on stdin.
 - Some argument parsers print the long help layout for every flag when one enum value has a doc comment. Check `--help` after you add `--format`.
 - The logging library can write to stdout by default. Point it at stderr, or `--format json` and `mcp serve` both break.

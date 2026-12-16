@@ -3,7 +3,7 @@
     Checkout + catalog + machine choices
         → CLI renderer and plan
             → managed files and hooks
-                → AgentSpec store and selected coding tools
+                → anycontext store and selected coding tools
 
 ## Ownership
 
@@ -13,7 +13,7 @@
 | Machine choices | [Configuration](cli/src/config.rs) | Keep personal values outside shared templates. |
 | Targets and changes | [Engine](cli/src/engine) | Preview and apply must agree on target paths and exclusions. |
 | Repository metadata | [Ignore rules](.dotfiles/ignore) | Root project guidance must never replace home directory instructions. |
-| Shared skills | [Skill sources](dot_agents/skills) | Edit the source. AgentSpec distributes selected resources to tools. |
+| Shared skills | [Skill sources](dot_agents/skills) | Edit the source. anycontext distributes selected resources to tools. |
 | Project decisions | Each consuming repository | Keep project-specific guidance beside its code. |
 
 ## Verify a change
