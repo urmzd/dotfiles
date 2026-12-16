@@ -1,5 +1,15 @@
 # Changelog
 
+<!-- sr:release 0.49.1 -->
+## 0.49.1 (2026-12-16)
+
+### Refactoring
+
+- **agents**: use anycontext, the new name of agentspec (#70) ([f55abe6](https://github.com/urmzd/dotfiles/commit/f55abe61f646bf4f4a86b49c1f602ab9e4a842aa))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.49.0...v0.49.1)
+
+
 <!-- sr:release 0.49.0 -->
 ## 0.49.0 (2026-12-15)
 
