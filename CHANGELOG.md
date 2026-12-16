@@ -1,5 +1,15 @@
 # Changelog
 
+<!-- sr:release 0.49.2 -->
+## 0.49.2 (2026-12-16)
+
+### Refactoring
+
+- **stack**: use anyshot, the new name of teasr (#71) ([3da360e](https://github.com/urmzd/dotfiles/commit/3da360e5a7344c88c86a804fed4956b03f8080de))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.49.1...v0.49.2)
+
+
 <!-- sr:release 0.49.1 -->
 ## 0.49.1 (2026-12-16)
 
