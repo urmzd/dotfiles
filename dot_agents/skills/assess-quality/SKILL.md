@@ -129,7 +129,7 @@ New features add modules, not layers. The architecture should grow horizontally 
 
 | Language | Pattern | Example |
 |----------|---------|---------|
-| Rust | `{name}-core` (logic) + `{name}-cli` (presentation) | sr, oag, llmem, teasr |
+| Rust | `{name}-core` (logic) + `{name}-cli` (presentation) | sr, oag, llmem, anyshot |
 | Go | `cmd/` (entry) + `internal/` (packages) | incipit, zoro |
 | Python | `src/<package>/` with protocol-based interfaces | fight-analyzer, wealth-builder |
 

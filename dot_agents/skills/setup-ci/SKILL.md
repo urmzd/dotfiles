@@ -3,9 +3,9 @@ name: setup-ci
 description: >
   Defines GitHub Actions workflow structure: ci.yml + release.yml naming, concurrency
   groups, bot-commit skip, workflow_call reuse, App-token checkout, and optional
-  fsrc/teasr steps. Language-specific pipelines live in scaffold-rust, scaffold-go,
+  fsrc/anyshot steps. Language-specific pipelines live in scaffold-rust, scaffold-go,
   scaffold-python, scaffold-node, scaffold-terraform. Use when setting up GitHub Actions,
-  wiring ci.yml/release.yml, configuring concurrency or workflow_call, or adding fsrc/teasr
+  wiring ci.yml/release.yml, configuring concurrency or workflow_call, or adding fsrc/anyshot
   steps. Do NOT use for sr.yaml schema, typed publishers, or the sr CLI/action; use
   sync-release for those.
 allowed-tools: Read, Grep, Glob, Bash(git *), Bash(gh *), Edit, Write
@@ -35,7 +35,7 @@ Universal conventions that apply across all languages. For language-specific CI 
 ```text
 PR -> ci.yml (fmt -> lint -> test)
 Push main -> release.yml:
-  fsrc -> ci -> sr release -> build -> publish -> teasr
+  fsrc -> ci -> sr release -> build -> publish -> anyshot
 ```
 
 sr v9+ syncs lock files (`Cargo.lock`, `uv.lock`, `poetry.lock`, `package-lock.json`) during the version bump and commits them in the release commit, so `release.yml` needs no separate lock sync step or `[skip ci]` lock commit. See `sync-release` for details.
@@ -167,12 +167,12 @@ Sync code snippets into README before release:
     commit-message: "chore: sync embedded files [skip ci]"
 ```
 
-## teasr Step (Post-Release, Optional)
+## anyshot Step (Post-Release, Optional)
 
 Capture terminal demo after release:
 
 ```yaml
-- uses: urmzd/teasr/.github/actions/teasr@main
+- uses: urmzd/anyshot@v0
 ```
 
 ## Force Re-release

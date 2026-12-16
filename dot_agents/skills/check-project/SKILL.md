@@ -92,7 +92,7 @@ Report WARN (not FAIL) when conventions suggest a directory should exist:
 
 | Condition | Expected |
 |-----------|----------|
-| `teasr.toml` exists | `showcase/` directory should exist |
+| `anyshot.toml` exists | `showcase/` directory should exist |
 | Project is a library (has `pkg/`, exports in package.json, or `[project.scripts]` in pyproject.toml) | `examples/` directory should exist |
 | Project has API routes or consumes external APIs | `spec/` directory should exist |
 | `examples/` exists | `examples/basic/` (or equivalent simplest example) should exist |
@@ -142,7 +142,7 @@ Skip `examples/` workspace members -- they are not published independently.
 ### WARN (should fix)
 - [ ] Missing docs/ directory -- create `docs/README.md` and `docs/architecture/overview.md` per `scaffold-docs`
 - [ ] Docs outside the `scaffold-docs` layout (stray root docs, loose files in docs/) -- move them per `scaffold-docs`
-- [ ] teasr.toml exists but no showcase/ directory -- run `teasr showme`
+- [ ] anyshot.toml exists but no showcase/ directory -- run `anyshot showme`
 - [ ] Library project without examples/ -- add examples/basic/ with minimal usage
 - [ ] Missing CHANGELOG.md -- will be created on first `sr release`
 

@@ -38,7 +38,7 @@ binary (install.sh, update)
 | Language | Use | Reference |
 |----------|-----|-----------|
 | Go | `github.com/modelcontextprotocol/go-sdk` | [Humagen SDK MCP bridge](https://github.com/urmzd/humagen-sdk/blob/81c69793d4edd83e20d6d171d7ec3dbb7e617843/cmd/saige-mcp/bridge.go) |
-| Rust, stdio only, few tools | newline-delimited JSON-RPC on `serde_json` | `teasr/crates/teasr-cli/src/mcp.rs` |
+| Rust, stdio only, few tools | newline-delimited JSON-RPC on `serde_json` | `anyshot/crates/anyshot-cli/src/mcp.rs` |
 
 - A hand-written server handles `initialize`, `ping`, `tools/list`, `tools/call`. It ignores every notification. It answers an unknown method with `-32601` and bad JSON with `-32700` and `id: null`.
 - `initialize` echoes the client's `protocolVersion` when the server knows it. Otherwise it returns the newest version the server knows.
@@ -48,7 +48,7 @@ binary (install.sh, update)
 
 - Few tools. One tool for one job. Start with one.
 - `snake_case`, a verb or `verb_noun`: `capture`, `kg_search`, `eval_run`.
-- Do not put the tool's own name in the tool name. Clients add the server name: `teasr__capture`.
+- Do not put the tool's own name in the tool name. Clients add the server name: `anyshot__capture`.
 - The description says what the tool returns, what it needs, and what the server refuses. A model reads nothing else.
 
 ### Input schema

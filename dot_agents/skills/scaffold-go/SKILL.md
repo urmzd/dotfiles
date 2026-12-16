@@ -271,7 +271,7 @@ install:
 	CGO_ENABLED=0 go install -trimpath -ldflags="-s -w" ./$(CMD)
 
 record:
-	teasr showme
+	anyshot showme
 ```
 
 For complex projects (multi-service repos, code generation, protobuf), add a justfile to handle orchestration that Make handles poorly (dependency ordering, parameterized recipes).

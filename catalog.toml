@@ -515,12 +515,12 @@ check = "command -v twg >/dev/null && twg doctor >/dev/null 2>&1"
 # sr (releases) and the dotfiles CLI are always installed; these are extras.
 
 [[package]]
-id = "teasr"
-name = "teasr"
-description = "teasr: capture screenshots and GIFs of web apps and terminals for READMEs"
+id = "anyshot"
+name = "anyshot"
+description = "anyshot: capture screenshots and GIFs of web apps and terminals for READMEs"
 category = "stack"
-script = "https://raw.githubusercontent.com/urmzd/teasr/main/install.sh"
-check = "command -v teasr >/dev/null"
+script = "https://raw.githubusercontent.com/urmzd/anyshot/main/install.sh"
+check = "command -v anyshot >/dev/null"
 
 [[package]]
 id = "oag"
@@ -578,7 +578,7 @@ description = "Design standard, UI work practices and prompt library, visual aud
 category = "skills"
 skills = [
     "Nutlope/hallmark@skills/hallmark", "style-brand",
-    "urmzd/teasr@crates/teasr-cli/skills/teasr", "urmzd/urmzd.com@skills/visual-audit",
+    "urmzd/anyshot@crates/anyshot-cli/skills/anyshot", "urmzd/urmzd.com@skills/visual-audit",
 ]
 presets = ["standard", "full"]
 
@@ -672,8 +672,8 @@ packages = ["zig", "scala", "mise"]
 [[bundle]]
 id = "ecosystem"
 name = "urmzd ecosystem"
-description = "teasr, oag, and the urmzd ecosystem skills"
-packages = ["teasr", "oag", "skills-ecosystem"]
+description = "anyshot, oag, and the urmzd ecosystem skills"
+packages = ["anyshot", "oag", "skills-ecosystem"]
 
 [[bundle]]
 id = "remote"

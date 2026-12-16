@@ -13,14 +13,35 @@ use anyhow::Result;
 /// that script installed, once (marked by `agents_seeded`).
 const LEGACY_AGENTS: [&str; 5] = ["claude-code", "codex", "copilot", "agy", "opencode"];
 
-/// Skill packs, teasr, and oag became catalog packages in v0.15.0. Configs
-/// from before got all of them unasked; keep that, once (`skills_seeded`).
-const LEGACY_STACK: [&str; 2] = ["teasr", "oag"];
+/// Skill packs, teasr (now anyshot), and oag became catalog packages in
+/// v0.15.0. Configs from before got all of them unasked; keep that, once
+/// (`skills_seeded`).
+const LEGACY_STACK: [&str; 2] = ["anyshot", "oag"];
+
+/// Packages that were renamed, as (old id, new id). A saved selection that
+/// still names the old id gets the new one; the selection itself shows
+/// whether this already ran.
+const RENAMED: [(&str, &str); 1] = [("teasr", "anyshot")];
 
 /// Apply pending migrations to `config` in memory; returns what changed.
 /// The caller saves.
 pub fn run(config: &mut Config, catalog: &Catalog) -> Result<Vec<String>> {
     let mut changes = Vec::new();
+    for (old, new) in RENAMED {
+        let ids = config.packages();
+        if !ids.iter().any(|id| id == old) {
+            continue;
+        }
+        let mut renamed: Vec<String> = Vec::new();
+        for id in ids {
+            let id = if id == old { new.to_string() } else { id };
+            if !renamed.contains(&id) {
+                renamed.push(id);
+            }
+        }
+        config.set_packages(&renamed)?;
+        changes.push(format!("renamed package {old} to {new}"));
+    }
     if !config.has_data("agents_seeded") {
         let mut ids = config.packages();
         let added: Vec<&str> = LEGACY_AGENTS
@@ -59,6 +80,19 @@ pub fn run(config: &mut Config, catalog: &Catalog) -> Result<Vec<String>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn renames_teasr_to_anyshot_once() {
+        let catalog = Catalog::parse("").unwrap();
+        let mut config = Config::parse(
+            "agents_seeded = true\nskills_seeded = true\npackages = [\"oag\", \"teasr\"]\n",
+        )
+        .unwrap();
+        let changes = run(&mut config, &catalog).unwrap();
+        assert_eq!(changes, vec!["renamed package teasr to anyshot"]);
+        assert_eq!(config.packages(), vec!["anyshot", "oag"]);
+        assert!(run(&mut config, &catalog).unwrap().is_empty());
+    }
 
     #[test]
     fn seeds_agents_once() {

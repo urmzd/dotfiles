@@ -24,7 +24,7 @@ Universal release conventions. For language-specific build matrices, publish ste
 
 - Target accessibility: build for multiple platforms (Linux, macOS, Windows)
 - Users should be able to install with one command (install.sh)
-- GitHub Actions where applicable (sr, fsrc, teasr expose actions)
+- GitHub Actions where applicable (sr, fsrc, anyshot expose actions)
 - Every release automatically updates changelog, creates GitHub release, uploads artifacts
 
 ## sr.yaml Standard Config
@@ -126,7 +126,7 @@ push to main
       fsrc (sync embedded sources) [if markers exist]
       → sr release (bump + lock sync → changelog → commit → tag → GitHub release)
       → build / publish [language and registry specific; see scaffold-* skills]
-      → teasr (post-release demo capture) [if teasr.toml exists]
+      → anyshot (post-release demo capture) [if anyshot.toml exists]
 ```
 
 ## sr Action Usage
@@ -144,7 +144,7 @@ push to main
 
 ## Post-Release Patterns
 
-- **Demo capture** teasr then commit generated assets
+- **Demo capture** anyshot then commit generated assets
 - **File embedding** fsrc then commit
 
 Apply only what the repo declares.

@@ -39,7 +39,7 @@ See `review-design` for the underlying Pragmatic Programmer principles (design b
 | **Property-based** | Invariants hold for generated inputs | Mathematical properties, roundtrip encode/decode | Use `proptest` (Rust), `testing/quick` (Go), `hypothesis` (Python) |
 | **Benchmark** | Performance characteristics | Hot paths, algorithms, throughput | `linear-gp/crates/lgp/benches/`. criterion framework |
 | **Smoke** | Basic environment sanity | CI gate, post-deploy check | `linear-gp/crates/lgp/tests/smoke_tests.rs`. 2 generations, no crash |
-| **E2E** | Full system from user perspective | Critical user flows | `teasr` CI. real Chrome + xvfb-run dogfood |
+| **E2E** | Full system from user perspective | Critical user flows | `anyshot` CI. real Chrome + xvfb-run dogfood |
 
 ### Golden File Pattern (Go)
 
