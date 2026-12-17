@@ -1,0 +1,18 @@
+{
+  "skill": "track-changelogs",
+  "description": "Routing evals: does the query ask what changed in the release notes of a product we use or build on (Slack, Claude, Codex, OpenAI, Devin, Linear, Granola, GitHub, Gemini, Copilot CLI, MCP, Tailscale), or ask to track a new product? Near-misses route to trending (general tech news), deep-research (one topic in depth), and sync-release or release-audit (our own releases).",
+  "queries": [
+    { "query": "what's new in the slack api this month", "should_trigger": true, "note": "--only slack-platform --days 30." },
+    { "query": "check the changelogs for the tools we use", "should_trigger": true, "note": "Full run with --record and a digest." },
+    { "query": "did anthropic or openai deprecate any models recently", "should_trigger": true, "note": "--only claude-platform,openai-api." },
+    { "query": "any new claude code settings or hooks this week", "should_trigger": true, "note": "--only claude-code --days 7 --all." },
+    { "query": "what did devin and linear ship lately", "should_trigger": true, "note": "Competitor moves: Worth knowing." },
+    { "query": "start tracking granola's release notes too", "should_trigger": true, "note": "Add a source and run --check." },
+    { "query": "catch me up on changes to our integrations", "should_trigger": true, "note": "Full run." },
+    { "query": "what's trending on github today", "should_trigger": false, "note": "General trends: trending." },
+    { "query": "research how slack's agent apis compare to teams", "should_trigger": false, "note": "One topic in depth: deep-research." },
+    { "query": "write the changelog for our next dotfiles release", "should_trigger": false, "note": "Our own release: sync-release." },
+    { "query": "are our releases and tags healthy", "should_trigger": false, "note": "Our own releases: release-audit." },
+    { "query": "upgrade claude code to the latest version", "should_trigger": false, "note": "An install action, not a changelog read." }
+  ]
+}
