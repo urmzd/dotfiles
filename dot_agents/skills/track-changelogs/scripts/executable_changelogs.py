@@ -306,11 +306,11 @@ FETCHERS = {"feed": fetch_feed, "github": fetch_github, "markdown": fetch_markdo
 def ledger_keys() -> set[tuple[str, str]]:
     keys = set()
     if LEDGER.is_file():
-        for line in LEDGER.read_text().splitlines():
+        for line in LEDGER.read_text(encoding="utf-8", errors="replace").splitlines():
             try:
                 row = json.loads(line)
                 keys.add((row["source"], row["id"]))
-            except (ValueError, KeyError):
+            except (ValueError, KeyError, TypeError):
                 continue
     return keys
 
@@ -318,9 +318,13 @@ def ledger_keys() -> set[tuple[str, str]]:
 def record(entries: list[dict]) -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     stamp = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
-    with LEDGER.open("a") as fh:
+    with LEDGER.open("a+b") as fh:
+        if fh.tell():
+            fh.seek(-1, os.SEEK_END)
+            if fh.read(1) != b"\n":
+                fh.write(b"\n")
         for e in entries:
-            fh.write(json.dumps({**e, "recorded": stamp}, ensure_ascii=False) + "\n")
+            fh.write((json.dumps({**e, "recorded": stamp}, ensure_ascii=False) + "\n").encode())
 
 
 # ---------------------------------------------------------------- output
@@ -432,6 +436,13 @@ def main() -> int:
         if isinstance(res, Exception):
             print(f"{PROG}: {s['id']}: unavailable: {res}", file=sys.stderr)
             continue
+        dates = [e["date"] for e in res if e["date"]]
+        if not dates:
+            print(f"{PROG}: {s['id']}: unavailable: no dated entries", file=sys.stderr)
+            continue
+        if s["kind"] in {"feed", "github"} and min(dates) > cutoff.isoformat():
+            print(f"{PROG}: {s['id']}: oldest entry is {min(dates)}. "
+                  f"Coverage since {cutoff} may be incomplete.", file=sys.stderr)
         answered += 1
         fresh = [e for e in res if e["date"] and e["date"] >= cutoff.isoformat() and (e["source"], e["id"]) not in seen]
         fresh = list({e["id"]: e for e in fresh}.values())

@@ -125,7 +125,7 @@ kind = "github"
 repo = "google-gemini/gemini-cli"
 url = "https://github.com/google-gemini/gemini-cli/releases"
 home = "https://github.com/google-gemini/gemini-cli/releases"
-used_for = "Agent CLI that dotfiles configures (dot_gemini) and agentspec links skills into."
+used_for = "Agent CLI that dotfiles configures (dot_gemini) and anycontext links skills into."
 watch = ["config", "setting", "skill", "extension", "mcp", "hook", "agent", "breaking", "deprecat"]
 
 [[source]]
@@ -144,7 +144,7 @@ kind = "github"
 repo = "github/copilot-cli"
 url = "https://github.com/github/copilot-cli/releases"
 home = "https://github.com/github/copilot-cli/releases"
-used_for = "Agent CLI that dotfiles configures (dot_copilot) and agentspec links skills into."
+used_for = "Agent CLI that dotfiles configures (dot_copilot) and anycontext links skills into."
 watch = ["config", "setting", "skill", "mcp", "agent", "hook", "model", "breaking"]
 
 [[source]]
