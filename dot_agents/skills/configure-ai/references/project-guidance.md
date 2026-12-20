@@ -7,10 +7,10 @@ Keep decisions beside the code. Each fact has one owner. Link to details instead
 1. Read the root and nested instructions, existing guides, README, decision records and relevant tests.
 2. Follow one real workflow from entry point to result. Check failures and recovery in the implementation.
 3. For an existing project, inspect recent changes with `git log -12 --oneline`. Identify a specific unresolved decision.
-4. If AgentSpec is available, search for that decision with the repository path and a distinctive term. Run from the repository root.
+4. If anycontext is available, search for that decision with the repository path and a distinctive term. Run from the repository root.
 
    ```sh
-   agentspec session search "approval mode" --project "$PWD" --role user --limit 5 --hits 2 --format json
+   anycontext session search "approval mode" --project "$PWD" --role user --limit 5 --hits 2 --format json
    ```
 
    Replace the example with the project's vocabulary. Check each result's working directory and date.

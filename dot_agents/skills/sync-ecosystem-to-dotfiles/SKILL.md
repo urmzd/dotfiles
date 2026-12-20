@@ -55,7 +55,7 @@ The canonical skill source lives under `<checkout>/dot_agents/skills/`. Deployed
 
    ```sh
    dotfiles apply
-   agentspec sync --fast    # if installed; refreshes the deployed skill index
+   anycontext sync --fast    # if installed; refreshes the deployed skill index
    ```
 
 5. **Verify.** Re-run the relevant `sync-ecosystem` audit against the original repo. The findings you just merged should now be clear.

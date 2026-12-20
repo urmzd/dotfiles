@@ -135,9 +135,9 @@ Example palette (Cyberdream -- substitute your own):
 | Cyan | `#5ef1ff` |
 | Selection | `#3c4048` |
 
-## teasr Demo Template
+## anyshot Demo Template
 
-Terminal demos are recorded with a consistent template using whatever recorder you prefer (this portfolio uses [teasr](https://github.com/urmzd/teasr)):
+Terminal demos are recorded with a consistent template using whatever recorder you prefer (this portfolio uses [anyshot](https://github.com/urmzd/anyshot)):
 
 ```toml
 [output]
@@ -182,15 +182,15 @@ type = "wait"
 duration = 2000
 ```
 
-## teasr Demo Capture
+## anyshot Demo Capture
 
-teasr automates demo capture with `teasr.toml` config:
+anyshot automates demo capture with `anyshot.toml` config:
 
 - **Scene types:** web (Chrome DevTools), terminal (PTY→SVG→PNG), screen (xcap)
 - **Output formats:** png, gif
-- **Standard output dir:** `showcase/` (default: `./teasr-output`)
+- **Standard output dir:** `showcase/` (default: `./anyshot-output`)
 - **Naming:** `demo.png`, `demo.gif`, `demo-<feature>.png`
-- **CI integration:** invoke your recorder via a reusable action (this portfolio uses `urmzd/teasr/.github/actions/teasr@main`)
+- **CI integration:** invoke your recorder via a reusable action (this portfolio uses `urmzd/anyshot@v0`)
 
 ## Asset Directory Convention
 
@@ -198,11 +198,11 @@ teasr automates demo capture with `teasr.toml` config:
 
 ## Demo Priority
 
-teasr (automated) > manual screenshots
+anyshot (automated) > manual screenshots
 
 ## Branding Consistency
 
 Your chosen theme + font applied consistently across (example: Cyberdream + MonaspiceNe):
-- Terminal demos (teasr)
+- Terminal demos (anyshot)
 - GitHub Actions branding (`icon` + `color`)
 - github-metrics SVGs

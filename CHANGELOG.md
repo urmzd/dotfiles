@@ -1,5 +1,45 @@
 # Changelog
 
+<!-- sr:release 0.49.2 -->
+## 0.49.2 (2026-12-16)
+
+### Refactoring
+
+- **stack**: use anyshot, the new name of teasr (#71) ([3da360e](https://github.com/urmzd/dotfiles/commit/3da360e5a7344c88c86a804fed4956b03f8080de))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.49.1...v0.49.2)
+
+
+<!-- sr:release 0.49.1 -->
+## 0.49.1 (2026-12-16)
+
+### Refactoring
+
+- **agents**: use anycontext, the new name of agentspec (#70) ([f55abe6](https://github.com/urmzd/dotfiles/commit/f55abe61f646bf4f4a86b49c1f602ab9e4a842aa))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.49.0...v0.49.1)
+
+
+<!-- sr:release 0.49.0 -->
+## 0.49.0 (2026-12-15)
+
+### Features
+
+- **codex**: move the reviewer and writer agents and profiles to GPT-6.3 Astra (#69) ([492289f](https://github.com/urmzd/dotfiles/commit/492289f485c55fb7e37eed7cfc21d86ff784e0a7))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.48.0...v0.49.0)
+
+
+<!-- sr:release 0.48.0 -->
+## 0.48.0 (2026-12-13)
+
+### Features
+
+- **codex**: default to GPT-6.3 Astra (#68) ([d5f34aa](https://github.com/urmzd/dotfiles/commit/d5f34aa9c201d31b100d68e5ba6e7933a900eaaa))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.47.0...v0.48.0)
+
+
 <!-- sr:release 0.47.0 -->
 ## 0.47.0 (2026-12-12)
 

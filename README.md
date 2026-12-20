@@ -25,7 +25,7 @@
 - **Ghostty** terminal with cyberdream theme and MonaspiceNe Nerd Font
 - **Neovim** (HEAD) with LSP for all included languages, tuned for reviewing agent work: a clickable Files/Changes/Tests sidebar, worktree switching, and buffers that reload when an agent edits them. See [`dot_config/nvim/README.md`](dot_config/nvim/README.md).
 - **AI agents** (Claude Code, Antigravity, Codex, Copilot, OpenCode) auto-installed by the dotfiles
-- **A portable agent skills catalog** in [`dot_agents/skills/`](dot_agents/skills/) and subagents in [`dot_agents/agents/`](dot_agents/agents/), installable into any tool via [`agentspec`](https://github.com/urmzd/agentspec). See [Agent Skills](#agent-skills) for the full list.
+- **A portable agent skills catalog** in [`dot_agents/skills/`](dot_agents/skills/) and subagents in [`dot_agents/agents/`](dot_agents/agents/), installable into any tool via [`anycontext`](https://github.com/urmzd/anycontext). See [Agent Skills](#agent-skills) for the full list.
 - **Hooks** (setup scripts) that run on apply
 - **Docker cleanup** launchd agent running daily at 3 AM
 
@@ -150,7 +150,7 @@ dotfiles tidy                    # Sort skill lists, format the CLI, remove junk
 | ai | Claude, ChatGPT (desktop apps), Warp Agent CLI (`warp`, runs in Ghostty), Hugging Face CLI (`hf`), Claude Platform CLI (`ant`), OpenAI CLI (`openai`) |
 | media | Spotify |
 | work | Atlassian CLI (`acli`), Teamwork Graph CLI (`twg`) |
-| stack | teasr (README screenshots and GIFs), oag (OpenAPI client codegen) |
+| stack | anyshot (README screenshots and GIFs), oag (OpenAPI client codegen) |
 | skills | Agent skill packs: scaffolding, review, agent authoring, UI and design, product, urmzd ecosystem, Vercel, Gemini, FastAPI, Better Auth, gh-stack |
 
 **Bundles** group packages so you pick a toolchain, not ten ids. Selecting a bundle selects all of its packages; drop any one afterwards in the package list.
@@ -162,13 +162,13 @@ dotfiles tidy                    # Sort skill lists, format the CLI, remove junk
 | `framework-skills` | skills-vercel, skills-gemini, skills-fastapi, skills-better-auth, skills-gh-stack | full |
 | `mobile` | android, cocoapods | none |
 | `languages` | zig, scala, mise | none |
-| `ecosystem` | teasr, oag, skills-ecosystem | none |
+| `ecosystem` | anyshot, oag, skills-ecosystem | none |
 
-**Always installed**, whatever the selection: the core Brewfile, `agentspec`, `sr`, the `dotfiles` CLI, every subagent, and the core skills (every skill in `dot_agents/skills/` that no skill pack lists).
+**Always installed**, whatever the selection: the core Brewfile, `anycontext`, `sr`, the `dotfiles` CLI, every subagent, and the core skills (every skill in `dot_agents/skills/` that no skill pack lists).
 
 Entries install through Homebrew (formulae and casks), `npm -g` into fnm's default Node, or `uv tool install` for Python CLIs. Each machine's selection is the list of ids at `packages` in its machine config. Change it with `dotfiles package`: first a bundle list (space to toggle a whole bundle), then the search-as-you-type package list to refine. `dotfiles package add cloud` takes bundle ids too. [`Brewfile.tmpl`](Brewfile.tmpl) renders the selected entries on macOS; on Linux, [`run_onchange_after_install-catalog-linux.sh.tmpl`](run_onchange_after_install-catalog-linux.sh.tmpl) installs their `apt`/`dnf`/`pacman` names (entries without any are macOS-only). Packages that need sign-in (acli, twg) finish with `dotfiles package setup`, never during apply.
 
-On first init, `package_preset` seeds the selection: `minimal` = always-installed only (plus Obsidian), `standard` = + `cloud`, `dev-skills`, Nerd Fonts, `full` = + `framework-skills`, and `custom` opens the bundle multi-select. Heavy toolchains (`mobile`, Temporal, Zig, Scala, mise) and the apps beyond Obsidian are never preset; pick them explicitly. Machines set up before skill packs existed keep every skill pack plus teasr and oag, once, unasked (`skills_seeded`). `pkg_exclude` still drops individual core packages by name. To offer a new package, add a `[[package]]` entry to `catalog.toml` (and to a `[[bundle]]` if it belongs to one); no CLI release is needed. Every entry needs a `category`; for a GUI app use one from the table above and map each cask to its app bundle (`apps = { "<cask>" = "<App>.app" }`) so an app already in `/Applications` is skipped instead of failing the install.
+On first init, `package_preset` seeds the selection: `minimal` = always-installed only (plus Obsidian), `standard` = + `cloud`, `dev-skills`, Nerd Fonts, `full` = + `framework-skills`, and `custom` opens the bundle multi-select. Heavy toolchains (`mobile`, Temporal, Zig, Scala, mise) and the apps beyond Obsidian are never preset; pick them explicitly. Machines set up before skill packs existed keep every skill pack plus anyshot and oag, once, unasked (`skills_seeded`). `pkg_exclude` still drops individual core packages by name. To offer a new package, add a `[[package]]` entry to `catalog.toml` (and to a `[[bundle]]` if it belongs to one); no CLI release is needed. Every entry needs a `category`; for a GUI app use one from the table above and map each cask to its app bundle (`apps = { "<cask>" = "<App>.app" }`) so an app already in `/Applications` is skipped instead of failing the install.
 
 The Brewfile installer continues past individual package failures, retries the remainder once, and prints categorized next steps (tap, permission, unknown formula, network, conflict) rather than aborting the whole apply. A cask that conflicts with an app already on disk is reported, not retried.
 
@@ -275,8 +275,8 @@ These hooks run automatically on `dotfiles apply`. A failing step does not skip 
 | `setup-node` | run (after) | Every apply; silent unless it installs Node LTS (fnm) or runs a one-time npm migration |
 | `install-catalog-scripts` | run (after) | Every apply; installs selected installer-based packages (Claude Code, agy, OpenCode) that are missing |
 | `install-python` | run (before) | every apply, silent once linked; installs the default Python with uv |
-| `install-skills` | run_onchange (after) | Selected skill packs change (bootstraps `agentspec`, adds each pack's agentspec sources) |
-| `sync-agent-resources` | run (after) | Every apply (keeps local skills and agents managed by `agentspec`; removes skills of deselected packs) |
+| `install-skills` | run_onchange (after) | Selected skill packs change (bootstraps `anycontext`, adds each pack's anycontext sources) |
+| `sync-agent-resources` | run (after) | Every apply (keeps local skills and agents managed by `anycontext`; removes skills of deselected packs) |
 | `install-stack` | run_once (after) | First apply only (installs `sr` and the `dotfiles` CLI) |
 | `configure-terminal` | run_once (after) | First apply only |
 | `unload-docker-cleanup` | run_once (after) | First apply only (macOS: unloads the retired `com.docker.cleanup` launchd agent) |
@@ -308,19 +308,19 @@ Per-tool AI config is tracked and deployed by the dotfiles:
 | Codex | `dot_codex/` | Workspace-write "Auto" base (auto-run safe ops, guardian auto-reviewer vets escalations) + `writer`/`reviewer`/`plan`/`guardian` profile overlays and `/agent` subagents |
 | Antigravity CLI (agy) | `dot_gemini/` | Legacy Gemini CLI settings kept as agy first-run migration seed; agy config lives in `~/.gemini/antigravity-cli/` (authored in-app via `/config` and `/permissions`). The dotfiles merge in the chrome-devtools MCP (`~/.gemini/config/mcp_config.json`) and its allow rules for local servers |
 | GitHub Copilot | `dot_copilot/` | `settings.json` with model, `xhigh` effort, theme |
-| OpenCode | `dot_config/opencode/` | Shared instructions; agentspec renders agents into `~/.config/opencode/agents/` with inherited models and provider-specific overrides |
+| OpenCode | `dot_config/opencode/` | Shared instructions; anycontext renders agents into `~/.config/opencode/agents/` with inherited models and provider-specific overrides |
 
 Codex runs OpenAI's documented "Auto" preset by default: `sandbox_mode = "workspace-write"` + `approval_policy = "on-request"`, with the guardian auto-reviewer (`approvals_reviewer = "auto_review"`) classifying every escalation before it reaches you. Drop to `codex --profile reviewer` or `--profile plan` for read-only work; the `guardian` profile supervises `orchestrate-agents` fleets.
 
 ## Agent Skills
 
-Skills and subagents in this repo are **cross-project**: once installed via [`agentspec`](https://github.com/urmzd/agentspec), they are available to any tool (claude-code, codex, gemini, copilot) from any project. The source-of-truth lives in [`dot_agents/skills/`](dot_agents/skills/) and [`dot_agents/agents/`](dot_agents/agents/), following the [Agent Skills Specification](https://agentskills.io/specification).
+Skills and subagents in this repo are **cross-project**: once installed via [`anycontext`](https://github.com/urmzd/anycontext), they are available to any tool (claude-code, codex, gemini, copilot) from any project. The source-of-truth lives in [`dot_agents/skills/`](dot_agents/skills/) and [`dot_agents/agents/`](dot_agents/agents/), following the [Agent Skills Specification](https://agentskills.io/specification).
 
 Related standards: [AGENTS.md](https://agents.md/) and [llms.txt](https://llmstxt.org/)
 
 ### Managing skills
 
-`dotfiles apply` installs the core skills and every subagent on every machine. The rest come in **skill packs**, catalog packages (category **skills**) picked with `dotfiles package` or the `dev-skills` and `framework-skills` bundles (see [Usage](#usage)). A pack's `skills` list holds dotfiles skill names (deployed to `~/.agents/skills/` only while the pack is selected) and agentspec sources. The [`install-skills`](run_onchange_after_install-skills.sh.tmpl) script uses [`agentspec`](https://github.com/urmzd/agentspec) to link them into every installed agent.
+`dotfiles apply` installs the core skills and every subagent on every machine. The rest come in **skill packs**, catalog packages (category **skills**) picked with `dotfiles package` or the `dev-skills` and `framework-skills` bundles (see [Usage](#usage)). A pack's `skills` list holds dotfiles skill names (deployed to `~/.agents/skills/` only while the pack is selected) and anycontext sources. The [`install-skills`](run_onchange_after_install-skills.sh.tmpl) script uses [`anycontext`](https://github.com/urmzd/anycontext) to link them into every installed agent.
 
 | Pack | Skills |
 | ---- | ------ |
@@ -328,7 +328,7 @@ Related standards: [AGENTS.md](https://agents.md/) and [llms.txt](https://llmstx
 | `skills-scaffold` | scaffold-project, scaffold-go/node/python/rust/terraform, repo-init, check-project, community-health, setup-ci, setup-devenv, choose-stack, build-cli, standardize-cli, write-readme, create-llms-txt, configure-ai, update-repo-meta |
 | `skills-review` | assess-quality, review-design, release-audit, repo-status, asd-ste100 |
 | `skills-agent-dev` | agent-design-doctrine, create-oss-skill, extend-oss-skills-to-claude, run-eval-harness |
-| `skills-ui` | style-brand (design standard, UI work practices, prompt library), [urmzd/urmzd.com](https://github.com/urmzd/urmzd.com) (visual-audit), [urmzd/teasr](https://github.com/urmzd/teasr) (teasr), [Nutlope/hallmark](https://github.com/Nutlope/hallmark) (hallmark) |
+| `skills-ui` | style-brand (design standard, UI work practices, prompt library), [urmzd/urmzd.com](https://github.com/urmzd/urmzd.com) (visual-audit), [urmzd/anyshot](https://github.com/urmzd/anyshot) (anyshot), [Nutlope/hallmark](https://github.com/Nutlope/hallmark) (hallmark) |
 | `skills-product` | shape-product (product or project split, surfaces, naming, case references, prompt library) |
 | `skills-ecosystem` | write-code-portfolio, sync-ecosystem, sync-ecosystem-to-dotfiles, setup-devenv-with-dotfiles, align-readmes |
 | `skills-vercel` | [vercel-labs/skills](https://github.com/vercel-labs/skills), [vercel/ai-elements](https://github.com/vercel/ai-elements), [vercel/streamdown](https://github.com/vercel/streamdown), [vercel/ai](https://github.com/vercel/ai) (ai-sdk) |
@@ -337,19 +337,19 @@ Related standards: [AGENTS.md](https://agents.md/) and [llms.txt](https://llmstx
 | `skills-better-auth` | [better-auth/skills](https://github.com/better-auth/skills) (better-auth-best-practices) |
 | `skills-gh-stack` | [github/gh-stack](https://github.com/github/gh-stack) (gh-stack) |
 
-Deselecting a pack removes its dotfiles skills on the next apply. Skills from an agentspec source stay until removed: `agentspec manage remove <name>`.
+Deselecting a pack removes its dotfiles skills on the next apply. Skills from an anycontext source stay until removed: `anycontext manage remove <name>`.
 
 To manage skills and agents manually:
 
 ```bash
-agentspec manage list                          # List managed resources with tool linkage
-agentspec manage add <source>                  # Add from local path, GitHub (owner/repo), or name
-agentspec manage link <name> <tool>            # Link resource to a tool (claude-code, codex, etc.)
-agentspec manage remove <name>                 # Remove a managed resource
-agentspec manage create [name]                 # Scaffold a new resource
-agentspec manage validate [path]               # Validate SKILL.md or agent definition
-agentspec status                               # Show managed vs unmanaged inventory
-agentspec sync --fast                          # Discover, adopt, link, and verify all resources
+anycontext manage list                          # List managed resources with tool linkage
+anycontext manage add <source>                  # Add from local path, GitHub (owner/repo), or name
+anycontext manage link <name> <tool>            # Link resource to a tool (claude-code, codex, etc.)
+anycontext manage remove <name>                 # Remove a managed resource
+anycontext manage create [name]                 # Scaffold a new resource
+anycontext manage validate [path]               # Validate SKILL.md or agent definition
+anycontext status                               # Show managed vs unmanaged inventory
+anycontext sync --fast                          # Discover, adopt, link, and verify all resources
 ```
 
 ### All skills
@@ -376,7 +376,7 @@ agentspec sync --fast                          # Discover, adopt, link, and veri
 | Skill | Purpose |
 | ----- | ------- |
 | community-health | GitHub Community Standards (CODE_OF_CONDUCT, SECURITY, ISSUE_TEMPLATE) with `$COMMUNITY_HEALTH_CONTACT` |
-| dotfiles | File naming, templating, and agentspec resource management conventions |
+| dotfiles | File naming, templating, and anycontext resource management conventions |
 | repo-init | Full repo bootstrap (create, license, scaffold, push) |
 | scaffold-go | Go-specific deltas (toolchain, CI matrix, release publisher) |
 | scaffold-node | Node/TypeScript deltas |
@@ -433,13 +433,13 @@ agentspec sync --fast                          # Discover, adopt, link, and veri
 | run-eval-harness | Run a project's eval suite end to end: launch, monitor, parse the report, diff against the previous run (forks to a sonnet subagent) |
 | scaffold-docs | Root-file allowlist, `docs/` layout (architecture, adrs, rfcs, guides, reference, runbooks, plans) and templates |
 | shape-product | Decide whether work is a product, a project or a platform and what surfaces it needs; naming, case references to learn from, and a product prompt library |
-| style-brand | Design, refine or critique websites, product UI, logos, motion and brand identity: shared design standard, UI work practices, a prompt library, mishaps to check for, and the designers we study. Also terminal theme and teasr demo templates |
+| style-brand | Design, refine or critique websites, product UI, logos, motion and brand identity: shared design standard, UI work practices, a prompt library, mishaps to check for, and the designers we study. Also terminal theme and anyshot demo templates |
 | sync-docs | Audit and synchronize project documentation (canonical doc-drift skill) |
 | write-readme | README structure and section order |
 
 #### Subagents
 
-Delegation targets in [`dot_agents/agents/`](dot_agents/agents/) that adopt a specific reasoning mode. Installable into any tool via `agentspec manage link <name> <tool>`.
+Delegation targets in [`dot_agents/agents/`](dot_agents/agents/) that adopt a specific reasoning mode. Installable into any tool via `anycontext manage link <name> <tool>`.
 
 | Agent | Purpose |
 | ----- | ------- |

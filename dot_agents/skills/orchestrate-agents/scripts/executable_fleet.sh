@@ -87,7 +87,7 @@ control_pane() {
 cmd_doctor() {
   echo "tmux=$(have tmux && tmux -V | awk '{print $2}' || echo MISSING)"
   for t in ${PREF_ORDER[@]+"${PREF_ORDER[@]}"}; do echo "$t=$(have "$t" && echo ok || echo MISSING)"; done
-  echo "agentspec=$(have agentspec && echo ok || echo MISSING)"
+  echo "anycontext=$(have anycontext && echo ok || echo MISSING)"
   local notifier=none
   if have osascript; then notifier=osascript; elif have notify-send; then notifier=notify-send; fi
   echo "notifier=$notifier"
@@ -354,7 +354,7 @@ case "$cmd" in
     cat >&2 <<'EOF'
 fleet.sh -- tmux orchestration for AI coding agents
 
-  doctor                         check tmux, agent CLIs, agentspec, notifier
+  doctor                         check tmux, agent CLIs, anycontext, notifier
   survey [session]               TSV inventory of ALL tmux panes (run this first)
   start <fleet>                  create detached session, or adopt an existing one
   adopt <fleet> <pane> [--name N] [--tool T]

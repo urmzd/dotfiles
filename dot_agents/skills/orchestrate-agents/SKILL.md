@@ -13,7 +13,7 @@ user-invocable: true
 # Orchestrate Agents
 
 > **Requires** tmux and at least one agent CLI (claude, codex, copilot, or agy).
-> **Optional:** agentspec (session transcripts), osascript (macOS notifications) or
+> **Optional:** anycontext (session transcripts), osascript (macOS notifications) or
 > notify-send (Linux notifications). Run `"$fleet" doctor` to see which are present;
 > a missing CLI just drops out of the preference order.
 
@@ -31,7 +31,7 @@ Set the helper path once, then drive it:
 
 ```bash
 fleet="${CLAUDE_SKILL_DIR:-$HOME/.agents/skills}/orchestrate-agents/scripts/fleet.sh"   # shared store; stable across tools
-"$fleet" doctor          # confirm tmux + which agent CLIs + agentspec + notifier are present
+"$fleet" doctor          # confirm tmux + which agent CLIs + anycontext + notifier are present
 ```
 
 If `doctor` shows a CLI missing, it just drops out of the preference order.
@@ -75,7 +75,7 @@ for each CLI's launch, headless, auto-approve, and resume flags.
    the user's explicit consent.
 
 3. **Source prompts (optional).** To assign a persona or skill as an agent's brief,
-   list what is available with `agentspec manage list` (add `--format json` to
+   list what is available with `anycontext manage list` (add `--format json` to
    parse). Feed the chosen prompt to the agent in step 6.
 
 4. **Start or adopt the fleet:** `"$fleet" start <fleet-name>`. On an existing
@@ -207,15 +207,15 @@ workstream, or is stuck. Do not ping for normal progress.
 
 ## Understand what is running
 
-Liveness comes from tmux (`list`, `capture`). Substance comes from agentspec,
+Liveness comes from tmux (`list`, `capture`). Substance comes from anycontext,
 which reads each tool's own session store:
 
 ```bash
-agentspec session list <claude|codex|copilot|gemini>     # id | time | first prompt
-agentspec session export <tool> --last                   # full transcript as markdown
+anycontext session list <claude|codex|copilot|gemini>     # id | time | first prompt
+anycontext session export <tool> --last                   # full transcript as markdown
 ```
 
-agentspec has no `agy` source yet (its `gemini` source reads the legacy Gemini
+anycontext has no `agy` source yet (its `gemini` source reads the legacy Gemini
 CLI store, not `~/.gemini/antigravity-cli/`). For agy panes, fall back to
 `capture` and resume with `agy -c` / `agy --conversation <id>`.
 

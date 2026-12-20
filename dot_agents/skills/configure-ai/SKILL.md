@@ -1,7 +1,7 @@
 ---
 name: configure-ai
 description: Authors AGENTS.md, PRODUCT.md, DESIGN.md and ARCHITECTURE.md and defines the skills-vs-docs boundary for a repo. Configures AI coding tools (Claude Code, Codex, Antigravity CLI, Copilot) and the skills-as-docs philosophy. Use when creating or auditing AGENTS.md, setting up AI tooling for a project, or deciding what belongs in a skill versus docs/. Do NOT use for README structure -> use write-readme; for llms.txt generation -> use create-llms-txt; for Claude-specific skill features (invocation control, subagents, model overrides) -> use extend-oss-skills-to-claude.
-allowed-tools: Read, Grep, Glob, Edit, Write, Bash(git log *), Bash(agentspec session search *)
+allowed-tools: Read, Grep, Glob, Edit, Write, Bash(git log *), Bash(anycontext session search *)
 metadata:
   title: AI Workflows
   category: ai
@@ -56,7 +56,7 @@ Claude Code is configured per-project via `CLAUDE.md` files at the repository ro
 Every repo MUST have `AGENTS.md` at root.
 
 Use [project guidance](references/project-guidance.md) to create or refresh the three companion files.
-Keep the instructions usable without installed skills or an AgentSpec account.
+Keep the instructions usable without installed skills or an anycontext account.
 
 ### Template Structure
 

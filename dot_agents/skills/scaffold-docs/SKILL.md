@@ -58,7 +58,7 @@ produces lives next to the code that produces it.
 | Benchmark or eval results (JSON, CSV, logs) | `benchmarks/results/` (or `evals/results/`) at the repo root |
 | Report on those results (method, provenance, tables) | `docs/reference/benchmarks.md`, tables embedded from the results with fsrc |
 | Images, screenshots, rendered diagrams embedded in docs | `docs/assets/`, with a diagram's source (`.d2`, `.mmd`) beside its render |
-| Demo captures | `showcase/` (owned by teasr) |
+| Demo captures | `showcase/` (owned by anyshot) |
 
 Keep the architecture summary at root. Link detailed explanations under `docs/architecture/`.
 Move other documents, including

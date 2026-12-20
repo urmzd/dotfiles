@@ -103,11 +103,11 @@ if [ -n "$repo" ]; then
     done
     if [ -f "$repo/skills/$name/SKILL.md" ]; then
         record must skill pass "skills/$name/SKILL.md"
-        if command -v agentspec >/dev/null 2>&1; then
-            if agentspec manage validate "$repo/skills/$name" 2>&1 | grep -q "is valid"; then
+        if command -v anycontext >/dev/null 2>&1; then
+            if anycontext manage validate "$repo/skills/$name" 2>&1 | grep -q "is valid"; then
                 record must skill-valid pass "skills/$name/SKILL.md is a valid skill"
             else
-                record must skill-valid fail "skills/$name/SKILL.md does not pass 'agentspec manage validate'"
+                record must skill-valid fail "skills/$name/SKILL.md does not pass 'anycontext manage validate'"
             fi
         fi
     else

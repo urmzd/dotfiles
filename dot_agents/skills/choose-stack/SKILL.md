@@ -2,7 +2,7 @@
 name: choose-stack
 description: >
   Canonical tech-stack reference organized by purpose: release/versioning (sr),
-  docs/demos (teasr, fsrc), codegen (oag), and per-language tools (cargo, clippy,
+  docs/demos (anyshot, fsrc), codegen (oag), and per-language tools (cargo, clippy,
   clap, golangci-lint, biome, tsdown, uv, ruff, ty, pytest, pydantic, fastapi).
   Use when choosing a library, picking the standard CLI/linter/logging tool for a
   language, setting up a project, or asking "what do we use for X." Do NOT use for
@@ -23,7 +23,7 @@ metadata:
 
 ## Documentation & Demos
 
-- **teasr** automated screenshot/GIF capture (web, terminal, screen)
+- **anyshot** automated screenshot/GIF capture (web, terminal, screen)
 - **fsrc** sync source code into markdown files
 
 ## Code Generation

@@ -231,7 +231,7 @@ run *args="":
     uv run python -m <package_name> {{args}}
 
 record:
-    teasr showme
+    anyshot showme
 ```
 
 Replace `<package_name>` with the actual package name.

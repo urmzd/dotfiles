@@ -43,7 +43,7 @@ The commit log alone never does that.
    - Never claim a check you did not run. Unrun checks are unchecked boxes.
 
 3. **Make the demo** (see Demo rules). `gh` cannot upload images, so use a
-   capture that is already hosted (teasr output, a release asset, a CI
+   capture that is already hosted (anyshot output, a release asset, a CI
    artifact, a committed showcase image) or a fenced terminal block. Do not
    commit screenshots just for the PR.
 
@@ -83,7 +83,7 @@ The commit log alone never does that.
 
 | Change | Demo |
 |--------|------|
-| UI, console, site | Screenshot or GIF (teasr, or a browser capture) of the changed screen |
+| UI, console, site | Screenshot or GIF (anyshot, or a browser capture) of the changed screen |
 | CLI or tool output | Fenced block of the real command and its output |
 | Infrastructure | The plan summary plus the resource addresses it creates or changes |
 | Build, CI, Docker | The failing line before and the passing line after |

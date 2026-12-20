@@ -74,7 +74,7 @@
 #   codex --strict-config exec --skip-git-repo-check "noop" </dev/null
 # ---------------------------------------------------------------------------
 
-model = "gpt-6.2-sol"
+model = "gpt-6.3-astra"
 model_reasoning_effort = "high"
 model_reasoning_summary = "auto"
 

@@ -1,18 +1,22 @@
 #!/usr/bin/env bash
 {% include "bash-modern.sh" %}
-# Install agentspec, register the dotfiles skills and agents, then add the
-# agentspec sources of the selected skill packs (catalog.toml `skills`).
-# Re-runs when that list changes; agentspec skips what it already has.
+# Install anycontext, register the dotfiles skills and agents, then add the
+# anycontext sources of the selected skill packs (catalog.toml `skills`).
+# Re-runs when that list changes; anycontext skips what it already has.
 set -euo pipefail
 {% include "ui.sh" %}
 ui_section "Agent skills"
 
-if ! command -v agentspec &>/dev/null; then
-    if ! ui_run "installed agentspec" fetch_and_run https://raw.githubusercontent.com/urmzd/agentspec/main/install.sh sh; then
+if ! command -v anycontext &>/dev/null; then
+    if ! ui_run "installed anycontext" fetch_and_run https://raw.githubusercontent.com/urmzd/anycontext/main/install.sh sh; then
         ui_hint "skills sync skipped; rerun dotfiles apply --hooks once the network is back"
         exit 0
     fi
 fi
+
+# The bundled anycontext skills. This also retires agentspec-usage, the
+# bundled skill from before the rename to anycontext.
+ui_run "installed the bundled anycontext skills" anycontext bootstrap || true
 
 # Local skills and agents first (deployed by the apply; see
 # run_after_sync-agent-resources for why not the source), then each selected
@@ -26,10 +30,10 @@ SOURCES=(
 for src in ${SOURCES[@]+"${SOURCES[@]}"}; do
     label="$src"
     [[ "$src" == /* ]] && label="dotfiles skills and agents"
-    ui_run "added $label" agentspec manage add "$src" --all-tools || true
+    ui_run "added $label" anycontext manage add "$src" --all-tools || true
 done
 
-ui_run "linked into every installed AI tool" agentspec sync --fast || true
+ui_run "linked into every installed AI tool" anycontext sync --fast || true
 {%- if not skills.packs %}
 ui_hint "more skill packs (scaffolding, review, frameworks): dotfiles package"
 {%- endif %}
