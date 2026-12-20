@@ -1,0 +1,167 @@
+# Release-note sources for the track-changelogs skill.
+#
+# One [[source]] per product. Add a product here when we start to use it or
+# to build on it. Put sources that must stay private in
+# $TRACK_CHANGELOGS_DIR/sources.toml instead: the script reads both, and an
+# entry there with the same id replaces the one here.
+#
+# Fields:
+#   id        Short, stable name. The ledger keys entries by it: never rename.
+#   name      Display name.
+#   kind      feed      RSS or Atom.
+#             github    GitHub releases of `repo` (drafts and prereleases skipped).
+#             markdown  A Markdown page with one dated heading per change set.
+#             cards     An HTML page of linked cards, each with a date inside.
+#   url       What the script fetches. Prefer a feed, then a page's .md form.
+#   repo      For kind = "github": owner/name.
+#   home      The page a person reads.
+#   used_for  Why we care: what we build on it or configure for it.
+#   watch     Words that mark an entry as worth a closer look.
+
+[[source]]
+id = "slack-platform"
+name = "Slack platform (API, apps, SDKs)"
+kind = "feed"
+url = "https://docs.slack.dev/changelog/rss.xml"
+home = "https://docs.slack.dev/changelog"
+used_for = "Humagen's Slack app (apps/slack, Socket Mode) and webhook connector: scopes, OAuth installs, agent sessions, streaming, Block Kit, canvases."
+watch = ["scope", "oauth", "token", "install", "add to slack", "agent", "assistant", "session", "stream", "socket mode", "block kit", "canvas", "rate limit", "deprecat", "retire", "mcp", "chat.postmessage", "files"]
+
+[[source]]
+id = "slack-app"
+name = "Slack desktop app"
+kind = "feed"
+url = "https://slack.com/release-notes/mac/rss"
+home = "https://slack.com/release-notes/mac"
+used_for = "The client our Slack users see: how agent views, threads and app surfaces render."
+watch = ["agent", "ai", "app", "canvas", "workflow", "huddle", "search", "thread"]
+
+[[source]]
+id = "claude-code"
+name = "Claude Code"
+kind = "github"
+repo = "anthropics/claude-code"
+url = "https://github.com/anthropics/claude-code/releases"
+home = "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
+used_for = "Daily driver. dotfiles manages its settings, hooks, skills and subagents (dot_claude, dot_agents)."
+watch = ["hook", "skill", "plugin", "subagent", "agent", "setting", "permission", "mcp", "worktree", "statusline", "sandbox", "model", "breaking", "deprecat", "remove"]
+
+[[source]]
+id = "claude-platform"
+name = "Claude Platform (API, SDKs, Console)"
+kind = "markdown"
+url = "https://platform.claude.com/docs/en/release-notes/overview.md"
+home = "https://platform.claude.com/docs/en/release-notes/overview"
+used_for = "Humagen's Anthropic provider: models, tools, MCP connector, caching, files, batches, pricing, deprecations."
+watch = ["model", "tool", "mcp", "cache", "caching", "batch", "files", "skills", "agent", "beta", "deprecat", "retire", "pricing", "rate limit", "workload identity", "context"]
+
+[[source]]
+id = "claude-apps"
+name = "Claude apps (claude.ai, desktop, mobile)"
+kind = "feed"
+url = "https://claude.com/changelog/rss.xml"
+home = "https://support.claude.com/en/articles/12138966-release-notes"
+used_for = "claude.ai and desktop: connectors, artifacts, projects, Claude in Slack, Cowork."
+watch = ["connector", "mcp", "artifact", "project", "slack", "memory", "agent", "skill", "desktop", "deprecat", "retire"]
+
+[[source]]
+id = "codex"
+name = "OpenAI Codex (CLI, app, cloud)"
+kind = "feed"
+url = "https://developers.openai.com/codex/changelog/rss.xml"
+home = "https://developers.openai.com/codex/changelog"
+used_for = "Second agent CLI. dotfiles manages its config, profiles and guardian reviewer (dot_codex)."
+watch = ["config", "profile", "sandbox", "approval", "guardian", "review", "mcp", "skill", "agents.md", "hook", "plugin", "model", "breaking", "deprecat", "remove"]
+
+[[source]]
+id = "openai-api"
+name = "OpenAI API"
+kind = "markdown"
+url = "https://developers.openai.com/api/docs/changelog.md"
+home = "https://developers.openai.com/api/docs/changelog"
+used_for = "Humagen's OpenAI provider: Responses API, models, built-in tools, pricing, deprecations."
+watch = ["responses", "model", "tool", "mcp", "realtime", "audio", "batch", "deprecat", "retire", "pricing", "workload identity"]
+
+[[source]]
+id = "devin"
+name = "Devin"
+kind = "feed"
+url = "https://docs.devin.ai/release-notes/overview/rss.xml"
+home = "https://docs.devin.ai/release-notes/overview"
+used_for = "Agent product we compare Humagen against: Slack, Linear and GitHub integrations, sessions, playbooks."
+watch = ["slack", "linear", "github", "api", "mcp", "session", "playbook", "knowledge", "review", "integration"]
+
+[[source]]
+id = "linear"
+name = "Linear"
+kind = "feed"
+url = "https://linear.app/rss/changelog.xml"
+home = "https://linear.app/changelog"
+used_for = "Issue tracker and agent platform: API, webhooks, agents, MCP, Slack and GitHub integrations."
+watch = ["api", "webhook", "agent", "mcp", "integration", "slack", "github", "automation", "oauth", "sdk"]
+
+[[source]]
+id = "granola"
+name = "Granola"
+kind = "cards"
+url = "https://www.granola.ai/updates"
+home = "https://www.granola.ai/updates"
+used_for = "Meeting notes: MCP, agent briefs, integrations that feed meeting context to agents."
+watch = ["mcp", "api", "agent", "brief", "integration", "slack", "zapier", "claude", "chatgpt"]
+
+[[source]]
+id = "github"
+name = "GitHub"
+kind = "feed"
+url = "https://github.blog/changelog/feed/"
+home = "https://github.blog/changelog/"
+used_for = "Humagen's GitHub App integration, Actions CI, trusted publishing, Copilot."
+watch = ["app", "webhook", "actions", "api", "oidc", "trusted publishing", "ruleset", "copilot", "agent", "mcp", "deprecat", "retire", "breaking", "token"]
+
+[[source]]
+id = "gemini-cli"
+name = "Gemini CLI"
+kind = "github"
+repo = "google-gemini/gemini-cli"
+url = "https://github.com/google-gemini/gemini-cli/releases"
+home = "https://github.com/google-gemini/gemini-cli/releases"
+used_for = "Agent CLI that dotfiles configures (dot_gemini) and anycontext links skills into."
+watch = ["config", "setting", "skill", "extension", "mcp", "hook", "agent", "breaking", "deprecat"]
+
+[[source]]
+id = "gemini-api"
+name = "Gemini API"
+kind = "markdown"
+url = "https://ai.google.dev/gemini-api/docs/changelog.md.txt"
+home = "https://ai.google.dev/gemini-api/docs/changelog"
+used_for = "Fallback model provider: models, caching, pricing, deprecations."
+watch = ["model", "cache", "caching", "pricing", "deprecat", "retire", "tool", "live api"]
+
+[[source]]
+id = "copilot-cli"
+name = "GitHub Copilot CLI"
+kind = "github"
+repo = "github/copilot-cli"
+url = "https://github.com/github/copilot-cli/releases"
+home = "https://github.com/github/copilot-cli/releases"
+used_for = "Agent CLI that dotfiles configures (dot_copilot) and anycontext links skills into."
+watch = ["config", "setting", "skill", "mcp", "agent", "hook", "model", "breaking"]
+
+[[source]]
+id = "mcp-spec"
+name = "Model Context Protocol spec"
+kind = "github"
+repo = "modelcontextprotocol/modelcontextprotocol"
+url = "https://github.com/modelcontextprotocol/modelcontextprotocol/releases"
+home = "https://modelcontextprotocol.io/specification/draft/changelog"
+used_for = "Humagen's MCP client and server: auth, transports, tool and resource shapes."
+watch = ["auth", "oauth", "transport", "tool", "resource", "elicitation", "sampling", "task", "breaking"]
+
+[[source]]
+id = "tailscale"
+name = "Tailscale"
+kind = "feed"
+url = "https://tailscale.com/changelog/index.xml"
+home = "https://tailscale.com/changelog"
+used_for = "Humagen's tailscale sign-in, the CI runner network, serve and funnel."
+watch = ["serve", "funnel", "oidc", "identity", "acl", "grant", "kubernetes", "operator", "security", "ssh"]
