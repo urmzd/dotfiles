@@ -1,5 +1,15 @@
 # Changelog
 
+<!-- sr:release 0.50.0 -->
+## 0.50.0 (2026-12-20)
+
+### Features
+
+- **skills**: add track-changelogs for release notes of the products we use (#67) ([4cb9830](https://github.com/urmzd/dotfiles/commit/4cb9830ad8244904557a39ac21417f5e592d578c))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.49.2...v0.50.0)
+
+
 <!-- sr:release 0.49.2 -->
 ## 0.49.2 (2026-12-16)
 
