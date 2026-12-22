@@ -133,7 +133,7 @@ dotfiles tidy                    # Sort skill lists, format the CLI, remove junk
 **Upstream-pinned installers** (security/auth fixes ship faster than distro repos):
 - gcloud + aws-cli, [`run_onchange_after_install-cloud-clis.sh.tmpl`](run_onchange_after_install-cloud-clis.sh.tmpl)
 - Snowflake Cortex Code, [`run_onchange_after_install-cortex.sh.tmpl`](run_onchange_after_install-cortex.sh.tmpl) (gated on `install_cortex` feature flag)
-- gh CLI extensions, [`run_onchange_after_install-gh-extensions.sh.tmpl`](run_onchange_after_install-gh-extensions.sh.tmpl) ([`github/gh-stack`](https://github.com/github/gh-stack) for stacked PRs)
+- gh CLI extensions, [`run_after_install-gh-extensions.sh.tmpl`](run_after_install-gh-extensions.sh.tmpl) ([`github/gh-stack`](https://github.com/github/gh-stack) for stacked PRs)
 
 **Optional packages** live in [`catalog.toml`](catalog.toml), grouped by category:
 

@@ -19,7 +19,7 @@
 - [dot_agents/skills/](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/): Portable AI agent skills directory
 - [dot_agents/agents/](https://github.com/urmzd/dotfiles/blob/main/dot_agents/agents/): Subagent definitions
 - [dot_codex/](https://github.com/urmzd/dotfiles/blob/main/dot_codex/): Codex CLI config (workspace-write "Auto" base + writer/reviewer/plan/guardian profiles and `/agent` subagents)
-- [dot_gemini/settings.json](https://github.com/urmzd/dotfiles/blob/main/dot_gemini/settings.json): Legacy Gemini CLI settings, kept as Antigravity CLI (agy) first-run migration seed
+- [dot_gemini/modify_settings.json.tmpl](https://github.com/urmzd/dotfiles/blob/main/dot_gemini/modify_settings.json.tmpl): Merge managed defaults into existing Gemini settings and preserve user values for Antigravity CLI migration
 - [dot_copilot/settings.json](https://github.com/urmzd/dotfiles/blob/main/dot_copilot/settings.json): GitHub Copilot CLI config (model, effort, theme)
 
 ## Agents
