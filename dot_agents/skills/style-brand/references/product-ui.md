@@ -27,6 +27,40 @@ win where they differ.
 - **Fold only what is long and rarely needed**: a schema, raw JSON, a form for the
   rare case. A fold holds no fold.
 
+## Lining up
+
+A person sent a phone screenshot of a setup list whose inner rows sat in a second
+box, so their buttons ended short of the outer ones: "can we please keep this
+aligned useless parts can go away or have the labels above - we need more
+consistency".
+
+- **A list keeps one set of columns at every depth**: a mark, the words, a control.
+  An indent never moves a control off its edge. What opens under a row starts where
+  the row's words do.
+- **Never a box in a box.** Inside a box, use hairlines and space.
+- **Buttons in a column are one width.** Set a least width that fits the longest
+  word, and check it on a touch screen, where button styles often change.
+- **Closed rows are one line and one height.** Show help once the row is open.
+- **Say what rows share once, in a label above them**, not on each row.
+- **Measure it.** Read the left and right edges of every control in the list at 1280
+  and 390 wide, in each open state. More than one value means it is not aligned.
+
+## Less on the page
+
+- **Delete text a person can act without.** A field has one label. Its second line is
+  for an error or a fact they cannot guess.
+- **Say each fact once on a page.** Secondary detail goes in the drawer or a tooltip.
+- **Count and mark only what someone will act on.** A status on every row is noise.
+- **Reserve the space.** Loading, hover and selection never move anything, and a
+  selected item does not change weight.
+- **When you take something out, take out its code and wording too.**
+
+Some of these came from comparing notes with
+[deslop-ui](https://github.com/gwevans/skills/blob/main/skills/deslop-ui/SKILL.md),
+read 2026-12-25. It has no licence file, so link to it and do not copy it in. It
+wants no labels above headings and badges only for exceptions. Here, a small label
+above a group of rows is right, and a store row may say Added.
+
 ## Lists of facts
 
 - **Never a run of names.** `file_read, web_fetch, shell` is noise. Draw each as a
@@ -67,7 +101,8 @@ win where they differ.
 3. Point at each thing that can be pressed, without moving the pointer over it. If
    you have to guess, it needs an edge or an underline.
 4. Read each list aloud. If it is a run of code names, group it and use words.
-5. Take out every arrow, box in a box and helper line a person would not miss.
+5. Measure the edges of the marks, words and controls in each list, open and closed.
+6. Take out every arrow, box in a box and helper line a person would not miss.
 
 ## Component libraries
 
