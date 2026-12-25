@@ -40,7 +40,7 @@ The commit log alone never does that.
    - Tests or build: the command and its pass line (`ok`, test counts)
    - Infrastructure: the `terraform plan` summary (`Plan: 1 to add, 0 to change, 0 to destroy`) and the resource addresses
    - Bug fix: the failing output before, the passing output after
-   - Never claim a check you did not run. Unrun checks are unchecked boxes.
+   - Never claim a check you did not run. List checks not yet run under Notes.
 
 3. **Make the demo** (see Demo rules). `gh` cannot upload images, so use a
    capture that is already hosted (anyshot output, a release asset, a CI
@@ -64,15 +64,17 @@ The commit log alone never does that.
    - <Alternatives rejected, only if a reviewer would ask.>
 
    ## Verification
-   - [x] <check run>: `<command>` gives `<result line>`
-   - [ ] <check not yet run, e.g. "deploy after merge">
+   - <check run>: `<command>` gives `<result line>`
 
    ## Demo
    <Screenshot, GIF, terminal capture, or plan excerpt. "None: <reason>" only when nothing is observable.>
 
    ## Notes
-   <Breaking changes, follow-ups, rollout order, what the reviewer must do. Omit if empty.>
+   <Breaking changes, follow-ups, rollout order, checks not yet run, what the reviewer must do. Omit if empty.>
    ```
+
+   Add only what a reviewer needs. No checklist the repo template does not ask
+   for, and no names or projects the change does not touch.
 
 6. **Create**: `gh pr create --title "<title>" --body-file <file>` (or a quoted
    HEREDOC). Never `--fill`: it copies the commit message and skips all of the above.

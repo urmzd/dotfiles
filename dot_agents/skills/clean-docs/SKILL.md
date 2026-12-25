@@ -55,6 +55,9 @@ Clean documentation so users can act on it quickly and agents can parse it relia
 | User-first | Lead with what the user can do, then prerequisites, then edge cases. |
 | Accurate | Commands, paths, flags, and tool names must match current source or CLI help. |
 | Focused | Remove filler, repeated setup prose, trailing summaries, and unsupported claims. |
+| Concrete | Lead with the specific outcome or fact. Cut stock phrases ("as measured by", "seamless", "robust", "in summary") and claims that are givens. |
+| Short intro | One to three sentences before the first heading or list. The structure carries the rest. |
+| Relevant | Mention only what the reader needs. No unrelated projects, names, or checklists. |
 | Scannable | Prefer short sections, tables for matrices, bullets for steps, and fenced code with language tags. |
 | Actionable | Every major section should help users install, configure, run, verify, troubleshoot, or extend. |
 
