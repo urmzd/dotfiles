@@ -75,7 +75,7 @@
 # ---------------------------------------------------------------------------
 
 model = "gpt-6.3-astra"
-model_reasoning_effort = "high"
+model_reasoning_effort = "medium"
 model_reasoning_summary = "auto"
 
 # ---- Auto: sandboxed writes, escalations get approved ----------------------
