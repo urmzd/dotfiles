@@ -6,8 +6,9 @@ For any UI, design, brand or landing page ask, load the `style-brand` skill and 
 For app screens, follow its product UI rules. The ones people repeat most:
 
 - A control looks pressable before anyone touches it: an edge on a button, an underline on a link. Never muted words alone.
-- No chevrons or triangles on controls. Write short facts out. A fold ends in a Show or Hide button.
-- A list keeps one set of columns at every depth: mark, words, control, with buttons of one width. No box in a box. Closed rows are one line. What rows share is a label above them.
+- No chevrons or triangles on controls. Write short facts out. Show and hide are an eye and a slashed eye, never a button with a word.
+- A list keeps one set of columns at every depth: mark, words, control, with buttons of one width. No box in a box. Closed rows are one line. What rows share is a label above them. Actions under a form are one width.
+- Setting up asks one question a screen, with Continue on each, like Linear. Never a list of steps that open in place.
 - Delete helper text a person can act without.
 - Tools and permissions are pills in words, grouped as read, write and destructive from what the system declares. Never a run of raw names.
 - When I correct a UI pattern, fix every place that has it, write the rule in the project's `AGENTS.md`, and add a check that fails if it comes back.{% endif %}

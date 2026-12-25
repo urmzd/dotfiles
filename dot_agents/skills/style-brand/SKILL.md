@@ -97,7 +97,10 @@ each one on the screenshot, not in the code.
 - **A control that looks like a caption.** Plain muted words such as "Set up" at
   the end of a row. Give a verb an edge and a way back an underline.
 - **Small arrows on controls.** Chevrons and disclosure triangles beside a name.
-  Write short facts out, and end a fold in a Show or Hide button.
+  Write short facts out. Show and hide are an eye and a slashed eye, never a word
+  in a button.
+- **Setup as a list.** Every step on one page, each with its own Set Up button. Ask one
+  question a screen and move on with Continue.
 - **A run of raw names.** Tools, permissions or tags as comma-separated code
   names. Use pills in words, grouped by what they can do.
 - **Missing structure.** Comparable records belong in a table. One object with

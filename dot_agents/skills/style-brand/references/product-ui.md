@@ -12,9 +12,13 @@ win where they differ.
   only change under a pointer read as a caption, and nobody presses a caption.
   The person said: "set up without buttons? looks like wording".
 - **The button says which way it goes.** Set Up starts something, Change opens
-  something finished, Hide closes what is open and is the quieter of the two.
+  something finished. A button with a word does something.
+- **Show and hide are an eye and a slashed eye**, alone, with no box and no word. They
+  only change what is in view. The person said: "should just be the eye or eye with
+  the slash; why is there buttons for that?" Give the icon a label for a screen
+  reader, and keep the same element when it changes, so focus stays on it.
 - **No small arrows on controls.** No chevron, no browser triangle and no ▸ beside
-  a name. What opens in place ends in a small Show or Hide button. A menu's
+  a name. What opens in place ends in an eye. A menu's
   button is its words alone. Keep a right arrow only for a link to another page.
 - **The whole row can be the target**, and the button is still drawn.
 - **One primary action in view.** Taking away is never as loud as adding: Remove
@@ -26,6 +30,28 @@ win where they differ.
   folded. If the row has no room, it goes in the drawer the row opens.
 - **Fold only what is long and rarely needed**: a schema, raw JSON, a form for the
   rare case. A fold holds no fold.
+
+## Setting up and onboarding
+
+The person said of a setup page that listed every step with a Set Up button: "think
+of onboarding process; it first asks for the name, and then continues; look at linear
+as an example".
+
+- **One question a screen**, never a list of steps that open in place. A heading that
+  asks, one line on why, the answer, then the actions.
+- **Continue is the main action on every screen.** It saves and moves on. Do not call
+  it Save on one screen and Connect on the next.
+- **Skip only where the product works without an answer.** Always give a way to leave
+  and a way back later.
+- **Choose, then give.** Pick from a short list on one screen, and ask for what the
+  choice takes on the next.
+- **Nothing moves but the question.** Heading, Back, the way out and the progress dots
+  keep their places. The actions stay in view under a long screen.
+- **Give it the whole window**, with no navigation beside it, and give every screen an
+  address, so the browser's Back works.
+- **End in the product**, on the first piece of real work, not on a summary.
+- **Work the steps out from what is there**, so a person who comes back starts at what
+  is left and nothing is ticked by hand.
 
 ## Lining up
 
@@ -40,6 +66,9 @@ consistency".
 - **Never a box in a box.** Inside a box, use hairlines and space.
 - **Buttons in a column are one width.** Set a least width that fits the longest
   word, and check it on a touch screen, where button styles often change.
+- **Actions line up too.** A form is its fields, then its actions under them, all one
+  width. Two buttons sized by their own words, one under the other, look like a
+  mistake. On a phone, run them from the words to the end of the control column.
 - **Closed rows are one line and one height.** Show help once the row is open.
 - **Say what rows share once, in a label above them**, not on each row.
 - **Measure it.** Read the left and right edges of every control in the list at 1280
