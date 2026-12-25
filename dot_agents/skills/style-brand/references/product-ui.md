@@ -58,6 +58,10 @@ as an example".
 - **Give it the whole window**, with no navigation beside it, and give every screen an
   address, so the browser's Back works.
 - **End in the product**, on the first piece of real work, not on a summary.
+- **A page that needs setting up shows one Set Up button into this flow**, never a list
+  of Add buttons. The person asked for a project's page in "the same onboarding style".
+  List what is set already under the button, each with Edit or View, all one width, and
+  leave out a step with nothing to answer.
 - **Work the steps out from what is there**, so a person who comes back starts at what
   is left and nothing is ticked by hand.
 
