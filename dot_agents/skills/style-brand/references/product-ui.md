@@ -65,6 +65,23 @@ as an example".
 - **Work the steps out from what is there**, so a person who comes back starts at what
   is left and nothing is ticked by hand.
 
+- **Making a thing is a guide too.** Its first screen asks the name and Continue makes
+  it, so leaving at any point keeps what was answered.
+- **Say what a choice costs before it is made**, once, as the label over the rows it is
+  true of.
+
+## Names
+
+A person had to ask what a corpus was, how it differed from the library, and about
+"artifacts vs corpus", then said: "make it consistent then please".
+
+- **A thing has one name everywhere it is read**: titles, buttons, errors, messages and
+  what an agent is told. Pick the word its users would say.
+- **A word of the API or the code stays there.** Keep paths, fields and tool names as
+  they are, so nothing breaks, and never show them.
+- **Define the names in one place**, say in one line under each what it is for, and add
+  a test that fails when an old name comes back.
+
 ## Lining up
 
 A person sent a phone screenshot of a setup list whose inner rows sat in a second
