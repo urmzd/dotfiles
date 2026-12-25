@@ -119,8 +119,10 @@ the composer footer" or "tables for lists of records">.
 
 1. Search the code for every instance of the pattern and list them.
 2. Change every instance to follow the rule, using one shared component.
-3. Capture each changed screen at phone and desktop width.
-4. Report the list with done or skipped, and why for each skip.
+3. Write the rule in the project's AGENTS.md and add a check that fails when the
+   old pattern comes back.
+4. Capture each changed screen at phone and desktop width.
+5. Report the list with done or skipped, and why for each skip.
 ```
 
 ## brand
@@ -194,7 +196,7 @@ Review <pull request or branch> as a visual reviewer. You did not build it.
    dark, and capture it. Compare with the before state at the same size.
 3. Check each item, the mishap list in style-brand, and the project's
    decision log. For web UI, apply the verification checklist in
-   references/web-design.md.
+   references/web-design.md. For an app screen, apply references/product-ui.md.
 4. Report blockers first, each with a capture path. Say what you could not
    see.
 ```

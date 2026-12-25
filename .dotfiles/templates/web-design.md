@@ -1,4 +1,11 @@
 {%- if "style-brand" not in skills.hidden %}
 ## Website and interface design
 
-For any UI, design, brand or landing page ask, load the `style-brand` skill and follow its UI work practices first. For websites, follow its web design reference. For interfaces where people direct agent work, follow its AI workspace reference. To start from a ready prompt, invoke the skill with a prompt name, for example `fix`, `show` or `think`.{% endif %}
+For any UI, design, brand or landing page ask, load the `style-brand` skill and follow its UI work practices first. For websites, follow its web design reference. For interfaces where people direct agent work, follow its AI workspace reference. To start from a ready prompt, invoke the skill with a prompt name, for example `fix`, `show` or `think`.
+
+For app screens, follow its product UI rules. The ones people repeat most:
+
+- A control looks pressable before anyone touches it: an edge on a button, an underline on a link. Never muted words alone.
+- No chevrons or triangles on controls. Write short facts out. A fold ends in a Show or Hide button.
+- Tools and permissions are pills in words, grouped as read, write and destructive from what the system declares. Never a run of raw names.
+- When I correct a UI pattern, fix every place that has it, write the rule in the project's `AGENTS.md`, and add a check that fails if it comes back.{% endif %}

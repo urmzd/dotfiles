@@ -26,7 +26,8 @@ metadata:
 | Any UI, design or brand ask, before anything else | [UI work practices](references/ui-work-practices.md) |
 | The user named a prompt (`/style-brand fix ...`) | [Prompt library](references/prompts.md) |
 | A website, landing page or docs site | [Shared web design standard](references/web-design.md) |
-| Product UI: an app screen, dashboard, panel or component | [Shared web design standard](references/web-design.md) |
+| Product UI: an app screen, dashboard, settings, store, setup flow or component | The standard, then [Product UI rules](references/product-ui.md) |
+| A list of component libraries, or "would this library help?" | [Component libraries](references/product-ui.md#component-libraries) |
 | A logo, favicon, app icon, install manifest or link preview | [Logo, icons, install and link previews](references/site-icons-and-previews.md) |
 | An interface where people direct and review agent work | The standard, then [AI workspace design](references/ai-workspace-design.md) |
 | The user shared a link, or you need precedent | [Who to study](references/who-to-study.md) |
@@ -74,6 +75,8 @@ through the order below.
    against the mishap list below.
 8. **Report against the list** from step 1, with the screenshots. Name any
    state you did not see.
+9. **Write corrections down.** When the user corrects a pattern, follow [UI work
+   practices](references/ui-work-practices.md) 12 so they never say it twice.
 
 Keep project-specific fonts, palette, content decisions and approved
 exceptions in that project's design notes. Standardize the method and quality
@@ -91,6 +94,12 @@ each one on the screenshot, not in the code.
 - **Words where a familiar icon would do.** Use a well-known icon for a
   well-known action, with an accessible name. Use one icon set at one size per
   context. Never put two icons that mean the same thing side by side.
+- **A control that looks like a caption.** Plain muted words such as "Set up" at
+  the end of a row. Give a verb an edge and a way back an underline.
+- **Small arrows on controls.** Chevrons and disclosure triangles beside a name.
+  Write short facts out, and end a fold in a Show or Hide button.
+- **A run of raw names.** Tools, permissions or tags as comma-separated code
+  names. Use pills in words, grouped by what they can do.
 - **Missing structure.** Comparable records belong in a table. One object with
   its actions belongs in a card. Nothing should float without a container or
   an alignment line it shares with its neighbors.
@@ -100,7 +109,7 @@ each one on the screenshot, not in the code.
   blur and legibility before adding motion. Logos and icons are vector files.
 - **Fonts that silently fall back.** Check the computed font family in the
   browser. A correct stylesheet does not prove the font loaded.
-- **Inconsistent controls.** Chevrons, icon sizes and button heights that
+- **Inconsistent controls.** Icon sizes, button shapes and heights that
   differ between similar controls, or content that overflows its button.
 - **Copying a reference.** A link the user shares is something to study. See
   [who to study](references/who-to-study.md) for how.
