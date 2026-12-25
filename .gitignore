@@ -248,3 +248,4 @@ cli/target/
 !dot_local/
 !dot_local/bin/
 !dot_local/bin/executable_go
+!dot_local/bin/executable_render-gate
