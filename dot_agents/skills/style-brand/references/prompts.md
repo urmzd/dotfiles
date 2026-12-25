@@ -11,6 +11,9 @@ practices](ui-work-practices.md) so the agent works in the right shape.
 - **By hand:** copy a prompt, replace the `<angle brackets>`, and attach
   screenshots.
 
+The words in these prompts have fixed meanings. Read their entries in [design
+terms](design-terms.md) first.
+
 Every prompt works better with these four lines of context:
 
 ```text
@@ -24,6 +27,14 @@ Done means: <what I should see when it is right>
 |---|---|---|
 | [`fix`](#fix) | Something on a screen is wrong and you have a screenshot | Act |
 | [`clean`](#clean) | A screen is cluttered or "not clean" | Act |
+| [`consistent`](#consistent) | Two screens or products should match and do not | Act |
+| [`align`](#align) | Things are off center, uneven, cut off or overlapping | Act |
+| [`navigate`](#navigate) | Tabs, sidebar, drawers or scrolling feel strange | Show, then Act |
+| [`words`](#words) | The screen has too much text, or labels do not make sense | Act |
+| [`icons`](#icons) | Icons are missing, mixed, or repeat a label | Act |
+| [`color`](#color) | Colors look random, or the screen has no character | Act |
+| [`modern`](#modern) | It looks generic, dated or like "AI slop" | Show, then Act |
+| [`regress`](#regress) | Approved work is gone, or removed work is back | Act |
 | [`think`](#think) | You want an opinion or a design direction, no code | Answer |
 | [`show`](#show) | You want to see options before anything changes | Show |
 | [`study`](#study) | You like another product's UI and want its lessons | Answer, then Show |
@@ -55,15 +66,163 @@ Fix what these screenshots show: <screenshots>.
 ## clean
 
 ```text
-Clean up <screen or URL>. Clean means fewer elements, one accent color, one
-grid, and nothing without a job.
+Clean up <screen or URL>. Clean means every element has a job and the main one
+is found first. It does not mean an empty screen.
+What bothers me most: <for example "too many buttons in the header">
 
 1. List every element on the screen with what a person does or learns from it.
-2. Remove the ones with no answer. Merge duplicates. Do not add any element,
-   page, label or button.
-3. Keep the palette, type and logo.
-4. Show before and after at phone and desktop width, in light and dark, with
-   the element count for each.
+2. Sort each one: delete (no job, or a repeat), keep visible (used on most
+   visits), move to one "..." menu (useful but rare), or keep as data.
+3. Do not grey out an action or hide it until hover.
+4. Keep the useful records and give them the width. Do not add any element,
+   page, label or button. The one exception is the "..." menu in step 2.
+5. Keep the palette, type and logo.
+6. Show before and after at phone and desktop width, in light and dark, with
+   the count of controls, words and records for each.
+```
+
+## consistent
+
+```text
+Make <screen or product A> consistent with <screen or product B>.
+The one that is right: <A, B, or "you decide and say why">
+What looks different to me: <for example "button heights and card backgrounds">
+
+1. Capture both at the same size and theme, side by side.
+2. Make a table of matching parts: page header, buttons, inputs, menus, cards,
+   tables, empty states, dialogs, icons, and the word used for each thing.
+   Give the measured height, radius, font size, color and gap for each side.
+3. Mark each difference: a mistake, or a real difference in the task.
+   Between two products, the logo and one accent color may differ. Type,
+   spacing, radius, icons and component shapes must match.
+4. Fix mistakes in the shared component or token, not on one page.
+5. Search for other uses of the old version and move them too.
+6. Report the table again with the new values, and the captures.
+```
+
+## align
+
+```text
+Fix the alignment and spacing on <screen>.
+What looks off: <for example "the chevron touches the box">
+
+1. Say what each screenshot shows: the element, its neighbor and the edge that
+   should match.
+2. Measure before you edit: read the box positions in the browser and list the
+   edges and gaps that should be equal, with their values.
+3. Fix the parent layout or the shared component. Do not nudge one element
+   with a negative margin.
+4. Test the longest real label, an empty value, an open menu, and a loading
+   state. Nothing overlaps, clips, or moves when the state changes.
+5. Check 390, 768 and 1440 wide. Report the measurements before and after.
+```
+
+## navigate
+
+```text
+The navigation on <screen> feels wrong: <for example "only one list scrolls"
+or "the tabs look cut off">.
+
+1. Draw the current structure as a tree: pages, tabs, drawers, dialogs, and
+   each area that scrolls.
+2. Mark what breaks these rules: tabs switch views of one object, a page is a
+   different object, a drawer is a short look at one record, a dialog is one
+   decision. Nothing nests inside its own kind.
+3. The sidebar scrolls as one piece, and so does the content. Only the composer
+   stays fixed.
+4. Put tabs, the search icon and the main button in one row, with one line
+   across the full width.
+5. Show me the new tree and a preview before you move any page. Keep old links
+   working.
+6. Then build it. Test Back, Forward, reload, keyboard and a phone.
+```
+
+## words
+
+```text
+Cut and fix the words on <screen>.
+Words that make no sense to me: <list, or "find them">
+
+1. List every piece of text: titles, labels, helper lines, badges, buttons,
+   empty states and errors. Say what each one tells the person.
+2. Delete a line that repeats another line or a visible control.
+3. For each setting, keep a label and one line of about six words that states
+   the effect. Do not explain how the system works.
+4. Use one name for each thing. Check the menu, page title and docs.
+5. Move IDs and technical details to the "..." menu or the record's own page.
+6. An error says what happened and what to do next, once.
+7. Report old text, new text and the word count before and after.
+```
+
+## icons
+
+```text
+Fix the icons on <screen or product>.
+
+1. List each group of controls and what it shows now: icon, label or both.
+2. Apply the rule for its place. Toolbar, composer and row actions: icon only
+   with a tooltip. Navigation and settings lists: icon and label. Primary
+   button: label only.
+3. Use one icon set, one size and one stroke width in each group. One picture
+   has one meaning in the whole product.
+4. Use the official logo file for each outside service. Never a letter in a
+   box, and never a redrawn logo.
+5. Give every icon-only control an accessible name. Check hover and keyboard
+   focus.
+6. Capture each group before and after.
+```
+
+## color
+
+```text
+Fix the color on <screen or product>. <"random colors" or "no character">
+
+1. List every color on the screen and what it means. Read the values in the
+   browser.
+2. Remove a color with no meaning. Surfaces stay neutral. The accent marks
+   selection, focus and the primary action where the project uses it so.
+   Green, amber and red mean status only. Outside logos keep their colors.
+3. If the screen has no character, fix type, spacing and the real logo first.
+   Do not add gradients, glows or colored borders.
+4. Change tokens, not single elements.
+5. Check text contrast in light and dark, and show both.
+```
+
+## modern
+
+```text
+<screen> looks <generic, dated or like "AI slop">. Make it look made for this
+product.
+Example of what bothers me: <element or screenshot>
+
+1. List the signs you see: too many words, too many components, a box with no
+   sign that it opens, a browser default control, a menu far from its control,
+   a card around everything, decoration with no meaning.
+2. For each sign, name the replacement from the product's own components.
+   Dropdowns show the value and a chevron, open at the control, and mark the
+   current choice.
+3. Remove before you restyle. Do not add effects to look modern.
+4. Show me two versions that differ in one way only, next to the current
+   screen. Wait for my pick.
+5. Build the pick in the shared component. Keep keyboard and screen reader
+   support, and check it.
+```
+
+## regress
+
+```text
+<what is gone or came back> on <screen>. It was right on <date, link or
+screenshot, or "I do not remember">.
+
+1. Find the approved version: the decision log, merged pull requests, review
+   captures and git history. Show it to me.
+2. Confirm which commit my URL runs. Say if it is only an old build.
+3. Find the commit that lost it and say why: a bad merge, a rewrite, a branch
+   that never merged, or a stale base.
+4. Restore the original code. Do not rebuild it from memory.
+5. Check the same commit for other lost work and list it.
+6. Add a line to the decision log and, where the project has them, a test or
+   screenshot check. Show the approved capture next to the screen now.
 ```
 
 ## think
@@ -117,7 +276,8 @@ not its look.
 Make <pattern> consistent across <product>. Rule: <for example "icons only in
 the composer footer" or "tables for lists of records">.
 
-1. Search the code for every instance of the pattern and list them.
+1. Search the code for every instance of the pattern and list them. If the rule
+   is not clear, take it from design-terms.md and state it in one line.
 2. Change every instance to follow the rule, using one shared component.
 3. Capture each changed screen at phone and desktop width.
 4. Report the list with done or skipped, and why for each skip.
@@ -152,8 +312,10 @@ Make <animation or page> feel <cinematic, smooth, 3D>. Reference:
    reduced motion.
 4. Record a short video of the result in my browser and show it next to the
    storyboard.
-5. Do not merge until I approve the recording.
-6. Commit the scene or render script, not only its output. Log the variant
+5. On a site, the text is readable before and without the motion. In product
+   UI, use only short transitions that show where something came from or went.
+6. Do not merge until I approve the recording.
+7. Commit the scene or render script, not only its output. Log the variant
    in the decision log as pending until I decide.
 ```
 
