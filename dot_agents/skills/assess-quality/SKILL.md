@@ -185,6 +185,7 @@ When reviewing code, ask: "Why this approach?" If the answer is "it's how we've 
 | God objects with many responsibilities | Small, focused modules with single purpose |
 | Hidden setup requiring tribal knowledge | One-command onboarding via `just init` |
 | Inconsistent CLI output across tools | Shared `ui` module pattern with color semantics |
+| Metadata or config that injects markup or code | Metadata stays data; templates insert escaped values only |
 | Undocumented architectural decisions | Commit body explains why; AGENTS.md captures architecture |
 | Coverage percentage targets | State coverage. Test meaningful paths and edge cases |
 | DI frameworks and service locators | Explicit wiring, visible dependency graphs |

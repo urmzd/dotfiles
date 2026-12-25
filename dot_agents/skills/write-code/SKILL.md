@@ -98,6 +98,27 @@ For comprehensive testing guidance (test types, fixtures, mocks, CI strategy), s
 - **Subprocess safety** editors and TUIs should detect non-interactive environments and disable host integrations (e.g. clipboard)
 - **Shell cold-start hygiene** cache expensive completion setup; auto-discover fpath/plugins
 
+## Remove, Don't Keep
+
+Code that nothing uses is a cost, not a safety net.
+
+| Found | Do |
+|-------|----|
+| Dead code: unused functions, flags, files | Delete it. Do not silence the warning |
+| A shim that still reads an old format | Migrate the callers to the current format, then delete the shim |
+| Backward compatibility for code that was never deployed | Drop it. Nobody depends on it yet |
+| Docs or comments that name removed things | Remove the reference in the same change |
+| Code that looks unused but may be intended | Ask, or wire it in and test it. Never leave it ambiguous |
+
+Before calling something legacy, fetch, search its callers and read its history. A rename is not a removal.
+
+## Fix at the Source
+
+- Fix a bug where it starts. Do not patch the template, the caller or the test to hide it.
+- Use a library or SDK the way it was designed. A workaround around its API usually means the API was misread: read its docs first.
+- Do not silence a warning, a linter or a type error to get a pass. Fix the cause, or state in one line why the warning is wrong.
+- This applies to every bug, not only flaky tests. The `debugger` agent owns the diagnosis loop.
+
 ## My setup
 
 For my personal portfolio specifics (Nix Flakes shells, dotfiles machine polymorphism, Powerlevel10k, Neovim), see the **write-code-portfolio** skill.
