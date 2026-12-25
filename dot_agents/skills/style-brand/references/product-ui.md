@@ -19,7 +19,8 @@ win where they differ.
   reader, and keep the same element when it changes, so focus stays on it.
 - **No small arrows on controls.** No chevron, no browser triangle and no ▸ beside
   a name. What opens in place ends in an eye. A menu's
-  button is its words alone. Keep a right arrow only for a link to another page.
+  button is its words alone. Keep a right arrow only for a link to another page,
+  and a left arrow alone for Back in a full-window flow.
 - **The whole row can be the target**, and the button is still drawn.
 - **One primary action in view.** Taking away is never as loud as adding: Remove
   is last in the ⋮ menu and asks once.
@@ -43,6 +44,13 @@ as an example".
   it Save on one screen and Connect on the next.
 - **Skip only where the product works without an answer.** Always give a way to leave
   and a way back later.
+- **The ways out are quiet.** Back is a left arrow and leaving is a cross, icons alone
+  with a label, not two boxed words in the corners. Skip is a word with no edge, as wide
+  as Continue. Only Continue is a filled button. The person said of boxed Back and Do
+  This Later buttons: "can we improve it to be more modern". Two ways out that read the
+  same, such as Skip and Do This Later, need to look different.
+- **Look at real screens first**: SaaSFrame shows its onboarding screens without an
+  account, for example [Linear's](https://www.saasframe.io/flows/linear-onboarding).
 - **Choose, then give.** Pick from a short list on one screen, and ask for what the
   choice takes on the next.
 - **Nothing moves but the question.** Heading, Back, the way out and the progress dots
