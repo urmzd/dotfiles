@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design terms: wrong and right</title>
+<!-- Source for choices.jpg. Decided 2026-12-25, see ../design-terms.md. "Wrong" redraws flagged screens; "Right" is the chosen side. -->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--card:light-dark(#fafafa,#1a1a1a);--pop:light-dark(#fff,#222);--line:light-dark(#d9d9d9,#383838);--text:light-dark(#161616,#f2f2f2);--muted:light-dark(#5c5c5c,#a8a8a8);--red:light-dark(#b3261e,#ff7b6b);--accent:light-dark(#c2402f,#ff7b6b);--solid:light-dark(#161616,#e6e6e6);--on-solid:light-dark(#fff,#111)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:32px 24px}
+section{padding:0 0 40px}
+h1{font-size:24px;margin:0 0 28px}h2{font-size:18px;margin:0 0 12px}h3{font-size:14px;font-weight:500;color:var(--muted);margin:0 0 8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:24px}.pair>div{min-width:0;display:flex;flex-direction:column}
+.box{border:1px solid var(--line);border-radius:12px;padding:16px 20px;min-height:200px;flex:1}
+svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;display:inline-flex;align-items:center;gap:6px}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0}.row+.row{border-top:1px solid var(--line)}.row>:first-child{flex:1;min-width:0}
+.rec>svg:first-child{flex:none}.rec>span:nth-child(2){flex:1;min-width:0}
+/* Optical edges: the glyph, not its box, meets the row edge. */
+.row>button:not(.old)>svg{margin-right:-5px}.row .act{margin-right:-13px}
+.m{color:var(--muted)}.act{display:flex}.ib{width:36px;height:36px;justify-content:center}
+.solid{height:36px;padding:0 14px;border-radius:8px;background:var(--solid);color:var(--on-solid);font-weight:500;white-space:nowrap}
+.old{border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+.menu{width:176px;background:var(--pop);border:1px solid var(--line);border-radius:10px;padding:4px;margin-left:auto;box-shadow:0 6px 20px #0003}
+.menu div{display:flex;justify-content:space-between;align-items:center;height:32px;padding:0 10px}
+.sw{width:36px;height:20px;border-radius:10px;background:#777;position:relative;flex:none}.sw:after{content:"";position:absolute;inset:2px auto auto 2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.tabs{display:flex;gap:24px;align-items:flex-end}.tabs span{padding-bottom:12px}.tabs .on{box-shadow:inset 0 -2px var(--accent)}
+.bar{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line)}.bar .act{gap:4px;padding-bottom:8px}
+@media(max-width:760px){.pair{grid-template-columns:1fr}}
+@media(max-width:440px){.bar{display:block;border:0}.bar .tabs{border-bottom:1px solid var(--line)}.bar .act{justify-content:flex-end;padding:8px 0 0}}
+</style>
+<svg style="display:none"><defs>
+<g id="ud"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"/></g><g id="ck"><path d="m5 12 5 5L20 7"/></g><g id="al"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.1"/></g>
+<g id="dots"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></g><g id="re"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/></g><g id="se"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></g>
+</defs></svg>
+<main><h1>Design terms: wrong and right</h1>
+
+<section><h2>Dropdown</h2><div class="pair">
+<div><h3>Wrong: no sign that it opens, and the menu is far away</h3><div class="box"><div class="row"><span>Tool failure</span><button class="old">Critical</button></div><div class="row"><span>Slow response</span><button class="old">Warning</button></div><div class="menu" style="margin:12px auto 0 0"><div>Warning</div><div>Critical</div></div></div></div>
+<div><h3>Right: value, chevron, menu at the control, current choice marked</h3><div class="box"><div class="row"><span>Tool failure</span><button>Critical <svg viewBox="0 0 24 24"><use href="#ud"/></svg></button></div><div class="row"><span>Slow response</span><button aria-expanded="true">Warning <svg viewBox="0 0 24 24"><use href="#ud"/></svg></button></div><div class="menu"><div>Warning <svg viewBox="0 0 24 24"><use href="#ck"/></svg></div><div>Critical</div></div></div></div>
+</div></section>
+
+<section><h2>Failure records</h2><div class="pair">
+<div><h3>Wrong: labels, IDs and repeated advice with no structure</h3><div class="box"><strong>Agent failed</strong> Folder summary &nbsp; <span class="m">Failure &nbsp; 9m</span><div style="display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-top:8px;font-size:14px"><div><span class="m">What happened</span><br>It ran out of steps. Ask for less, or have an admin raise the limit.<br><span class="m">Suggested next step</span><br>Ask for less at once, or raise the step limit.<br><u>Mark Suggestion Wrong</u></div><div><span class="m">Where</span><br>Session: Folder summary<br>Run: rb105b773ab2<br>Alert: al-5</div></div></div></div>
+<div><h3>Right: rows with the same fields in the same places</h3><div class="box">
+<div class="row rec"><svg viewBox="0 0 24 24" style="color:var(--red)"><use href="#al"/></svg><span><strong>Folder summary</strong><br><span class="m">Ran out of steps</span></span><span class="m">9m</span><span class="act"><button class="ib" aria-label="Retry"><svg viewBox="0 0 24 24"><use href="#re"/></svg></button><button class="ib" aria-label="Resolve"><svg viewBox="0 0 24 24"><use href="#ck"/></svg></button><button class="ib" aria-label="More"><svg viewBox="0 0 24 24"><use href="#dots"/></svg></button></span></div>
+<div class="row rec"><svg viewBox="0 0 24 24" style="color:var(--red)"><use href="#al"/></svg><span><strong>Weekly report</strong><br><span class="m">Sign-in expired</span></span><span class="m">32m</span><span class="act"><button class="ib" aria-label="Retry"><svg viewBox="0 0 24 24"><use href="#re"/></svg></button><button class="ib" aria-label="Resolve"><svg viewBox="0 0 24 24"><use href="#ck"/></svg></button><button class="ib" aria-label="More"><svg viewBox="0 0 24 24"><use href="#dots"/></svg></button></span></div>
+</div></div></div></section>
+
+<section><h2>Tabs with page actions</h2><div class="pair">
+<div><h3>Wrong: the line stops before the actions</h3><div class="box"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="tabs" style="flex:1;border-bottom:1px solid var(--line)"><span class="on">Automations</span><span class="m">Examples</span></div><button class="old m">Search</button><button class="solid">New</button></div><div class="row" style="margin-top:8px"><span>Daily summary</span><span class="m">09:00</span></div><div class="row"><span>Review new issues</span><span class="m">Hourly</span></div></div></div>
+<div><h3>Right: one row, one line across the full width</h3><div class="box"><div class="bar"><div class="tabs"><span class="on">Automations</span><span class="m">Examples</span></div><div class="act"><button class="ib" aria-label="Search"><svg viewBox="0 0 24 24"><use href="#se"/></svg></button><button class="solid">New</button></div></div><div class="row"><span>Daily summary</span><span class="m">09:00</span></div><div class="row"><span>Review new issues</span><span class="m">Hourly</span></div></div></div>
+</div></section>
+
+<section style="padding:0"><h2>Words on a setting</h2><div class="pair">
+<div><h3>Wrong: the line explains the system</h3><div class="box"><div class="row"><span>Only when tagged<br><span class="m">On, it answers only a message that names it, and is never asked about one that names no agent.</span></span><span class="sw"></span></div><div class="row"><span>Can call other agents<br><span class="m">When this is on, the agent can call the other agents that this agent is allowed to call.</span></span><span class="sw"></span></div></div></div>
+<div><h3>Right: the line states the effect in about six words</h3><div class="box"><div class="row"><span>Only when tagged<br><span class="m">Ignores messages that do not name it</span></span><span class="sw"></span></div><div class="row"><span>Can call other agents<br><span class="m">Hands work to specialists</span></span><span class="sw"></span></div></div></div>
+</div></section>
+</main></html>

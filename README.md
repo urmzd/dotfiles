@@ -328,7 +328,7 @@ Related standards: [AGENTS.md](https://agents.md/) and [llms.txt](https://llmstx
 | `skills-scaffold` | scaffold-project, scaffold-go/node/python/rust/terraform, repo-init, check-project, community-health, setup-ci, setup-devenv, choose-stack, build-cli, standardize-cli, write-readme, create-llms-txt, configure-ai, update-repo-meta |
 | `skills-review` | assess-quality, review-design, release-audit, repo-status, asd-ste100 |
 | `skills-agent-dev` | agent-design-doctrine, create-oss-skill, extend-oss-skills-to-claude, run-eval-harness |
-| `skills-ui` | style-brand (design standard, UI work practices, prompt library), [urmzd/urmzd.com](https://github.com/urmzd/urmzd.com) (visual-audit), [urmzd/anyshot](https://github.com/urmzd/anyshot) (anyshot), [Nutlope/hallmark](https://github.com/Nutlope/hallmark) (hallmark) |
+| `skills-ui` | style-brand (design standard, UI work practices, design terms, prompt library), [urmzd/urmzd.com](https://github.com/urmzd/urmzd.com) (visual-audit), [urmzd/anyshot](https://github.com/urmzd/anyshot) (anyshot), [Nutlope/hallmark](https://github.com/Nutlope/hallmark) (hallmark) |
 | `skills-product` | shape-product (product or project split, surfaces, naming, case references, prompt library) |
 | `skills-ecosystem` | write-code-portfolio, sync-ecosystem, sync-ecosystem-to-dotfiles, setup-devenv-with-dotfiles, align-readmes |
 | `skills-vercel` | [vercel-labs/skills](https://github.com/vercel-labs/skills), [vercel/ai-elements](https://github.com/vercel/ai-elements), [vercel/streamdown](https://github.com/vercel/streamdown), [vercel/ai](https://github.com/vercel/ai) (ai-sdk) |
@@ -433,7 +433,7 @@ anycontext sync --fast                          # Discover, adopt, link, and ver
 | run-eval-harness | Run a project's eval suite end to end: launch, monitor, parse the report, diff against the previous run (forks to a sonnet subagent) |
 | scaffold-docs | Root-file allowlist, `docs/` layout (architecture, adrs, rfcs, guides, reference, runbooks, plans) and templates |
 | shape-product | Decide whether work is a product, a project or a platform and what surfaces it needs; naming, case references to learn from, and a product prompt library |
-| style-brand | Design, refine or critique websites, product UI, logos, motion and brand identity: shared design standard, UI work practices, a prompt library, mishaps to check for, and the designers we study. Also terminal theme and anyshot demo templates |
+| style-brand | Design, refine or critique websites, product UI, logos, motion and brand identity: shared design standard, UI work practices, definitions of terms such as consistent and clean with examples, a prompt library, mishaps to check for, and the designers we study. Also terminal theme and anyshot demo templates |
 | sync-docs | Audit and synchronize project documentation (canonical doc-drift skill) |
 | write-readme | README structure and section order |
 
