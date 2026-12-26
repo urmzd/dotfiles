@@ -26,6 +26,7 @@ the time, landing pages 36%.
 | [9. Fix the pattern, not the instance](#9-fix-the-pattern-not-the-instance) | inconsistent fixes |
 | [10. Make marks and motion, do not draw them](#10-make-marks-and-motion-do-not-draw-them) | most brand and animation misses |
 | [11. Measure what the person feels](#11-measure-what-the-person-feels) | felt-performance misses |
+| [12. Turn a correction into a rule](#12-turn-a-correction-into-a-rule) | "I've asked this several times" |
 
 ---
 
@@ -101,7 +102,7 @@ principle.
 1. Write what the person likes, in their words. If they did not say, state
    your guess.
 2. Name two or three principles, each with the measurement that makes it
-   work. Example: "a setting is one row: label, current value, chevron".
+   work. Example: "a setting is one row: label, current value, one button".
 3. Write what stays: the product's palette, type, logo, names and components.
 4. Build the principle with the product's own tokens and components.
 5. Show the reference, the before and the after side by side.
@@ -330,3 +331,24 @@ limits](https://www.nngroup.com/articles/response-times-3-important-limits/)
 and [skeleton screens](https://www.nngroup.com/articles/skeleton-screens/).
 web.dev, [Interaction to Next Paint](https://web.dev/articles/inp) and
 [Cumulative Layout Shift](https://web.dev/articles/cls).
+
+## 12. Turn a correction into a rule
+
+**What goes wrong.** The person says a pattern looks wrong. The agent fixes that
+screen. A month later a new screen has the same pattern, and the person writes
+"I've asked this several times".
+
+**Do this.**
+
+1. Fix every place that has the pattern, not only the one in the screenshot
+   (practice 9).
+2. Write the rule where the next session reads it: the project's `AGENTS.md`, and
+   its UI standards page if it has one. Quote the person's words and the date.
+3. Add a check that fails when the pattern comes back, such as a test that
+   searches the source. List each exception with its reason.
+4. If the rule fits any product, add it to [Product UI rules](product-ui.md) in
+   the dotfiles source, not in the deployed copy.
+5. Say what you wrote, and where, in the report.
+
+**Check.** The rule is in a file that loads by itself, and the check fails on the
+old code.

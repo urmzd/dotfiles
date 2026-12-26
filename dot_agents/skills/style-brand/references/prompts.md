@@ -195,11 +195,11 @@ Fix the color on <screen or product>. <"random colors" or "no character">
 product.
 Example of what bothers me: <element or screenshot>
 
-1. List the signs you see: too many words, too many components, a box with no
-   sign that it opens, a browser default control, a menu far from its control,
+1. List the signs you see: too many words, too many components, a value
+   that looks like plain text, a chevron, a browser default control, a menu far from its control,
    a card around everything, decoration with no meaning.
 2. For each sign, name the replacement from the product's own components.
-   Dropdowns show the value and a chevron, open at the control, and mark the
+   Dropdowns show the value in a box with no chevron, open at the control, and mark the
    current choice.
 3. Remove before you restyle. Do not add effects to look modern.
 4. Show me two versions that differ in one way only, next to the current
@@ -279,8 +279,10 @@ the composer footer" or "tables for lists of records">.
 1. Search the code for every instance of the pattern and list them. If the rule
    is not clear, take it from design-terms.md and state it in one line.
 2. Change every instance to follow the rule, using one shared component.
-3. Capture each changed screen at phone and desktop width.
-4. Report the list with done or skipped, and why for each skip.
+3. Write the rule in the project's AGENTS.md and add a check that fails when the
+   old pattern comes back.
+4. Capture each changed screen at phone and desktop width.
+5. Report the list with done or skipped, and why for each skip.
 ```
 
 ## brand
@@ -356,7 +358,7 @@ Review <pull request or branch> as a visual reviewer. You did not build it.
    dark, and capture it. Compare with the before state at the same size.
 3. Check each item, the mishap list in style-brand, and the project's
    decision log. For web UI, apply the verification checklist in
-   references/web-design.md.
+   references/web-design.md. For an app screen, apply references/product-ui.md.
 4. Report blockers first, each with a capture path. Say what you could not
    see.
 ```

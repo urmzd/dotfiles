@@ -27,7 +27,7 @@ library](prompts.md).
 | Color in product UI | Neutral surfaces. Color carries meaning | Strict black and white; more brand color |
 | Density | Dense data, few controls | Spacious; compact everywhere |
 | Scrolling | Each pane scrolls as one piece. The composer stays fixed | Only one list inside a pane scrolls |
-| Dropdown in a settings row | Quiet value with an up and down chevron, no box | Boxed field |
+| Dropdown in a settings row | The value in a box, as every button has, with no chevron (changed 2026-12-26: "no chevrons anywhere") | An up and down chevron after the value; a bare value with no box |
 | Failures and alerts | Table rows | One card per failure |
 | Tabs with page actions | Hybrid: underlined tabs, search icon and main button in one row, one line across the full width | Two rows; a grouped switch |
 | Help for a setting | Label plus one short line | Label only with an info icon |
@@ -215,7 +215,7 @@ as "little squares without indication of what should be dropped".
 
 | Reject | Use |
 |---|---|
-| A box with a value and no sign that it opens | The value with an up and down chevron. The menu opens at the control and marks the current choice |
+| A value that looks like plain text, or a menu that opens somewhere else | The value in a box with an edge, and no chevron. The menu opens at the control and marks the current choice |
 | The browser's own select, date picker or alert | The product's component, with keyboard and screen reader support kept |
 | A menu that opens far from its control | A menu anchored to the control |
 | A heading, a subtitle, a badge and a helper line on every block | A title and the content |

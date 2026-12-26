@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Design terms: wrong and right</title>
-<!-- Source for choices.jpg. Decided 2026-12-25, see ../design-terms.md. "Wrong" redraws flagged screens; "Right" is the chosen side. -->
+<!-- Source for choices.jpg. Decided 2026-12-25, dropdown changed 2026-12-26, see ../design-terms.md. "Wrong" redraws flagged screens; "Right" is the chosen side. -->
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111);--card:light-dark(#fafafa,#1a1a1a);--pop:light-dark(#fff,#222);--line:light-dark(#d9d9d9,#383838);--text:light-dark(#161616,#f2f2f2);--muted:light-dark(#5c5c5c,#a8a8a8);--red:light-dark(#b3261e,#ff7b6b);--accent:light-dark(#c2402f,#ff7b6b);--solid:light-dark(#161616,#e6e6e6);--on-solid:light-dark(#fff,#111)}
 *{box-sizing:border-box}
@@ -30,14 +30,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;display:inl
 @media(max-width:440px){.bar{display:block;border:0}.bar .tabs{border-bottom:1px solid var(--line)}.bar .act{justify-content:flex-end;padding:8px 0 0}}
 </style>
 <svg style="display:none"><defs>
-<g id="ud"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"/></g><g id="ck"><path d="m5 12 5 5L20 7"/></g><g id="al"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.1"/></g>
+<g id="ck"><path d="m5 12 5 5L20 7"/></g><g id="al"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.1"/></g>
 <g id="dots"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></g><g id="re"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/></g><g id="se"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></g>
 </defs></svg>
 <main><h1>Design terms: wrong and right</h1>
 
 <section><h2>Dropdown</h2><div class="pair">
-<div><h3>Wrong: no sign that it opens, and the menu is far away</h3><div class="box"><div class="row"><span>Tool failure</span><button class="old">Critical</button></div><div class="row"><span>Slow response</span><button class="old">Warning</button></div><div class="menu" style="margin:12px auto 0 0"><div>Warning</div><div>Critical</div></div></div></div>
-<div><h3>Right: value, chevron, menu at the control, current choice marked</h3><div class="box"><div class="row"><span>Tool failure</span><button>Critical <svg viewBox="0 0 24 24"><use href="#ud"/></svg></button></div><div class="row"><span>Slow response</span><button aria-expanded="true">Warning <svg viewBox="0 0 24 24"><use href="#ud"/></svg></button></div><div class="menu"><div>Warning <svg viewBox="0 0 24 24"><use href="#ck"/></svg></div><div>Critical</div></div></div></div>
+<div><h3>Wrong: the values read as plain text, and the menu is far away</h3><div class="box"><div class="row"><span>Tool failure</span><button>Critical</button></div><div class="row"><span>Slow response</span><button>Warning</button></div><div class="menu" style="margin:12px auto 0 0"><div>Warning</div><div>Critical</div></div></div></div>
+<div><h3>Right: the value in a box, menu at the control, current choice marked</h3><div class="box"><div class="row"><span>Tool failure</span><button class="old">Critical</button></div><div class="row"><span>Slow response</span><button class="old" aria-expanded="true">Warning</button></div><div class="menu"><div>Warning <svg viewBox="0 0 24 24"><use href="#ck"/></svg></div><div>Critical</div></div></div></div>
 </div></section>
 
 <section><h2>Failure records</h2><div class="pair">
