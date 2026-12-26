@@ -17,6 +17,12 @@ win where they differ.
   only change what is in view. The person said: "should just be the eye or eye with
   the slash; why is there buttons for that?" Give the icon a label for a screen
   reader, and keep the same element when it changes, so focus stays on it.
+- **A mark that opens or shows something has one size and two places.** After a heading
+  or a line of text it is 8px past the last word. In a row of a box, a list or a table
+  it is last, at the right edge, so the marks make one column and the counts another.
+  Swapping one mark for another is not done until its place is right too. The person
+  said, of a page where they had landed anywhere: "what's with the misalignment here?"
+  Measure the edges in the browser before showing a page, and add a check that fails.
 - **No chevrons anywhere**, and no browser triangle or ▸. The person said it several
   times, then: "no chevrons anywhere, remove the last arrows". What opens in place ends
   in an eye. A dropdown is its value in a box. More choices beside a button are the ⋮
