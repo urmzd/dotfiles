@@ -46,7 +46,14 @@ network:
 forwardAgent: false
 
 # Docker daemon configuration that maps directly to daemon.json.
-docker: {}
+# Each container keeps at most 100 MB of logs (2 files of 50 MB). Docker's own
+# default has no limit: one test database wrote a 30 GB log. Only containers
+# created after the change get the limit.
+docker:
+  log-driver: json-file
+  log-opts:
+    max-size: "50m"
+    max-file: "2"
 
 # Volume mount driver for the virtual machine (virtiofs, 9p, sshfs).
 mountType: virtiofs
