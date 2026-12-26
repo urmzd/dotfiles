@@ -1,5 +1,15 @@
 # Changelog
 
+<!-- sr:release 0.52.0 -->
+## 0.52.0 (2026-12-26)
+
+### Features
+
+- **style-brand**: preview every file, and give marks one place (#78) ([65d605c](https://github.com/urmzd/dotfiles/commit/65d605c54610ffbb3b6fa416f670bf39632ead64))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.51.0...v0.52.0)
+
+
 <!-- sr:release 0.51.0 -->
 ## 0.51.0 (2026-12-26)
 
