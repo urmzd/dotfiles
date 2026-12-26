@@ -4,9 +4,10 @@ description: >
   Design, refine or critique anything a person looks at: websites, product UI,
   agent workspaces, single screens and components, logos, motion and brand
   identity. Holds the shared design standard, the practices that stop common
-  misses on UI asks, a prompt library (fix, clean, think, show, study, sweep,
-  brand, motion, landing, speed, review), the mishaps to check for, and the
-  designers we study. Use for any UI, design, brand or landing page ask: when
+  misses on UI asks, what words like consistent, clean and aligned mean, with
+  examples, a prompt library (fix, clean, consistent, align, navigate, words,
+  icons, color, modern, regress, think, show, study, sweep, brand, motion,
+  landing, speed, review), the mishaps to check for, and the designers we study. Use for any UI, design, brand or landing page ask: when
   building or changing a page or screen, reviewing a UI or a screenshot, fixing
   alignment, spacing, clutter or inconsistent controls, checking action priority
   and color roles, keeping related sites on one brand, or studying a design or
@@ -24,6 +25,7 @@ metadata:
 | The work | Read |
 |---|---|
 | Any UI, design or brand ask, before anything else | [UI work practices](references/ui-work-practices.md) |
+| The ask uses a word such as consistent, clean, aligned, modern or "AI slop" | [Design terms](references/design-terms.md), with [wrong and right examples](references/examples/choices.jpg) |
 | The user named a prompt (`/style-brand fix ...`) | [Prompt library](references/prompts.md) |
 | A website, landing page or docs site | [Shared web design standard](references/web-design.md) |
 | Product UI: an app screen, dashboard, settings, store, setup flow or component | The standard, then [Product UI rules](references/product-ui.md) |
@@ -59,9 +61,12 @@ through the order below.
    you show gets a log row and a committed source (practice 7).
 3. **Find the project's own design first.** Look for design notes, a brand
    guide, a tokens file and the logo files. Open a sibling in a family of
-   sites or apps and identify the approved shared roles and tokens. Keep each
-   product's approved palette, type, logo and tone. Reuse its logo file.
-4. **Read the reference** from the table above.
+   sites or apps and identify the approved shared roles and tokens. Products
+   of one owner share type, spacing, radius, icons and component shapes. Each
+   keeps its own logo file and accent. Approved project notes override this.
+4. **Read the reference** from the table above. For each taste word in the ask,
+   state its meaning from the [design terms](references/design-terms.md) in one
+   line.
 5. **Name the job of the screen** and the person's next action. List the text
    and controls you plan to put on it, each with what the person does or
    learns from it. Drop the ones with no answer. For a visual cleanup, inspect
@@ -84,35 +89,42 @@ bar, not the appearance of every brand.
 
 ## Mishaps to check for
 
-These are corrections people gave on real work, most frequent first. Check
-each one on the screenshot, not in the code.
+These are corrections people gave on real work. Clutter, then alignment, then
+navigation came up most. Check each one on the screenshot, not in the code.
 
 - **Unearned text and controls.** Extra labels, helper lines, tags, badges and
   buttons that nobody asked for. Ask of every element: what does the person do
   or learn with this? If there is no answer, remove it. Do not swap it for a
   different element.
-- **Words where a familiar icon would do.** Use a well-known icon for a
-  well-known action, with an accessible name. Use one icon set at one size per
-  context. Never put two icons that mean the same thing side by side.
+- **Broken alignment.** A chevron that touches its box, a button that covers
+  text, or a layout that moves when its state changes. Measure the edges.
+- **Navigation that looks cut or nested.** A tab line that stops early, a drawer
+  in a drawer, or one list that scrolls inside a pane that does not.
+- **Controls that do not say what they do.** A box with a value and no sign
+  that it opens, or a menu that opens far from its control.
 - **A control that looks like a caption.** Plain muted words such as "Set up" at
   the end of a row. Give a verb an edge and a way back an underline.
-- **Small arrows on controls.** Chevrons and disclosure triangles beside a name.
-  Write short facts out. Show and hide are an eye and a slashed eye, never a word
-  in a button.
+- **Small arrows that fold.** Chevrons and disclosure triangles beside a name.
+  Write short facts out. A dropdown in a settings row keeps its up and down chevron
+  ([Decisions](references/design-terms.md#decisions)). Show and hide are an eye and a
+  slashed eye, never a word in a button.
 - **Setup as a list.** Every step on one page, each with its own Set Up button. Ask one
   question a screen and move on with Continue.
 - **A run of raw names.** Tools, permissions or tags as comma-separated code
   names. Use pills in words, grouped by what they can do.
-- **Missing structure.** Comparable records belong in a table. One object with
-  its actions belongs in a card. Nothing should float without a container or
+- **Words where a familiar icon would do.** Use icons alone in toolbars and row
+  actions, with an accessible name. Use icon and label in navigation. Use one
+  icon set at one size per context. Never put two icons that mean the same thing side by side.
+- **Missing structure.** Comparable records belong in a table, failures and
+  alerts included. A single object with a visual or a setup step can be a card. Nothing should float without a container or
   an alignment line it shares with its neighbors.
-- **Sibling sites that drift.** Different colors, logo, stroke weights or tone
-  across products of one brand. Match the existing tokens and assets.
+- **Sibling sites that drift.** Different type, spacing, component shapes, stroke
+  weights or tone across related products. Only the logo and accent may differ.
 - **Animation ahead of clarity.** A clean, static page beats a moving one. Fix
   blur and legibility before adding motion. Logos and icons are vector files.
 - **Fonts that silently fall back.** Check the computed font family in the
   browser. A correct stylesheet does not prove the font loaded.
-- **Inconsistent controls.** Icon sizes, button shapes and heights that
+- **Inconsistent controls.** Chevrons, icon sizes and button heights that
   differ between similar controls, or content that overflows its button.
 - **Copying a reference.** A link the user shares is something to study. See
   [who to study](references/who-to-study.md) for how.

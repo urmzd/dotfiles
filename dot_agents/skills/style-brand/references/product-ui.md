@@ -17,10 +17,11 @@ win where they differ.
   only change what is in view. The person said: "should just be the eye or eye with
   the slash; why is there buttons for that?" Give the icon a label for a screen
   reader, and keep the same element when it changes, so focus stays on it.
-- **No small arrows on controls.** No chevron, no browser triangle and no ▸ beside
-  a name. What opens in place ends in an eye. A menu's
-  button is its words alone. Keep a right arrow only for a link to another page,
-  and a left arrow alone for Back in a full-window flow.
+- **No small arrow that folds or decorates.** No chevron, no browser triangle and no ▸
+  beside a name. What opens in place ends in an eye. Keep a right arrow only for a link
+  to another page, and a left arrow alone for Back in a full-window flow. The one
+  exception was picked from a pair: a dropdown in a settings row shows its value with an
+  up and down chevron and no box ([Decisions](design-terms.md#decisions)).
 - **The whole row can be the target**, and the button is still drawn.
 - **One primary action in view.** Taking away is never as loud as adding: Remove
   is last in the ⋮ menu and asks once.
@@ -64,7 +65,6 @@ as an example".
   leave out a step with nothing to answer.
 - **Work the steps out from what is there**, so a person who comes back starts at what
   is left and nothing is ticked by hand.
-
 - **Making a thing is a guide too.** Its first screen asks the name and Continue makes
   it, so leaving at any point keeps what was answered.
 - **Say what a choice costs before it is made**, once, as the label over the rows it is
@@ -106,7 +106,8 @@ consistency".
 ## Less on the page
 
 - **Delete text a person can act without.** A field has one label. Its second line is
-  for an error or a fact they cannot guess.
+  for an error or a fact they cannot guess. A setting has its label and one short line
+  ([Decisions](design-terms.md#decisions)).
 - **Say each fact once on a page.** Secondary detail goes in the drawer or a tooltip.
 - **Count and mark only what someone will act on.** A status on every row is noise.
 - **Reserve the space.** Loading, hover and selection never move anything, and a
@@ -160,7 +161,8 @@ above a group of rows is right, and a store row may say Added.
    you have to guess, it needs an edge or an underline.
 4. Read each list aloud. If it is a run of code names, group it and use words.
 5. Measure the edges of the marks, words and controls in each list, open and closed.
-6. Take out every arrow, box in a box and helper line a person would not miss.
+6. Take out every arrow that folds or decorates, every box in a box, and every helper
+   line a person would not miss.
 
 ## Component libraries
 

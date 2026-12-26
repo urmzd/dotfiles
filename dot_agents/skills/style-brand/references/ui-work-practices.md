@@ -102,7 +102,7 @@ principle.
 1. Write what the person likes, in their words. If they did not say, state
    your guess.
 2. Name two or three principles, each with the measurement that makes it
-   work. Example: "a setting is one row: label, current value, one button".
+   work. Example: "a setting is one row: label, current value, chevron".
 3. Write what stays: the product's palette, type, logo, names and components.
 4. Build the principle with the product's own tokens and components.
 5. Show the reference, the before and the after side by side.
@@ -123,13 +123,15 @@ standards](https://www.nngroup.com/articles/consistency-and-standards/). The stu
 The agent reads each word its own way. Results the person called "ugly",
 "too much going on", "not actually cinematic", "looks 2D".
 
-**Do this.** Before you build, write what the word means for this screen as
-checks. State it in one line and carry on, or ask if the cost of a miss is
+**Do this.** Before you build, look the word up in [design
+terms](design-terms.md), which has the owner's decisions and examples. Write
+what the word means for this screen as checks. State it in one line and carry on, or ask if the cost of a miss is
 high.
 
 | Word | Default checks |
 |---|---|
-| **Clean** | Fewer elements than before. One accent color with one meaning. One or two type families, at most four sizes. Everything on one grid. Nothing on screen without a job. |
+| **Consistent** | Matching parts have equal measured height, radius, type, color and gap. One name for each thing. |
+| **Clean** | Fewer controls and words than before, with the useful records kept. One accent color with one meaning. One or two type families, at most four sizes. Everything on one grid. Nothing on screen without a job. |
 | **Modern** | The product's own components at current platform conventions. Solid surfaces, quiet borders, no decorative gradients or glows. Generous, consistent spacing. |
 | **Cinematic** | A storyboard of three to five shots. One subject per viewport. Motion tied to scroll or time, with real depth (a 3D render or video), not layered flat shapes. Nothing competes with the subject. |
 | **3D** | Real geometry, light and shadow: a 3D scene, or a pre-rendered video or image sequence. Never SVG gradients that imitate depth. |
@@ -263,9 +265,10 @@ Body-part labels leave one place and stay on another.
 
 1. After a fix, search the codebase for the same component or pattern.
 2. Fix every instance, or list the ones left and why.
-3. Within one group of controls, use icons only or labels only.
-4. Use a table for comparable records and a card for one object with its
-   actions.
+3. Within one group of controls, use one style. The [place decides
+   it](design-terms.md#icons): icon only, label only, or icon and label.
+4. Use a table for comparable records, failures and alerts included. A card
+   fits a single object with a visual or a setup step.
 
 **Check.** A search for the old pattern returns nothing, or only the listed
 exceptions.

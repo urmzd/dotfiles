@@ -51,6 +51,19 @@ The fundamental design principle. Every decision should make future change easie
 - DRY applies to **knowledge**, not text. Two functions with identical code but representing different knowledge are not DRY violations
 - Watch for DRY violations across: code, documentation, data schemas, API specs, build config
 
+## Derive, Don't Declare
+
+If the data already says it, do not make people say it again.
+
+| Violation | Fix |
+|-----------|-----|
+| A type field the element already implies (`section`, `kind`) | Discover the type from the element |
+| A mapping layer where a direct one-to-one mapping works | Map directly |
+| Hardcoded definitions of things the system can report (devices, models, schemas) | Discover them at runtime behind one generic wrapper |
+| Overlapping commands or options that do nearly the same job | Keep one. Fold the rest into a flag |
+
+- **Test:** delete the declaration. If nothing becomes ambiguous, it was not needed
+
 ## Orthogonality
 
 Keep components independent. Changes in one should not affect others.
