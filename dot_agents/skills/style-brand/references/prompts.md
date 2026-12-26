@@ -195,11 +195,11 @@ Fix the color on <screen or product>. <"random colors" or "no character">
 product.
 Example of what bothers me: <element or screenshot>
 
-1. List the signs you see: too many words, too many components, a box with no
-   sign that it opens, a browser default control, a menu far from its control,
+1. List the signs you see: too many words, too many components, a value
+   that looks like plain text, a chevron, a browser default control, a menu far from its control,
    a card around everything, decoration with no meaning.
 2. For each sign, name the replacement from the product's own components.
-   Dropdowns show the value and a chevron, open at the control, and mark the
+   Dropdowns show the value in a box with no chevron, open at the control, and mark the
    current choice.
 3. Remove before you restyle. Do not add effects to look modern.
 4. Show me two versions that differ in one way only, next to the current

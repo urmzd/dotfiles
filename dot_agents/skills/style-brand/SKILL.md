@@ -96,7 +96,7 @@ navigation came up most. Check each one on the screenshot, not in the code.
   buttons that nobody asked for. Ask of every element: what does the person do
   or learn with this? If there is no answer, remove it. Do not swap it for a
   different element.
-- **Broken alignment.** A chevron that touches its box, a button that covers
+- **Broken alignment.** An icon that touches its box, a button that covers
   text, or a layout that moves when its state changes. Measure the edges.
 - **Navigation that looks cut or nested.** A tab line that stops early, a drawer
   in a drawer, or one list that scrolls inside a pane that does not.
@@ -104,10 +104,9 @@ navigation came up most. Check each one on the screenshot, not in the code.
   that it opens, or a menu that opens far from its control.
 - **A control that looks like a caption.** Plain muted words such as "Set up" at
   the end of a row. Give a verb an edge and a way back an underline.
-- **Small arrows that fold.** Chevrons and disclosure triangles beside a name.
-  Write short facts out. A dropdown in a settings row keeps its up and down chevron
-  ([Decisions](references/design-terms.md#decisions)). Show and hide are an eye and a
-  slashed eye, never a word in a button.
+- **Chevrons.** None anywhere: not beside a name, after a dropdown's value, on a
+  split button or at the end of a row. Write short facts out. Show and hide are an eye
+  and a slashed eye, never a word in a button.
 - **Setup as a list.** Every step on one page, each with its own Set Up button. Ask one
   question a screen and move on with Continue.
 - **A run of raw names.** Tools, permissions or tags as comma-separated code
@@ -124,7 +123,7 @@ navigation came up most. Check each one on the screenshot, not in the code.
   blur and legibility before adding motion. Logos and icons are vector files.
 - **Fonts that silently fall back.** Check the computed font family in the
   browser. A correct stylesheet does not prove the font loaded.
-- **Inconsistent controls.** Chevrons, icon sizes and button heights that
+- **Inconsistent controls.** Icon sizes and button heights that
   differ between similar controls, or content that overflows its button.
 - **Copying a reference.** A link the user shares is something to study. See
   [who to study](references/who-to-study.md) for how.

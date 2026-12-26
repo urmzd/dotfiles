@@ -102,7 +102,7 @@ principle.
 1. Write what the person likes, in their words. If they did not say, state
    your guess.
 2. Name two or three principles, each with the measurement that makes it
-   work. Example: "a setting is one row: label, current value, chevron".
+   work. Example: "a setting is one row: label, current value, one button".
 3. Write what stays: the product's palette, type, logo, names and components.
 4. Build the principle with the product's own tokens and components.
 5. Show the reference, the before and the after side by side.

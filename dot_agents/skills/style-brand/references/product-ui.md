@@ -17,11 +17,11 @@ win where they differ.
   only change what is in view. The person said: "should just be the eye or eye with
   the slash; why is there buttons for that?" Give the icon a label for a screen
   reader, and keep the same element when it changes, so focus stays on it.
-- **No small arrow that folds or decorates.** No chevron, no browser triangle and no ▸
-  beside a name. What opens in place ends in an eye. Keep a right arrow only for a link
-  to another page, and a left arrow alone for Back in a full-window flow. The one
-  exception was picked from a pair: a dropdown in a settings row shows its value with an
-  up and down chevron and no box ([Decisions](design-terms.md#decisions)).
+- **No chevrons anywhere**, and no browser triangle or ▸. The person said it several
+  times, then: "no chevrons anywhere, remove the last arrows". What opens in place ends
+  in an eye. A dropdown is its value in a box. More choices beside a button are the ⋮
+  menu. A row that leads somewhere is pressable as a whole and needs no mark. Back is a
+  left arrow with a shaft, and steps through a set are a left and a right one.
 - **The whole row can be the target**, and the button is still drawn.
 - **One primary action in view.** Taking away is never as loud as adding: Remove
   is last in the ⋮ menu and asks once.
@@ -161,8 +161,8 @@ above a group of rows is right, and a store row may say Added.
    you have to guess, it needs an edge or an underline.
 4. Read each list aloud. If it is a run of code names, group it and use words.
 5. Measure the edges of the marks, words and controls in each list, open and closed.
-6. Take out every arrow that folds or decorates, every box in a box, and every helper
-   line a person would not miss.
+6. Take out every chevron, every box in a box, and every helper line a person would
+   not miss.
 
 ## Component libraries
 
