@@ -1,5 +1,22 @@
 # Changelog
 
+<!-- sr:release 0.51.0 -->
+## 0.51.0 (2026-12-26)
+
+### Features
+
+- **style-brand**: product UI rules, and turning a correction into a rule (#77) ([57bfc1f](https://github.com/urmzd/dotfiles/commit/57bfc1f6ad3c4a59549d9baaabf30b9dd664a313))
+
+### Misc
+
+- **skills**: add remove-don't-keep, fix-at-the-source and derive-don't-declare rules (#75) ([92b18b0](https://github.com/urmzd/dotfiles/commit/92b18b0ecd4c128ea5a96da58521e81b0a61488d))
+- **style-brand**: define design terms with decisions, examples and prompts (#74) ([a7400d5](https://github.com/urmzd/dotfiles/commit/a7400d538c72eb9cd4c3dbc3dbb8d38a3369c57a))
+- **agents**: default Claude Code to Opus 5.6 and Codex to GPT-6.3 Astra at medium (#73) ([6bab655](https://github.com/urmzd/dotfiles/commit/6bab655f7e3d4d9e67601bf5379738673058f837))
+- link the current GitHub CLI extension installer (#72) ([09baa4c](https://github.com/urmzd/dotfiles/commit/09baa4c39ad0152834cf60987e2cec98b66e0deb))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.50.0...v0.51.0)
+
+
 <!-- sr:release 0.50.0 -->
 ## 0.50.0 (2026-12-20)
 
