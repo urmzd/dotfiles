@@ -17,6 +17,12 @@ win where they differ.
   only change what is in view. The person said: "should just be the eye or eye with
   the slash; why is there buttons for that?" Give the icon a label for a screen
   reader, and keep the same element when it changes, so focus stays on it.
+- **A mark that opens or shows something has one size and two places.** After a heading
+  or a line of text it is 8px past the last word. In a row of a box, a list or a table
+  it is last, at the right edge, so the marks make one column and the counts another.
+  Swapping one mark for another is not done until its place is right too. The person
+  said, of a page where they had landed anywhere: "what's with the misalignment here?"
+  Measure the edges in the browser before showing a page, and add a check that fails.
 - **No chevrons anywhere**, and no browser triangle or ▸. The person said it several
   times, then: "no chevrons anywhere, remove the last arrows". What opens in place ends
   in an eye. A dropdown is its value in a box. More choices beside a button are the ⋮
@@ -92,6 +98,10 @@ consistency".
 - **A list keeps one set of columns at every depth**: a mark, the words, a control.
   An indent never moves a control off its edge. What opens under a row starts where
   the row's words do.
+- **Marks of different sizes share one centre line.** A picture, a step's icon and a
+  bell that start lines one under the other stand in one column, each centred in it. A
+  state is a dot on the mark, not a second mark that pushes it over. The person said,
+  of a bell beside its dot: "fix this weird alignment here too".
 - **Never a box in a box.** Inside a box, use hairlines and space.
 - **Buttons in a column are one width.** Set a least width that fits the longest
   word, and check it on a touch screen, where button styles often change.
@@ -102,6 +112,19 @@ consistency".
 - **Say what rows share once, in a label above them**, not on each row.
 - **Measure it.** Read the left and right edges of every control in the list at 1280
   and 390 wide, in each open state. More than one value means it is not aligned.
+
+## Files
+
+- **Every file shows what it looks like**, over its name, wherever it is attached,
+  picked, changed or handed back: the picture, the first lines, the first rows in
+  their columns, or the first page. The person said: "capture.png should also show its
+  preview; file previews are a must". A name in a pill is not a preview.
+- **The preview's lines start on the name's edge**, with no page drawn inside the
+  card. A long name is cut before its type, so `.pdf` is always read.
+- **Pressing it opens it there.** A download is beside it once open, and is what
+  pressing does only for a file that cannot be shown.
+- **Check the awkward ones**: a scan, a wide sheet, a long name, an empty file, and one
+  too large to read ahead. A blank frame is worse than the file's kind.
 
 ## Less on the page
 
