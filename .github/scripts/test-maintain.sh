@@ -70,7 +70,10 @@ git -C "$HOME/code/outer" worktree add -q "$HOME/code/outer/.claude/worktrees/fe
 touch -t "$old" "$HOME/code/outer/.git/logs/HEAD"
 mkdir -p "$HOME/code/outer/.claude/worktrees/feat/node_modules/x"
 find "$HOME/code/outer/.claude/worktrees/feat/node_modules" -exec touch -t "$old" {} +
+# One worktree deleted long ago, one only away since today.
 git -C "$HOME/code/idle" worktree add -q "$work/gone" -b gone && rm -rf "$work/gone"
+touch -t "$old" "$HOME/code/idle/.git/worktrees/gone/index"
+git -C "$HOME/code/idle" worktree add -q "$work/away" -b away && mv "$work/away" "$work/unmounted"
 
 echo "==> maintain"
 "$maintain" >"$work/out" 2>&1
@@ -82,6 +85,8 @@ check "enough disk is not a finding" lacks '^| disk' "$work/out"
 "$maintain" --scheduled >"$work/out" 2>&1
 check "the scheduled run saves the report" test -s "$report"
 check "records of deleted worktrees are dropped" grep -q 'Dropped 1 records.*idle' "$report"
+mv "$work/unmounted" "$work/away"
+check "a worktree that was only away still works" git -C "$work/away" status
 check "builds stay while there is disk" test -d "$HOME/code/idle/target"
 check "the first findings notify" grep -q 'maintain --last' "$NOTES"
 

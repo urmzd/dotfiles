@@ -7,7 +7,9 @@
 #   maintain --last       print the saved report
 #
 # Safe repairs, only with --scheduled:
-#   1. git worktree prune: drops records of worktrees whose folder is gone.
+#   1. git worktree prune: drops records of worktrees whose folder is gone and
+#      that nothing used for MAINTAIN_IDLE_DAYS. A folder may be only away, on a
+#      disk that is not mounted, and without its record it is not a worktree.
 #   2. When disk is low: removes build folders (Rust target/, node_modules/)
 #      of MAINTAIN_MIN_BUILD_MB or more that git ignores, in checkouts with no
 #      commit, no edit, no new build file and no running process for
@@ -150,7 +152,7 @@ one_ci() { # <tmp> <repo>
 prune_worktrees() {
     local repo gone
     while IFS= read -r repo; do
-        gone=$(git -C "$repo" worktree prune --verbose 2>&1 | grep -c '^Removing')
+        gone=$(git -C "$repo" worktree prune --verbose --expire "$idle_days.days.ago" 2>&1 | grep -c '^Removing')
         [ "$gone" -eq 0 ] || echo "Dropped $gone records of deleted worktrees in $(basename "$repo")"
     done <"$tmp/repos"
 }
