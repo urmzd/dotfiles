@@ -55,6 +55,7 @@ repos() {
 checkouts() { git -C "$1" worktree list --porcelain 2>/dev/null | sed -n 's/^worktree //p'; }
 
 each_repo() { # <mode>: run this script once per repo, four at a time
+    [ -s "$tmp/repos" ] || return 0
     tr '\n' '\0' <"$tmp/repos" | xargs -0 -n 1 -P 4 "$0" "$1" "$tmp"
 }
 
@@ -79,9 +80,10 @@ check_disk() {
 check_work() {
     [ -x "$status_script" ] && have gh || return 1
     mkdir -p "$tmp/status"
-    each_repo --one-status || return 1
     [ -s "$tmp/repos" ] || return 0
-    cat "$tmp"/status/* | awk -F'\t' '
+    local failed=0
+    each_repo --one-status || failed=1
+    cat "$tmp"/status/* | awk -F'\t' -v broken="$failed" '
         /^## /              { section = $0; next }
         /gh query failed/   { broken = 1; next }
         section ~ /WORKTREES|OPEN PRS/ && NF > 3 && $1 != "repo" {
@@ -107,8 +109,11 @@ check_work() {
 check_ci() {
     have gh || return 1
     mkdir -p "$tmp/ci"
-    each_repo --one-ci || return 1
+    local failed=0
+    each_repo --one-ci || failed=1
+    # One repository that cannot be read does not hide the others.
     cat "$tmp"/ci/* 2>/dev/null || true
+    return "$failed"
 }
 
 check_dotfiles() {

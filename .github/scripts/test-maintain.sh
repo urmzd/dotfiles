@@ -116,6 +116,13 @@ check "a worktree in use inside an idle checkout keeps its node_modules" test -d
 check "the idle checkout around it is still cleaned" absent "$HOME/code/outer/node_modules"
 check "a target/ no tool made is kept" test -d "$HOME/code/plain/target"
 
+stub gh 'case "$*" in "run list"*) case "$PWD" in */recent) exit 1 ;; esac; echo "$FAKE_CI" ;; esac'
+"$maintain" >"$work/out" 2>&1
+check "one unreadable repository does not hide a red one" grep -q 'idle main is red: Release' "$work/out"
+check "the unreadable one is still reported" grep -q '| ci | this check could not run' "$work/out"
+MAINTAIN_ROOTS="$work/none" "$maintain" >"$work/out" 2>&1
+check "no repositories is not a failed check" lacks '| \(ci\|work\) | this check could not run' "$work/out"
+
 stub anycontext 'exit 1'
 "$maintain" >"$work/out" 2>&1
 check "a check that cannot run says so" grep -q '| skills | this check could not run' "$work/out"
