@@ -109,6 +109,15 @@
             "command": "~/.claude/hooks/agent-attention.sh clear"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/stop-dev-servers.sh",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "SessionStart": [

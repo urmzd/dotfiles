@@ -143,3 +143,6 @@ done
 # The upkeep script deletes build folders, so its limits are tested, with the
 # same floor shell.
 "$src/.github/scripts/test-maintain.sh"
+
+# Guards: the render gate and the session cleanup hook, run for real.
+"$src/.github/scripts/test-guards.sh"

@@ -1,5 +1,15 @@
 # Changelog
 
+<!-- sr:release 0.53.0 -->
+## 0.53.0 (2026-12-27)
+
+### Features
+
+- **agents**: limit renders, stop leftover servers, cap Docker logs (#76) ([734b167](https://github.com/urmzd/dotfiles/commit/734b167083ad6111b29fe4eb7e5c914067f5c754))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.52.0...v0.53.0)
+
+
 <!-- sr:release 0.52.0 -->
 ## 0.52.0 (2026-12-26)
 
