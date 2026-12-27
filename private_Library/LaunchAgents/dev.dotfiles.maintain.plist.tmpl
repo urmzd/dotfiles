@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Daily upkeep check: ~/.local/bin/maintain --scheduled.
+     Loaded by run_onchange_after_load-maintain. A run missed during sleep
+     starts at the next wake. -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>dev.dotfiles.maintain</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>{{ home }}/.local/bin/maintain</string>
+        <string>--scheduled</string>
+    </array>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>{{ home }}/.local/bin:{{ home }}/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>9</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <key>ProcessType</key>
+    <string>Background</string>
+    <key>LowPriorityIO</key>
+    <true/>
+
+    <key>StandardOutPath</key>
+    <string>{{ home }}/Library/Logs/dotfiles-maintain.log</string>
+    <key>StandardErrorPath</key>
+    <string>{{ home }}/Library/Logs/dotfiles-maintain.log</string>
+</dict>
+</plist>

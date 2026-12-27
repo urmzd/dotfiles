@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # work-status: one read-only snapshot of in-flight work.
-# Usage: status.sh [repo-or-folder ...]   (default: current directory)
+# Usage: status.sh [--work] [repo-or-folder ...]   (default: current directory)
+#   --work   only PRIMARY, WORKTREES and OPEN PRS
 # A folder that is not a git repo is scanned one level deep for repos.
 # Prints tab-separated sections. Never writes, fetches, commits, or pushes.
 set -uo pipefail
@@ -17,6 +18,8 @@ add_repo() {
     repos+=("$top")
 }
 
+work_only=""
+if [ "${1:-}" = --work ]; then work_only=1; shift; fi
 [ $# -eq 0 ] && set -- "$PWD"
 for arg in "$@"; do
     if ! add_repo "$arg"; then
@@ -125,6 +128,8 @@ if have gh; then
 else
     echo "gh not installed: skipped"
 fi
+
+[ -n "$work_only" ] && exit 0
 
 echo
 echo "## PANES"

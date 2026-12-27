@@ -1,0 +1,56 @@
+{
+  "skill": "reclaim-disk",
+  "description": "Routing evals: does the query ask to find or free disk space? Near-misses route to consolidate-files, use-worktrees, diagnose-runtime.",
+  "queries": [
+    {
+      "query": "clean up the disk",
+      "should_trigger": true,
+      "note": "Core ask."
+    },
+    {
+      "query": "identify space issues and fix them",
+      "should_trigger": true,
+      "note": "Measure, then clear."
+    },
+    {
+      "query": "whats taking up a lot of space",
+      "should_trigger": true,
+      "note": "Measure and report."
+    },
+    {
+      "query": "prune the docker vm",
+      "should_trigger": true,
+      "note": "Never the volumes."
+    },
+    {
+      "query": "my build says no space left on device",
+      "should_trigger": true,
+      "note": "Error signature."
+    },
+    {
+      "query": "organize my downloads folder",
+      "should_trigger": false,
+      "note": "consolidate-files."
+    },
+    {
+      "query": "delete the merged worktrees",
+      "should_trigger": false,
+      "note": "use-worktrees."
+    },
+    {
+      "query": "why is my mac running hot",
+      "should_trigger": false,
+      "note": "diagnose-runtime."
+    },
+    {
+      "query": "clean up the ui",
+      "should_trigger": false,
+      "note": "style-brand."
+    },
+    {
+      "query": "clean up the docs",
+      "should_trigger": false,
+      "note": "sync-docs."
+    }
+  ]
+}

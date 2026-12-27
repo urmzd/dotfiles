@@ -1,0 +1,276 @@
+#!/usr/bin/env bash
+# maintain: check what needs upkeep on this machine and say who fixes it.
+#
+#   maintain              check now and print the report (changes nothing)
+#   maintain --scheduled  the daily launchd run: safe repairs, save the report,
+#                         notify when the findings changed
+#   maintain --last       print the saved report
+#
+# Safe repairs, only with --scheduled:
+#   1. git worktree prune: drops records of worktrees whose folder is gone.
+#   2. When disk is low: removes build folders (Rust target/, node_modules/)
+#      of MAINTAIN_MIN_BUILD_MB or more that git ignores, in checkouts with no
+#      commit, no edit, no new build file and no running process for
+#      MAINTAIN_IDLE_DAYS.
+# Everything else is reported, never done.
+#
+# Settings: MAINTAIN_ROOTS (colon-separated, default ~/github),
+#   MAINTAIN_MIN_FREE_GB (40), MAINTAIN_IDLE_DAYS (14),
+#   MAINTAIN_MIN_BUILD_MB (100).
+# It stays out of ~/Documents, ~/Desktop and ~/Downloads: macOS blocks a
+# launchd job there, and those files are not regenerable.
+set -uo pipefail
+
+min_free="${MAINTAIN_MIN_FREE_GB:-40}"
+idle_days="${MAINTAIN_IDLE_DAYS:-14}"
+min_build="${MAINTAIN_MIN_BUILD_MB:-100}"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/maintenance"
+status_script="${MAINTAIN_STATUS_SCRIPT:-$HOME/.agents/skills/work-status/scripts/status.sh}"
+
+have() { command -v "$1" >/dev/null 2>&1; }
+# macOS has no timeout(1); the alarm survives the exec.
+limit() { perl -e 'alarm shift; exec @ARGV or exit 127' "$@"; }
+# One finding: area, what, next step.
+finding() { printf '%s\t%s\t%s\n' "$1" "$2" "$3"; }
+free_gb() { df -Pk "$HOME" | awk 'NR==2{print int($4 / 1048576)}'; }
+
+# Primary checkouts under the roots, plus the dotfiles checkout, each once.
+repos() {
+    local root d common
+    local -a roots
+    IFS=: read -r -a roots <<<"${MAINTAIN_ROOTS:-$HOME/github}"
+    {
+        for root in ${roots[@]+"${roots[@]}"}; do
+            for d in "$root"/*/; do [ -e "$d/.git" ] && printf '%s\n' "$d"; done
+        done
+        have dotfiles && dotfiles source-path 2>/dev/null
+    } | while IFS= read -r d; do
+        common=$(git -C "$d" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || continue
+        case "$common" in */.git) dirname "$common" ;; esac
+    done | sort -u
+}
+
+checkouts() { git -C "$1" worktree list --porcelain 2>/dev/null | sed -n 's/^worktree //p'; }
+
+each_repo() { # <mode>: run this script once per repo, four at a time
+    tr '\n' '\0' <"$tmp/repos" | xargs -0 -n 1 -P 4 "$0" "$1" "$tmp"
+}
+
+# ---- Checks: print findings; a non-zero exit is itself reported ---------------
+
+check_disk() {
+    local free
+    free=$(free_gb)
+    [ -n "$free" ] || return 1
+    [ "$free" -ge "$min_free" ] && return 0
+    finding disk "$free GB free, below $min_free GB" "reclaim-disk skill"
+    # Often the largest item, and a restart can delete the only copy of it.
+    local dir temp=0
+    for dir in /private/tmp/claude-*; do
+        [ -d "$dir" ] || continue
+        temp=$((temp + $(limit 60 du -sk "$dir" 2>/dev/null | cut -f1 | grep . || echo 0)))
+    done
+    [ "$temp" -lt 10485760 ] ||
+        finding disk "agent temp folders hold $((temp / 1048576)) GB; a restart can delete them" "reclaim-disk skill"
+}
+
+check_work() {
+    [ -x "$status_script" ] && have gh || return 1
+    mkdir -p "$tmp/status"
+    each_repo --one-status || return 1
+    [ -s "$tmp/repos" ] || return 0
+    cat "$tmp"/status/* | awk -F'\t' '
+        /^## /              { section = $0; next }
+        /gh query failed/   { broken = 1; next }
+        section ~ /WORKTREES|OPEN PRS/ && NF > 3 && $1 != "repo" {
+            n[$NF]++
+            if (n[$NF] <= 3) ex[$NF] = ex[$NF] (n[$NF] > 1 ? ", " : "") $1 " " (section ~ /PRS/ ? $2 : $3)
+        }
+        function row(flag, what, next_step) {
+            if (n[flag]) printf "work\t%s: %d (%s%s)\t%s\n", what, n[flag], ex[flag], (n[flag] > 3 ? ", ..." : ""), next_step
+        }
+        END {
+            row("UNCOMMITTED", "Worktrees with uncommitted files", "commit skill")
+            row("MERGED-BUT-DIRTY", "Merged worktrees with uncommitted files", "read the files, then use-worktrees skill")
+            row("NO-PR", "Branches with commits and no pull request", "pr skill, or drop the branch")
+            row("REMOVE", "Worktrees already merged", "use-worktrees skill")
+            row("FIX-CI", "Pull requests with failing checks", "fix-and-retry skill")
+            row("CONFLICT", "Pull requests with conflicts", "merge-ready skill")
+            row("FIX-REVIEW", "Pull requests with changes requested", "merge-ready skill")
+            row("LAND", "Pull requests ready to merge", "land skill")
+            exit broken
+        }'
+}
+
+check_ci() {
+    have gh || return 1
+    mkdir -p "$tmp/ci"
+    each_repo --one-ci || return 1
+    cat "$tmp"/ci/* 2>/dev/null || true
+}
+
+check_dotfiles() {
+    local out
+    have dotfiles && have jq || return 1
+    # doctor exits non-zero when it finds a failure, so judge it by its output.
+    out=$(limit 60 dotfiles doctor --format json 2>/dev/null)
+    [ -n "$out" ] || return 1
+    jq -r '.. | objects | select(.level? == "warn" or .level? == "fail")
+        | ["dotfiles", "\(.check): \(.detail)", (.fix // "dotfiles doctor")] | @tsv' <<<"$out"
+}
+
+check_skills() {
+    local out
+    have anycontext && have jq || return 1
+    out=$(limit 60 anycontext manage verify --format json 2>/dev/null) || return 1
+    jq -r 'if length > 0 then ["skills", "\(length) skills or agents differ from the store", "anycontext manage verify"] | @tsv else empty end' <<<"$out"
+}
+
+one_status() { # <tmp> <repo>
+    local out="$1/status/${2//\//_}"
+    limit 90 "$status_script" --work "$2" >"$out" 2>/dev/null || return 1
+}
+
+one_ci() { # <tmp> <repo>
+    local default failed name
+    [ -d "$2/.github/workflows" ] || return 0
+    default=$(git -C "$2" symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null) || return 0
+    # The newest finished run of each workflow on the default branch.
+    failed=$(cd "$2" && limit 30 gh run list --branch "${default#origin/}" --limit 30 \
+        --json workflowName,status,conclusion,createdAt --jq '
+            [.[] | select(.status == "completed")] | group_by(.workflowName)
+            | map(max_by(.createdAt)) | map(select(.conclusion | test("failure|timed_out")))
+            | map(.workflowName) | join(", ")' 2>/dev/null) || return 1
+    name=$(basename "$2")
+    [ -z "$failed" ] || finding ci "$name ${default#origin/} is red: $failed" "diagnose-ci skill" >"$1/ci/$name"
+}
+
+# ---- Safe repairs --------------------------------------------------------------
+
+prune_worktrees() {
+    local repo gone
+    while IFS= read -r repo; do
+        gone=$(git -C "$repo" worktree prune --verbose 2>&1 | grep -c '^Removing')
+        [ "$gone" -eq 0 ] || echo "Dropped $gone records of deleted worktrees in $(basename "$repo")"
+    done <"$tmp/repos"
+}
+
+idle() { # <checkout>: true only when nothing has used it for idle_days
+    local log cwd
+    log="$(git -C "$1" rev-parse --path-format=absolute --git-dir 2>/dev/null)/logs/HEAD"
+    [ -f "$log" ] && [ -z "$(find "$log" -mtime -"$idle_days")" ] || return 1
+    [ -z "$(git -C "$1" status --porcelain 2>/dev/null || echo unknown)" ] || return 1
+    while IFS= read -r cwd; do
+        case "$cwd/" in "$1"/*) return 1 ;; esac
+    done <"$tmp/cwds"
+}
+
+remove_idle_builds() {
+    local repo checkout dir size
+    [ "$(free_gb)" -lt "$min_free" ] || return 0
+    # Without the list of running processes, "idle" cannot be proven.
+    have lsof || return 0
+    lsof -a -u "$(id -un)" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' | sort -u >"$tmp/cwds"
+    [ -s "$tmp/cwds" ] || return 0
+    while IFS= read -r repo; do
+        checkouts "$repo" | while IFS= read -r checkout; do
+            [ -d "$checkout" ] && idle "$checkout" || continue
+            find "$checkout" -maxdepth 4 \( -name .git -o -name .worktrees \) -prune -o \
+                -type d \( -name target -o -name node_modules \) -prune -print 2>/dev/null |
+                while IFS= read -r dir; do
+                    # Only a folder its own tool can rebuild.
+                    case "$dir" in
+                        */target) [ -f "$dir/CACHEDIR.TAG" ] || continue ;;
+                        *) [ -f "${dir%/*}/package.json" ] || continue ;;
+                    esac
+                    git -C "$checkout" check-ignore -q "$dir" || continue
+                    [ -z "$(find "$dir" -mtime -"$idle_days" -print 2>/dev/null | head -n 1)" ] || continue
+                    size=$(($(du -sk "$dir" 2>/dev/null | cut -f1) / 1024))
+                    [ "$size" -ge "$min_build" ] || continue
+                    rm -rf "$dir" && echo "Removed ~${dir#"$HOME"} ($size MB)"
+                done
+        done
+    done <"$tmp/repos"
+}
+
+# ---- Report --------------------------------------------------------------------
+
+run_checks() {
+    local name
+    for name in disk work ci dotfiles skills; do
+        {
+            "check_$name" >"$tmp/$name.tsv" 2>/dev/null ||
+                finding "$name" "this check could not run" "run: maintain" >>"$tmp/$name.tsv"
+        } &
+    done
+    wait
+    cat "$tmp"/{disk,work,ci,dotfiles,skills}.tsv >"$tmp/findings.tsv"
+}
+
+report() {
+    local count
+    count=$(wc -l <"$tmp/findings.tsv" | tr -d ' ')
+    echo "# Maintenance report"
+    echo
+    echo "Checked $(date '+%Y-%m-%d %H:%M'). Findings: $count."
+    if [ "$count" -gt 0 ]; then
+        echo
+        echo "| Area | Finding | Next step |"
+        echo "|---|---|---|"
+        awk -F'\t' '{ gsub(/\|/, "\\|"); printf "| %s | %s | %s |\n", $1, $2, $3 }' "$tmp/findings.tsv"
+    fi
+    if [ -s "$tmp/repairs" ]; then
+        echo
+        echo "Repaired:"
+        echo
+        sed 's/^/- /' "$tmp/repairs"
+    fi
+}
+
+notify() {
+    local count
+    count=$(wc -l <"$state/findings.tsv" | tr -d ' ')
+    [ "$count" -gt 0 ] && have osascript || return 0
+    osascript -e 'on run argv' -e 'display notification (item 1 of argv) with title "Maintenance"' -e 'end run' \
+        "$count findings. Run: maintain --last" >/dev/null 2>&1 || true
+}
+
+mode="${1:-check}"
+case "$mode" in
+    --one-status) one_status "$2" "$3"; exit $? ;;
+    --one-ci) one_ci "$2" "$3"; exit $? ;;
+    --last)
+        if [ ! -f "$state/report.md" ]; then
+            echo "maintain: no saved report yet. Run: maintain" >&2
+            exit 1
+        fi
+        cat "$state/report.md"
+        if [ -z "$(find "$state/report.md" -mtime -2)" ]; then
+            echo "maintain: this report is more than 2 days old. Check the job: launchctl print gui/$(id -u)/dev.dotfiles.maintain" >&2
+        fi
+        exit 0
+        ;;
+    -h | --help) sed -n '2,/^set -/{/^set -/d;s/^# \{0,1\}//p;}' "$0"; exit 0 ;;
+    check | --scheduled) ;;
+    *) echo "maintain: unknown option: $mode (see maintain --help)" >&2; exit 2 ;;
+esac
+
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/maintain.XXXXXX")"
+trap 'rm -rf "$tmp"' EXIT
+repos >"$tmp/repos"
+: >"$tmp/repairs"
+
+if [ "$mode" = --scheduled ]; then
+    mkdir -p "$state"
+    { prune_worktrees; remove_idle_builds; } >"$tmp/repairs"
+    run_checks
+    report >"$tmp/report.md"
+    changed=1
+    cmp -s "$tmp/findings.tsv" "$state/findings.tsv" && changed=0
+    mv "$tmp/findings.tsv" "$state/findings.tsv"
+    mv "$tmp/report.md" "$state/report.md"
+    [ "$changed" -eq 0 ] || notify
+else
+    run_checks
+    report
+fi

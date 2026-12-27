@@ -1,0 +1,56 @@
+{
+  "skill": "consolidate-files",
+  "description": "Routing evals: does the query ask to gather, sort, move or rename files, folders or repositories? Near-misses route to reclaim-disk, land, sync-docs.",
+  "queries": [
+    {
+      "query": "check downloads and put them where they belong",
+      "should_trigger": true,
+      "note": "Sort by the existing layout."
+    },
+    {
+      "query": "consolidate the documents into the correct places",
+      "should_trigger": true,
+      "note": "Plan, then move."
+    },
+    {
+      "query": "merge these two folders",
+      "should_trigger": true,
+      "note": "Hash before calling anything a duplicate."
+    },
+    {
+      "query": "rename the receipts and place them consistently",
+      "should_trigger": true,
+      "note": "One naming scheme."
+    },
+    {
+      "query": "archive the old repos",
+      "should_trigger": true,
+      "note": "Check the remote first."
+    },
+    {
+      "query": "free up disk space",
+      "should_trigger": false,
+      "note": "reclaim-disk."
+    },
+    {
+      "query": "merge the PRs into one",
+      "should_trigger": false,
+      "note": "land or pr."
+    },
+    {
+      "query": "clean up stale docs in this repo",
+      "should_trigger": false,
+      "note": "sync-docs."
+    },
+    {
+      "query": "commit everything",
+      "should_trigger": false,
+      "note": "commit."
+    },
+    {
+      "query": "refactor these two functions into one",
+      "should_trigger": false,
+      "note": "write-code."
+    }
+  ]
+}

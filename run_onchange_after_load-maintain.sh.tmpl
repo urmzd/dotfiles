@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+{% include "bash-modern.sh" %}
+# Load the daily upkeep check (~/.local/bin/maintain) into launchd. Runs again
+# when the plist changes:
+# {{ include("private_Library/LaunchAgents/dev.dotfiles.maintain.plist.tmpl") | sha256sum }}
+{%- if is_macos %}
+set -u
+{% include "ui.sh" %}
+ui_section "Maintenance"
+
+label="dev.dotfiles.maintain"
+domain="gui/$(id -u)"
+plist="$HOME/Library/LaunchAgents/$label.plist"
+
+# Turned off by hand (launchctl disable) stays off.
+if launchctl print-disabled "$domain" 2>/dev/null | grep -Eq "\"$label\" => (disabled|true)"; then
+    ui_skip "the daily check is turned off; turn it on: launchctl enable $domain/$label"
+    exit 0
+fi
+
+launchctl bootout "$domain/$label" >/dev/null 2>&1 || true
+if ui_run "daily check loaded (09:00)" launchctl bootstrap "$domain" "$plist"; then
+    ui_hint "see the last report: maintain --last"
+else
+    ui_hint "load it by hand: launchctl bootstrap $domain $plist"
+    exit 1
+fi
+{%- endif %}
+exit 0

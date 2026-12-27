@@ -27,7 +27,7 @@
 - **AI agents** (Claude Code, Antigravity, Codex, Copilot, OpenCode) auto-installed by the dotfiles
 - **A portable agent skills catalog** in [`dot_agents/skills/`](dot_agents/skills/) and subagents in [`dot_agents/agents/`](dot_agents/agents/), installable into any tool via [`anycontext`](https://github.com/urmzd/anycontext). See [Agent Skills](#agent-skills) for the full list.
 - **Hooks** (setup scripts) that run on apply
-- **Docker cleanup** launchd agent running daily at 3 AM
+- **A daily upkeep check** ([`maintain`](#daily-upkeep-check)): open work, red CI, low disk and dotfiles drift, with the skill that fixes each
 
 ## Quick Start
 
@@ -121,6 +121,27 @@ dotfiles tidy                    # Sort skill lists, format the CLI, remove junk
 **Desired state, like Terraform.** The desired packages are the selection plus required pack entries; what is installed is probed fresh every run (Homebrew, npm, uv, the Linux package manager, or a package's `check`), never remembered, so a failed install cannot be marked done. `dotfiles plan` shows the difference, `dotfiles apply` closes it, and `dotfiles update` runs both after pulling. Selection changes that ship in a release (for example, existing machines gaining Claude Code) run as migrations on the next apply instead of waiting for `dotfiles config`. Only packages the CLI has seen installed are offered for `--prune`; software installed by hand is listed, never removed. Ownership lives in `~/.local/state/dotfiles/managed.json`.
 
 `dotfiles doctor` checks the catalog and selection, whether the CLI is the latest release, unapplied changes, Python (3.12+, gcloud pinned), that `gh` is signed in as this machine's account, that the commit signing key exists, AI CLIs installed twice (the first on PATH wins), and the package plan: selected packages that are missing, deselected ones still installed, pending migrations, and pending sign-ins. `--format json` prints the findings for scripts.
+
+### Daily upkeep check
+
+`maintain` reports what needs a person or an agent, and names the skill that fixes it:
+
+| Area | What it finds |
+| ---- | ------------- |
+| disk | Less than 40 GB free, and agent temp folders over 10 GB |
+| work | Uncommitted worktrees, branches with no pull request, merged worktrees, and pull requests that are red, in conflict or ready to merge |
+| ci | A default branch whose newest finished run failed |
+| dotfiles | Warnings from `dotfiles doctor`, such as an old CLI or files not applied |
+| skills | Skills or agents that differ from the store |
+
+```bash
+maintain          # check now; changes nothing
+maintain --last   # the saved report from the daily run
+```
+
+On macOS, launchd runs `maintain --scheduled` at 09:00, or at the next wake. It notifies only when the findings change. That run also makes two safe repairs: it drops git records of deleted worktrees, and, when disk is low, removes ignored build folders of 100 MB or more from checkouts unused for 14 days. It never commits, merges, deploys or touches your own files.
+
+Turn it off: `launchctl disable gui/$(id -u)/dev.dotfiles.maintain`, then `launchctl bootout gui/$(id -u)/dev.dotfiles.maintain`. An apply leaves it off.
 
 ### What's installed
 
@@ -279,6 +300,7 @@ These hooks run automatically on `dotfiles apply`. A failing step does not skip 
 | `sync-agent-resources` | run (after) | Every apply (keeps local skills and agents managed by `anycontext`; removes skills of deselected packs) |
 | `install-stack` | run_once (after) | First apply only (installs `sr` and the `dotfiles` CLI) |
 | `configure-terminal` | run_once (after) | First apply only |
+| `load-maintain` | run_onchange (after) | macOS: the `dev.dotfiles.maintain` launchd agent changes (loads the daily upkeep check) |
 | `unload-docker-cleanup` | run_once (after) | First apply only (macOS: unloads the retired `com.docker.cleanup` launchd agent) |
 
 Every hook prints through [`.dotfiles/templates/ui.sh`](.dotfiles/templates/ui.sh): one `==>` header per hook, quiet when nothing changed, and a next step under every warning or failure.
@@ -324,7 +346,7 @@ Related standards: [AGENTS.md](https://agents.md/) and [llms.txt](https://llmstx
 
 | Pack | Skills |
 | ---- | ------ |
-| (core, always) | commit, pr, land, work-status, trending, track-changelogs, review-diff, merge-ready, diagnose-ci, diagnose-runtime, fix-and-retry, use-worktrees, write-code, test-code, clean-docs, sync-docs, scaffold-docs, audit-security, manage-secrets, sync-release, dotfiles, manage-machine, migrate-machine, manage-theme, triage-dotfiles-env, orchestrate-agents |
+| (core, always) | commit, pr, land, deploy, show-result, work-status, reclaim-disk, consolidate-files, trending, track-changelogs, review-diff, merge-ready, diagnose-ci, diagnose-runtime, fix-and-retry, use-worktrees, write-code, test-code, clean-docs, sync-docs, scaffold-docs, audit-security, manage-secrets, sync-release, dotfiles, manage-machine, migrate-machine, manage-theme, triage-dotfiles-env, orchestrate-agents |
 | `skills-scaffold` | scaffold-project, scaffold-go/node/python/rust/terraform, repo-init, check-project, community-health, setup-ci, setup-devenv, choose-stack, build-cli, standardize-cli, write-readme, create-llms-txt, configure-ai, update-repo-meta |
 | `skills-review` | assess-quality, review-design, release-audit, repo-status, asd-ste100 |
 | `skills-agent-dev` | agent-design-doctrine, create-oss-skill, extend-oss-skills-to-claude, run-eval-harness |
@@ -394,6 +416,8 @@ anycontext sync --fast                          # Discover, adopt, link, and ver
 | Skill | Purpose |
 | ----- | ------- |
 | commit | Generate a conventional commit, then optionally push and watch CI until pass/fail |
+| consolidate-files | Gather scattered files, folders, notes or repos into one place: plan, move without loss, repair references |
+| deploy | Take merged work to production the repo's own way, list what goes out, and prove the live version |
 | diagnose-ci | Find failing remote CI pipelines, pull logs, identify root cause (local sibling: diagnose-runtime) |
 | diagnose-runtime | Triage local runtime errors, hangs, slowness, and hardware/serial issues (the local counterpart to diagnose-ci) |
 | fix-and-retry | Diagnose CI failure, apply fix, commit, push, re-run |
@@ -405,8 +429,10 @@ anycontext sync --fast                          # Discover, adopt, link, and ver
 | migrate-machine | Move a machine from chezmoi to the dotfiles CLI, or carry it across an update: preflight, preview, apply, verify, roll back |
 | orchestrate-agents | Survey-first orchestration of agent CLIs (Claude, Codex, Antigravity) over tmux: adopt and extend existing sessions, spawn only what is missing |
 | pr | Create PRs with auto-generated summary from commits |
+| reclaim-disk | Find what fills the disk and free it: rebuildable first, a check before temp folders, a question before anything else |
 | release-audit | Audit releases, tags, and assets for health |
 | repo-status | Scan a folder of git repos and report recent activity, branch divergence, and uncommitted state (renamed from `status`) |
+| show-result | Open a page, file, image or pull request in the user's own app, after checking that it renders and is current |
 | sync-ecosystem | Audit one repository against ecosystem conventions and emit a drift report |
 | sync-ecosystem-to-dotfiles | Apply a sync-ecosystem drift report back into the dotfiles checkout |
 | tmux | Resolve pane and window numbers to stable IDs and start work in the requesting pane's directory |

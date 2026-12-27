@@ -139,3 +139,7 @@ for theme_file in "$src"/themes/*.toml; do
     grep -q "name = \"$theme\"" "$work/theme-$theme/home/.config/dotfiles/theme.toml"
     echo "  ✓ $theme renders"
 done
+
+# The upkeep script deletes build folders, so its limits are tested, with the
+# same floor shell.
+"$src/.github/scripts/test-maintain.sh"
