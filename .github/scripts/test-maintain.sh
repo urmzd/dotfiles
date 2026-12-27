@@ -54,7 +54,7 @@ echo change >>"$HOME/code/edited/package.json"
 rm "$HOME/code/plain/target/CACHEDIR.TAG" && touch -t "$old" "$HOME/code/plain/target"
 (cd "$HOME/code/busy" && exec sleep 60) &
 sleeper=$!
-trap 'kill "$sleeper" 2>/dev/null; rm -rf "$work"' EXIT
+trap 'kill "$sleeper" 2>/dev/null; wait "$sleeper" 2>/dev/null; rm -rf "$work"' EXIT
 git -C "$HOME/code/idle" worktree add -q "$work/gone" -b gone && rm -rf "$work/gone"
 
 echo "==> maintain"
