@@ -84,7 +84,8 @@ The `guardian` subagent and the `orchestrate-agents` skill are designed to work 
 ## Testing
 
 ```bash
-.github/scripts/check.sh        # Render personal + work machines, bash -n every hook (same as CI)
+.github/scripts/check.sh        # Render personal + work machines, bash -n every hook, test the guards (same as CI)
+.github/scripts/test-guards.sh  # Only the render gate and the session cleanup hook
 dotfiles plan                   # Dry-run before applying
 dotfiles render <dir>           # Write every rendered file and hook into <dir>; touches nothing else
 ```

@@ -139,3 +139,6 @@ for theme_file in "$src"/themes/*.toml; do
     grep -q "name = \"$theme\"" "$work/theme-$theme/home/.config/dotfiles/theme.toml"
     echo "  ✓ $theme renders"
 done
+
+# Guards: the render gate and the session cleanup hook, run for real.
+"$src/.github/scripts/test-guards.sh"

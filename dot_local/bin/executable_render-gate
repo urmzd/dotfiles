@@ -1,0 +1,80 @@
+#!/usr/bin/env perl
+# render-gate: run one video render at a time on this machine.
+#
+#   render-gate node render.mjs --out out/
+#   render-gate ./render_all.sh
+#
+# Why: a render drives a headless Chrome that can hold 8 GB. Two at once
+# pushed a 24 GB Mac into swap (2026-12-25).
+#
+# What: takes one of RENDER_SLOTS machine-wide slots and waits while all are
+# busy. Then it becomes the command: same PID, same signals, same exit status.
+# A slot is a flock(2) lock on a file the command inherits, so the kernel
+# frees it when the command and its children are gone, however they ended.
+#
+# Controls:
+#   RENDER_SLOTS=N             renders at the same time (default 1)
+#   RENDER_GATE_MAX_WAIT=N     seconds to wait, then run anyway (default 3600)
+#   RENDER_GATE=off            skip the gate for one command
+use strict;
+use warnings;
+use Errno;
+use Fcntl qw(:flock F_SETFD O_CREAT O_NOFOLLOW O_RDWR);
+
+@ARGV or do { print STDERR "usage: render-gate <command> [args]\n"; exit 64 };
+
+sub run {
+    no warnings 'exec';
+    exec { $ARGV[0] } @ARGV;
+    print STDERR "render-gate: cannot run $ARGV[0]: $!\n";
+    exit($!{ENOENT} ? 127 : 126);
+}
+
+sub number {
+    my ($name, $default) = @_;
+    my $value = $ENV{$name} // '';
+    return $value =~ /^[0-9]+$/ ? $value : $default;
+}
+
+# A render that starts another render already holds the slot.
+run() if ($ENV{RENDER_GATE} // '') eq 'off' || $ENV{RENDER_GATE_HELD};
+
+my $slots    = number('RENDER_SLOTS', 1) || 1;
+my $max_wait = number('RENDER_GATE_MAX_WAIT', 3600);
+my $dir      = $ENV{RENDER_GATE_DIR} // "/tmp/render-gate-$>";
+
+mkdir $dir, 0700;
+my @stat = lstat $dir;
+if (!@stat || !-d _ || $stat[4] != $>) {
+    print STDERR "render-gate: $dir is not usable. Running without a slot.\n";
+    run();
+}
+
+my $waited = 0;
+while (1) {
+    my $holder = '';
+    for my $slot (1 .. $slots) {
+        sysopen(my $lock, "$dir/slot$slot.lock", O_RDWR | O_CREAT | O_NOFOLLOW, 0600) or do {
+            print STDERR "render-gate: cannot open slot $slot: $!. Running without a slot.\n";
+            run();
+        };
+        if (flock $lock, LOCK_EX | LOCK_NB) {
+            truncate $lock, 0;
+            syswrite $lock, "$$ @ARGV\n";
+            fcntl $lock, F_SETFD, 0;    # keep the lock open across exec
+            $ENV{RENDER_GATE_HELD} = $slot;
+            run();
+        }
+        $holder ||= <$lock> // '';
+    }
+    if ($waited == 0) {
+        chomp $holder;
+        print STDERR "render-gate: waiting for a render to finish: ", substr($holder, 0, 160), "\n";
+    }
+    if ($waited >= $max_wait) {
+        print STDERR "render-gate: waited ${waited}s. Running without a slot.\n";
+        run();
+    }
+    sleep 1;
+    $waited++;
+}
