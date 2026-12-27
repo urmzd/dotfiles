@@ -574,10 +574,10 @@ skills = [
 [[package]]
 id = "skills-ui"
 name = "UI and design skills"
-description = "Design standard, UI work practices and prompt library, visual audits, demo capture, Hallmark"
+description = "Design standard, UI work practices and prompt library, visual audits, demo capture, montage editing, Hallmark"
 category = "skills"
 skills = [
-    "Nutlope/hallmark@skills/hallmark", "style-brand",
+    "Nutlope/hallmark@skills/hallmark", "style-brand", "edit-montage",
     "urmzd/anyshot@crates/anyshot-cli/skills/anyshot", "urmzd/urmzd.com@skills/visual-audit",
 ]
 presets = ["standard", "full"]

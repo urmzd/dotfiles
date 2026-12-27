@@ -1,0 +1,20 @@
+{
+  "skill": "edit-montage",
+  "description": "Routing evals: does the query ask to plan, cut, time or fix an edited film made from real footage (a hype video, highlight reel, trailer, montage or fan edit)? Near-misses route to anyshot (product demos and terminal recordings), gemini-api-cli (video made by a model), style-brand (motion in interfaces and logos), and plain ffmpeg work that needs no skill.",
+  "queries": [
+    { "query": "make a hype video from my fight footage", "should_trigger": true, "note": "The core job." },
+    { "query": "cut a highlight reel of the season to this song", "should_trigger": true, "note": "Clips and music." },
+    { "query": "can you sync the punches to the beat", "should_trigger": true, "note": "Contact frames on measured drums: hear.py and the hit and on keys." },
+    { "query": "the flashes feel off in the second half", "should_trigger": true, "note": "Usually the count against the snare. See references/sound.md." },
+    { "query": "rotoscope him and put the sun behind", "should_trigger": true, "note": "vision, masks.py and cut." },
+    { "query": "add typography as she speaks", "should_trigger": true, "note": "transcribe.py and words blocks." },
+    { "query": "here is a reel I like, use it as a reference for our trailer", "should_trigger": true, "note": "Measure its cuts and take the principle, not the look." },
+    { "query": "find better clips for the middle part and let me pick", "should_trigger": true, "note": "sheet.py, then pick.py." },
+    { "query": "make an AMV style edit of our gym with a few anime scenes", "should_trigger": true, "note": "Private use only, because of rights." },
+    { "query": "record a gif of the cli for the readme", "should_trigger": false, "note": "Product demo: anyshot." },
+    { "query": "generate an eight second video of waves with veo", "should_trigger": false, "note": "Video made by a model: gemini-api-cli." },
+    { "query": "animate the logo on the landing page", "should_trigger": false, "note": "Motion in an interface: style-brand." },
+    { "query": "convert this mov to mp4", "should_trigger": false, "note": "One ffmpeg command, no skill." },
+    { "query": "transcribe this meeting recording", "should_trigger": false, "note": "No film in it. transcribe.py is for timing words in an edit." }
+  ]
+}

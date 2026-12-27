@@ -328,7 +328,7 @@ Related standards: [AGENTS.md](https://agents.md/) and [llms.txt](https://llmstx
 | `skills-scaffold` | scaffold-project, scaffold-go/node/python/rust/terraform, repo-init, check-project, community-health, setup-ci, setup-devenv, choose-stack, build-cli, standardize-cli, write-readme, create-llms-txt, configure-ai, update-repo-meta |
 | `skills-review` | assess-quality, review-design, release-audit, repo-status, asd-ste100 |
 | `skills-agent-dev` | agent-design-doctrine, create-oss-skill, extend-oss-skills-to-claude, run-eval-harness |
-| `skills-ui` | style-brand (design standard, UI work practices, design terms, prompt library), [urmzd/urmzd.com](https://github.com/urmzd/urmzd.com) (visual-audit), [urmzd/anyshot](https://github.com/urmzd/anyshot) (anyshot), [Nutlope/hallmark](https://github.com/Nutlope/hallmark) (hallmark) |
+| `skills-ui` | style-brand (design standard, UI work practices, design terms, prompt library), edit-montage (hype videos and highlight reels from one edit file), [urmzd/urmzd.com](https://github.com/urmzd/urmzd.com) (visual-audit), [urmzd/anyshot](https://github.com/urmzd/anyshot) (anyshot), [Nutlope/hallmark](https://github.com/Nutlope/hallmark) (hallmark) |
 | `skills-product` | shape-product (product or project split, surfaces, naming, case references, prompt library) |
 | `skills-ecosystem` | write-code-portfolio, sync-ecosystem, sync-ecosystem-to-dotfiles, setup-devenv-with-dotfiles, align-readmes |
 | `skills-vercel` | [vercel-labs/skills](https://github.com/vercel-labs/skills), [vercel/ai-elements](https://github.com/vercel/ai-elements), [vercel/streamdown](https://github.com/vercel/streamdown), [vercel/ai](https://github.com/vercel/ai) (ai-sdk) |
@@ -429,6 +429,7 @@ anycontext sync --fast                          # Discover, adopt, link, and ver
 | configure-ai | AI tooling configuration, AGENTS.md, skills standard |
 | create-llms-txt | Generate llms.txt files |
 | create-oss-skill | Create portable agent skills (canonical spec) |
+| edit-montage | Plan, cut and render a hype video, highlight reel, trailer or fan edit from real footage: story first, yes or no clip picker, contact frames on measured drums, lettering timed to the voice, cut-outs, one edit file and a fast preview |
 | extend-oss-skills-to-claude | Claude-specific skill deltas (invocation control, subagent execution, model overrides) |
 | run-eval-harness | Run a project's eval suite end to end: launch, monitor, parse the report, diff against the previous run (forks to a sonnet subagent) |
 | scaffold-docs | Root-file allowlist, `docs/` layout (architecture, adrs, rfcs, guides, reference, runbooks, plans) and templates |
