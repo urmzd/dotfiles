@@ -89,7 +89,9 @@ launch() { # <env assignments> -- <script> [args]; sets $launched
     started+=("$launched")
     [ -e "$work/ready" ] || bad "test server did not start: $script"
 }
-state() { if kill -0 "$1" 2>/dev/null; then echo running; else echo stopped; fi; }
+# A killed process stays in the table until its parent collects it, and kill -0
+# still finds it. In a container that can take seconds, so read its state.
+state() { case "$(ps -o stat= -p "$1" 2>/dev/null)" in '' | *Z*) echo stopped ;; *) echo running ;; esac; }
 
 # A live process stands in for this session's Claude, one for another live
 # session, and an ended one for a crash.
