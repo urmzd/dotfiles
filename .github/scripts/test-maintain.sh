@@ -48,13 +48,22 @@ make_repo() {
     git -C "$d" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
     find "$d/target" "$d/node_modules" "$d/.git/logs/HEAD" -exec touch -t "$old" {} +
 }
-for name in idle recent edited busy plain; do make_repo "$name"; done
+for name in idle recent edited busy plain named ran; do make_repo "$name"; done
 touch "$HOME/code/recent/.git/logs/HEAD"
 echo change >>"$HOME/code/edited/package.json"
 rm "$HOME/code/plain/target/CACHEDIR.TAG" && touch -t "$old" "$HOME/code/plain/target"
 (cd "$HOME/code/busy" && exec sleep 60) &
-sleeper=$!
-trap 'kill "$sleeper" 2>/dev/null; wait "$sleeper" 2>/dev/null; rm -rf "$work"' EXIT
+sleepers=($!)
+# Started from elsewhere: only the arguments, or only the program file, name the
+# checkout.
+(cd / && exec tail -f "$HOME/code/named/package.json") >/dev/null &
+sleepers+=($!)
+# Built here, because macOS may refuse to run a copy of its own programs.
+echo 'int main(void) { return (int)sleep(60); }' |
+    cc -include unistd.h -x c - -o "$HOME/code/ran/target/debug/server" && find "$HOME/code/ran/target" -exec touch -t "$old" {} +
+(cd / && exec -a server "$HOME/code/ran/target/debug/server") &
+sleepers+=($!)
+trap 'kill "${sleepers[@]}" 2>/dev/null; wait "${sleepers[@]}" 2>/dev/null; rm -rf "$work"' EXIT
 git -C "$HOME/code/idle" worktree add -q "$work/gone" -b gone && rm -rf "$work/gone"
 
 echo "==> maintain"
@@ -90,6 +99,8 @@ check "source files stay" test -f "$HOME/code/idle/package.json"
 check "a recent commit protects builds" test -d "$HOME/code/recent/target"
 check "an uncommitted edit protects builds" test -d "$HOME/code/edited/target"
 check "a running process protects builds" test -d "$HOME/code/busy/target"
+check "a process that names the checkout protects builds" test -d "$HOME/code/named/target"
+check "a program run from target/ protects builds" test -d "$HOME/code/ran/target"
 check "a target/ no tool made is kept" test -d "$HOME/code/plain/target"
 
 stub anycontext 'exit 1'

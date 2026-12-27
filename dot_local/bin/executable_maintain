@@ -156,13 +156,17 @@ prune_worktrees() {
 }
 
 idle() { # <checkout>: true only when nothing has used it for idle_days
-    local log cwd
+    local log path
     log="$(git -C "$1" rev-parse --path-format=absolute --git-dir 2>/dev/null)/logs/HEAD"
     [ -f "$log" ] && [ -z "$(find "$log" -mtime -"$idle_days")" ] || return 1
     [ -z "$(git -C "$1" status --porcelain 2>/dev/null || echo unknown)" ] || return 1
-    while IFS= read -r cwd; do
-        case "$cwd/" in "$1"/*) return 1 ;; esac
-    done <"$tmp/cwds"
+    while IFS= read -r path; do
+        case "$path/" in "$1"/*) return 1 ;; esac
+    done <"$tmp/used"
+    # A script is read once and closed, so only the arguments name it.
+    while IFS= read -r path; do
+        case "$path " in *"$1/"* | *"$1 "*) return 1 ;; esac
+    done <"$tmp/args"
 }
 
 remove_idle_builds() {
@@ -170,8 +174,10 @@ remove_idle_builds() {
     [ "$(free_gb)" -lt "$min_free" ] || return 0
     # Without the list of running processes, "idle" cannot be proven.
     have lsof || return 0
-    lsof -a -u "$(id -un)" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' | sort -u >"$tmp/cwds"
-    [ -s "$tmp/cwds" ] || return 0
+    # Working directories, and the program files that run.
+    lsof -a -u "$(id -un)" -d cwd,txt -Fn 2>/dev/null | sed -n 's/^n//p' | sort -u >"$tmp/used"
+    ps -axww -o args= >"$tmp/args" 2>/dev/null
+    [ -s "$tmp/used" ] && [ -s "$tmp/args" ] || return 0
     while IFS= read -r repo; do
         checkouts "$repo" | while IFS= read -r checkout; do
             [ -d "$checkout" ] && idle "$checkout" || continue
