@@ -95,6 +95,8 @@ if have gh; then
     printf 'repo\tpr\ttitle\tbranch\tdraft\tchecks\treview\tmerge-state\tflag\n'
     for root in ${repos[@]+"${repos[@]}"}; do
         name=$(basename "$root")
+        # A repository that is only here has no pull requests to ask for.
+        [ -n "$(git -C "$root" remote)" ] || continue
         (cd "$root" && gh pr list --state open --limit 100 \
             --json number,title,headRefName,isDraft,reviewDecision,mergeStateStatus,statusCheckRollup \
             --jq '.[] | [

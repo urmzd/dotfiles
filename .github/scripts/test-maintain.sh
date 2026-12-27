@@ -116,12 +116,32 @@ check "a worktree in use inside an idle checkout keeps its node_modules" test -d
 check "the idle checkout around it is still cleaned" absent "$HOME/code/outer/node_modules"
 check "a target/ no tool made is kept" test -d "$HOME/code/plain/target"
 
+: >"$NOTES"
+FAKE_FREE_KB=$((6 * 1048576)) "$maintain" --scheduled >/dev/null 2>&1
+check "another amount of free space is not a new finding" test ! -s "$NOTES"
+check "the report has the new amount" grep -q '6 GB free' "$report"
+
 stub gh 'case "$*" in "run list"*) case "$PWD" in */recent) exit 1 ;; esac; echo "$FAKE_CI" ;; esac'
 "$maintain" >"$work/out" 2>&1
 check "one unreadable repository does not hide a red one" grep -q 'idle main is red: Release' "$work/out"
 check "the unreadable one is still reported" grep -q '| ci | this check could not run' "$work/out"
 MAINTAIN_ROOTS="$work/none" "$maintain" >"$work/out" 2>&1
 check "no repositories is not a failed check" lacks '| \(ci\|work\) | this check could not run' "$work/out"
+
+stub gh 'case "$*" in "pr list"*) [ -n "$(git remote)" ] && [ "$PWD" != "$BROKEN" ] || { echo "no git remotes found" >&2; exit 1; } ;; esac'
+"$maintain" >"$work/out" 2>&1
+check "a repository with no remote is not a failed check" lacks '| work | this check could not run' "$work/out"
+git -C "$HOME/code/recent" remote add origin "$work/none"
+BROKEN="$HOME/code/recent" "$maintain" >"$work/out" 2>&1
+check "a remote that cannot be read is one" grep -q '| work | this check could not run' "$work/out"
+
+export MAINTAIN_TEMP_ROOT="$work/temp" && mkdir -p "$work/temp/claude-501"
+"$maintain" >"$work/out" 2>&1
+check "a small agent temp folder is not a finding" lacks 'agent temp folder' "$work/out"
+stub du 'kill -ALRM $$' # what the time limit does to it
+"$maintain" >"$work/out" 2>&1
+check "an agent temp folder too large to measure is a finding" grep -q 'claude-501 could not be measured' "$work/out"
+rm "$work/bin/du"
 
 stub anycontext 'exit 1'
 "$maintain" >"$work/out" 2>&1

@@ -55,7 +55,8 @@ not enough.
   two side by side. Label them.
 - With more than five images, make one contact sheet and open that.
 - Leave the dev server running while they look. Say its port, and stop it when
-  they are done.
+  they are done. It stops with the session: start it with `KEEP_DEV_SERVER=1`
+  when they want it longer.
 - Text they asked to see goes in the reply, not in an editor.
 
 ## Gotchas

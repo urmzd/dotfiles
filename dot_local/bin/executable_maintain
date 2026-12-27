@@ -18,7 +18,7 @@
 #
 # Settings: MAINTAIN_ROOTS (colon-separated, default ~/github),
 #   MAINTAIN_MIN_FREE_GB (40), MAINTAIN_IDLE_DAYS (14),
-#   MAINTAIN_MIN_BUILD_MB (100).
+#   MAINTAIN_MIN_BUILD_MB (100), MAINTAIN_TEMP_ROOT (/private/tmp).
 # It stays out of ~/Documents, ~/Desktop and ~/Downloads: macOS blocks a
 # launchd job there, and those files are not regenerable.
 set -uo pipefail
@@ -68,10 +68,16 @@ check_disk() {
     [ "$free" -ge "$min_free" ] && return 0
     finding disk "$free GB free, below $min_free GB" "reclaim-disk skill"
     # Often the largest item, and a restart can delete the only copy of it.
-    local dir temp=0
-    for dir in /private/tmp/claude-*; do
+    local dir size temp=0
+    for dir in "${MAINTAIN_TEMP_ROOT:-/private/tmp}"/claude-*; do
         [ -d "$dir" ] || continue
-        temp=$((temp + $(limit 60 du -sk "$dir" 2>/dev/null | cut -f1 | grep . || echo 0)))
+        size=$(limit 60 du -sk "$dir" 2>/dev/null | cut -f1)
+        if [ -n "$size" ]; then
+            temp=$((temp + size))
+        else
+            # Too large to add up in a minute is the case this is here for.
+            finding disk "the agent temp folder $dir could not be measured in 60 seconds" "reclaim-disk skill"
+        fi
     done
     [ "$temp" -lt 10485760 ] ||
         finding disk "agent temp folders hold $((temp / 1048576)) GB; a restart can delete them" "reclaim-disk skill"
@@ -242,6 +248,9 @@ report() {
     fi
 }
 
+# The findings without the sizes in them, which move every day.
+steady() { sed -E '/^disk/s/[0-9]+ GB/GB/g' "$1" 2>/dev/null; }
+
 notify() {
     local count
     count=$(wc -l <"$state/findings.tsv" | tr -d ' ')
@@ -281,7 +290,7 @@ if [ "$mode" = --scheduled ]; then
     run_checks
     report >"$tmp/report.md"
     changed=1
-    cmp -s "$tmp/findings.tsv" "$state/findings.tsv" && changed=0
+    [ "$(steady "$tmp/findings.tsv")" = "$(steady "$state/findings.tsv")" ] && changed=0
     mv "$tmp/findings.tsv" "$state/findings.tsv"
     mv "$tmp/report.md" "$state/report.md"
     [ "$changed" -eq 0 ] || notify
