@@ -1,5 +1,19 @@
 # Changelog
 
+<!-- sr:release 0.53.1 -->
+## 0.53.1 (2026-12-27)
+
+### Bug Fixes
+
+- **agents**: stop a program only when it is this machine's dev server (#82) ([af32325](https://github.com/urmzd/dotfiles/commit/af323256a3fa7b5210682dd8939d1bf2eb3e58f6))
+
+### Misc
+
+- **agents**: count a killed server as stopped before it is collected (#81) ([afa14fd](https://github.com/urmzd/dotfiles/commit/afa14fdde43ee9b7c9fa2d8187aa3d5239b5393f))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.53.0...v0.53.1)
+
+
 <!-- sr:release 0.53.0 -->
 ## 0.53.0 (2026-12-27)
 
