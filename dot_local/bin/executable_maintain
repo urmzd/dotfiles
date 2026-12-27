@@ -184,6 +184,8 @@ remove_idle_builds() {
             find "$checkout" -maxdepth 4 \( -name .git -o -name .worktrees \) -prune -o \
                 -type d \( -name target -o -name node_modules \) -prune -print 2>/dev/null |
                 while IFS= read -r dir; do
+                    # Not a worktree or clone inside this one: it has a use of its own.
+                    [ "$(git -C "${dir%/*}" rev-parse --show-toplevel 2>/dev/null)" = "$checkout" ] || continue
                     # Only a folder its own tool can rebuild.
                     case "$dir" in
                         */target) [ -f "$dir/CACHEDIR.TAG" ] || continue ;;

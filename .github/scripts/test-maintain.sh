@@ -48,7 +48,7 @@ make_repo() {
     git -C "$d" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
     find "$d/target" "$d/node_modules" "$d/.git/logs/HEAD" -exec touch -t "$old" {} +
 }
-for name in idle recent edited busy plain named ran; do make_repo "$name"; done
+for name in idle recent edited busy plain named ran outer; do make_repo "$name"; done
 touch "$HOME/code/recent/.git/logs/HEAD"
 echo change >>"$HOME/code/edited/package.json"
 rm "$HOME/code/plain/target/CACHEDIR.TAG" && touch -t "$old" "$HOME/code/plain/target"
@@ -64,6 +64,12 @@ echo 'int main(void) { return (int)sleep(60); }' |
 (cd / && exec -a server "$HOME/code/ran/target/debug/server") &
 sleepers+=($!)
 trap 'kill "${sleepers[@]}" 2>/dev/null; wait "${sleepers[@]}" 2>/dev/null; rm -rf "$work"' EXIT
+# A worktree in use inside an idle checkout that ignores its folder.
+echo .claude/ >>"$HOME/code/outer/.git/info/exclude"
+git -C "$HOME/code/outer" worktree add -q "$HOME/code/outer/.claude/worktrees/feat" -b feat
+touch -t "$old" "$HOME/code/outer/.git/logs/HEAD"
+mkdir -p "$HOME/code/outer/.claude/worktrees/feat/node_modules/x"
+find "$HOME/code/outer/.claude/worktrees/feat/node_modules" -exec touch -t "$old" {} +
 git -C "$HOME/code/idle" worktree add -q "$work/gone" -b gone && rm -rf "$work/gone"
 
 echo "==> maintain"
@@ -101,6 +107,8 @@ check "an uncommitted edit protects builds" test -d "$HOME/code/edited/target"
 check "a running process protects builds" test -d "$HOME/code/busy/target"
 check "a process that names the checkout protects builds" test -d "$HOME/code/named/target"
 check "a program run from target/ protects builds" test -d "$HOME/code/ran/target"
+check "a worktree in use inside an idle checkout keeps its node_modules" test -d "$HOME/code/outer/.claude/worktrees/feat/node_modules"
+check "the idle checkout around it is still cleaned" absent "$HOME/code/outer/node_modules"
 check "a target/ no tool made is kept" test -d "$HOME/code/plain/target"
 
 stub anycontext 'exit 1'
