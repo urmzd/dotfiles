@@ -8,6 +8,8 @@
 #     is not enough: a video render serves its own pages too.
 #   - its CLAUDE_PID is this session's, or a Claude process that no longer
 #     exists. A closed terminal or a crash may never fire SessionEnd.
+#   - it is not in a container. There, CLAUDE_PID is a number of the container's
+#     own, which says nothing about the processes here.
 #   - it has no terminal, so a server you started in a pane is left alone.
 #   - KEEP_DEV_SERVER is not set. Use `KEEP_DEV_SERVER=1 pnpm dev` to keep one.
 #
@@ -24,9 +26,11 @@ input="$(cat 2>/dev/null || true)"
 reason="$(printf '%s' "$input" | tr '\n' ' ' | sed -n 's/.*"reason"[[:space:]]*:[[:space:]]*"\([a-z_]*\)".*/\1/p')"
 case "$reason" in clear | resume) exit 0 ;; esac
 
-runtime='^([^ ]*/)?(node|bun|deno|[Pp]ython[0-9.]*) |^next-server'
-server='/(vite|webpack-dev-server|live-server|http-server)(\.m?js)?( |$)|/(astro|next|nuxt|nuxi|storybook|wrangler|webpack|react-router)([/.][^ ]*)? (dev|serve)( |$)|^next-server| -m http\.server( |$)'
-one_off='/vite(\.js)? (build|optimize)( |$)'
+# The runtime, its options, then the program it runs. Only that program's name
+# counts: a render that writes to .../vite is not a server.
+run='^([^ ]*/)?(node|bun|deno|[Pp]ython[0-9.]*) ((-r|--require|--import|--loader|-C|--conditions) [^ ]+ |-[^ ]+ )*'
+server="$run"'[^ ]*/((vite|webpack-dev-server|live-server|http-server)(\.m?js)?( |$)|(astro|next|nuxt|nuxi|storybook|wrangler|webpack|react-router)([/.][^ ]*)? (dev|serve)( |$))|^next-server|'"$run"'-m http\.server( |$)'
+one_off='/vite(\.js)?( -[^ ]+( [^- ][^ ]*)?)* (build|optimize)( |$)'
 
 # The environment of one process, one VAR=value per line. Empty when the
 # system hides it (another user's process, or an Apple binary).
@@ -38,13 +42,17 @@ env_of() {
     fi 2>/dev/null
 }
 
+# The process table a process belongs to. Empty on a system that has only one.
+table_of() { readlink "/proc/$1/ns/pid" 2>/dev/null; }
+
 pids=()
 cmds=()
 while read -r pid tty cmd; do
     case "$tty" in '?' | '??') ;; *) continue ;; esac
-    [[ "$cmd" =~ $runtime && "$cmd" =~ $server ]] || continue
+    [[ "$cmd" =~ $server ]] || continue
     [[ "$cmd" =~ $one_off ]] && continue
     case "$cmd" in *"${STOP_DEV_SERVERS_ONLY:-}"*) ;; *) continue ;; esac
+    [ "$(table_of "$pid")" = "$(table_of self)" ] || continue
     vars="$(env_of "$pid")"
     owner="$(sed -n 's/^CLAUDE_PID=\([0-9][0-9]*\)$/\1/p' <<<"$vars" | head -1)"
     [ -n "$owner" ] || continue

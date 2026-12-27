@@ -109,7 +109,21 @@ launch CLAUDE_PID="$other" -- vite/bin/vite.js; theirs=$launched
 launch CLAUDE_PID="$mine" KEEP_DEV_SERVER=1 -- vite/bin/vite.js; kept=$launched
 launch CLAUDE_PID="$mine" -- vite/bin/vite.js build; build=$launched
 launch CLAUDE_PID="$mine" -- render/render.js; video=$launched
+# A server's name in another argument does not make a server.
+launch CLAUDE_PID="$mine" -- render/render.js --out "$work/out/vite"; named=$launched
+launch CLAUDE_PID="$mine" -- vite/bin/vite.js --mode production build; modebuild=$launched
+launch CLAUDE_PID="$mine" -- vite/bin/vite.js --mode production; modeserver=$launched
 launch -- vite/bin/vite.js; manual=$launched
+# As in a container: a process table of its own, where $gone is another session.
+inside=""
+if unshare --user --map-root-user --pid --fork true 2>/dev/null; then
+    rm -f "$work/ready"
+    env CLAUDE_PID="$gone" READY="$work/ready" setsid unshare --user --map-root-user --pid --fork \
+        sh -c 'node "$0" --contained; :' "$work/node_modules/vite/bin/vite.js" </dev/null >/dev/null 2>&1 &
+    for _ in $(seq 1 100); do [ -e "$work/ready" ] && break; sleep 0.1; done
+    inside="$(ps -axww -o pid=,args= | awk '/ --contained$/ && $2 ~ /node$/ { print $1; exit }')"
+    started+=("$inside")
+fi
 
 # STOP_DEV_SERVERS_ONLY keeps the hook away from real servers on this machine.
 run_hook() { printf '{"hook_event_name":"SessionEnd","reason":"%s"}' "$1" | CLAUDE_PID="$mine" STOP_DEV_SERVERS_ONLY="$work" "$hook"; }
@@ -130,8 +144,16 @@ expect "stops a server whose session crashed" stopped "$(state "$crashed")"
 expect "leaves another live session's server" running "$(state "$theirs")"
 expect "leaves a KEEP_DEV_SERVER server" running "$(state "$kept")"
 expect "leaves a build" running "$(state "$build")"
+expect "leaves a build with options before the command" running "$(state "$modebuild")"
+expect "leaves a program that only names a server in an argument" running "$(state "$named")"
+expect "stops a server with options" stopped "$(state "$modeserver")"
 expect "leaves a video render that serves pages" running "$(state "$video")"
 expect "leaves a server no session started" running "$(state "$manual")"
+if [ -n "$inside" ]; then
+    expect "leaves a server in a container" running "$(state "$inside")"
+else
+    echo "  - not tested here: a server in a container (needs Linux user namespaces)"
+fi
 for _ in $(seq 1 80); do [ "$(state "$hung")" = stopped ] && break; sleep 0.1; done
 expect "force-stops a server that ignores TERM" stopped "$(state "$hung")"
 
