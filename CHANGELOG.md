@@ -1,5 +1,15 @@
 # Changelog
 
+<!-- sr:release 0.54.0 -->
+## 0.54.0 (2026-12-28)
+
+### Features
+
+- **skills**: add four task skills and a daily upkeep check (#80) ([2133397](https://github.com/urmzd/dotfiles/commit/2133397c844ce080c9fa89414bd43085be7a297a))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.53.1...v0.54.0)
+
+
 <!-- sr:release 0.53.1 -->
 ## 0.53.1 (2026-12-27)
 
