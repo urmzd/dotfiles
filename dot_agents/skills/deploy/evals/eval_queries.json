@@ -1,0 +1,61 @@
+{
+  "skill": "deploy",
+  "description": "Routing evals: does the query ask to take work to production, or whether it is there? Near-misses route to land, sync-release, release-audit, fix-and-retry.",
+  "queries": [
+    {
+      "query": "merge and deploy",
+      "should_trigger": true,
+      "note": "land first, then deploy."
+    },
+    {
+      "query": "deploy main to production",
+      "should_trigger": true,
+      "note": "Core ask."
+    },
+    {
+      "query": "can we deploy the latest version?",
+      "should_trigger": true,
+      "note": "Find the live version first."
+    },
+    {
+      "query": "was it deployed?",
+      "should_trigger": true,
+      "note": "Read-only half."
+    },
+    {
+      "query": "cut a release and bump the pin",
+      "should_trigger": true,
+      "note": "Release, then the pin."
+    },
+    {
+      "query": "commit push and deploy please",
+      "should_trigger": true,
+      "note": "commit, land, deploy."
+    },
+    {
+      "query": "merge it when CI is green",
+      "should_trigger": false,
+      "note": "land."
+    },
+    {
+      "query": "write an sr.yaml for this repo",
+      "should_trigger": false,
+      "note": "sync-release."
+    },
+    {
+      "query": "are any releases missing assets?",
+      "should_trigger": false,
+      "note": "release-audit."
+    },
+    {
+      "query": "the release workflow is failing, fix it",
+      "should_trigger": false,
+      "note": "fix-and-retry."
+    },
+    {
+      "query": "scaffold a terraform repo",
+      "should_trigger": false,
+      "note": "scaffold-terraform."
+    }
+  ]
+}

@@ -60,6 +60,12 @@ its report. Do not pass `--force` unless the user agrees to replace them. The
 previous version of every replaced file is saved under
 `~/.local/state/dotfiles/backups/`.
 
+## Upkeep
+
+`maintain --last` prints the daily report, and `maintain` checks again now
+without changing anything. Each row names the next step: a skill to load or a
+command to run. Work through the rows only when the user asks for it.
+
 ## Hand to the user (interactive)
 
 These need a TTY, a browser, or a password. Do not run them; print the exact

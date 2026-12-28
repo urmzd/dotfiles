@@ -531,8 +531,9 @@ script = "https://raw.githubusercontent.com/urmzd/oag/main/install.sh"
 check = "command -v oag >/dev/null"
 
 # ---- Agent skill packs --------------------------------------------------------
-# Core skills (commit, PR, CI triage, worktrees, code and test standards, docs
-# hygiene, security, releases with sr, managing these dotfiles) always install.
+# Core skills (commit, PR, deploy, disk and file cleanup, CI triage, worktrees,
+# code and test standards, docs hygiene, security, releases with sr, managing
+# these dotfiles) always install.
 
 [[package]]
 id = "skills-scaffold"

@@ -44,8 +44,10 @@
 - [commit](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/commit/SKILL.md): Generate a conventional commit, then optionally push and watch CI until pass/fail
 - [community-health](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/community-health/SKILL.md): Scaffold GitHub Community Standards files using `$COMMUNITY_HEALTH_CONTACT` or `git config user.email`
 - [configure-ai](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/configure-ai/SKILL.md): AI tooling configuration, AGENTS.md, skills standard
+- [consolidate-files](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/consolidate-files/SKILL.md): Gather scattered files, folders, notes or repos into one place: plan, move without loss, repair references
 - [create-llms-txt](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/create-llms-txt/SKILL.md): Generate llms.txt files
 - [create-oss-skill](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/create-oss-skill/SKILL.md): Agent skill scaffolding and authoring (canonical spec)
+- [deploy](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/deploy/SKILL.md): Take merged work to production the repo's own way, list what goes out, and prove the live version
 - [diagnose-ci](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/diagnose-ci/SKILL.md): Find failing remote CI pipelines, pull logs, identify root cause
 - [diagnose-runtime](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/diagnose-runtime/SKILL.md): Triage local runtime errors, hangs, slowness, and hardware/serial issues (local counterpart to diagnose-ci)
 - [extend-oss-skills-to-claude](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/extend-oss-skills-to-claude/SKILL.md): Claude-specific deltas on top of create-oss-skill (prerequisite)
@@ -56,6 +58,7 @@
 - [migrate-machine](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/migrate-machine/SKILL.md): Move a machine from chezmoi to the dotfiles CLI, or carry it across an update: preflight, preview, apply, verify, roll back
 - [orchestrate-agents](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/orchestrate-agents/SKILL.md): Survey-first orchestration of agent CLIs (Claude, Codex, Antigravity) over tmux: adopt and extend existing sessions, spawn only what is missing. Pairs with the `guardian` subagent
 - [pr](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/pr/SKILL.md): Create PRs with auto-generated summary
+- [reclaim-disk](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/reclaim-disk/SKILL.md): Find what fills the disk and free it: rebuildable first, a check before temp folders, a question before anything else
 - [release-audit](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/release-audit/SKILL.md): Audit releases, tags, and assets for health
 - [repo-init](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/repo-init/SKILL.md): Full repo bootstrap (create, license, scaffold, push)
 - [repo-status](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/repo-status/SKILL.md): Scan a folder of git repos and report activity, branch divergence, and uncommitted state (renamed from `status`)
@@ -72,6 +75,7 @@
 - [setup-devenv](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/setup-devenv/SKILL.md): Per-language version manager + direnv pattern (portable)
 - [setup-devenv-with-dotfiles](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/setup-devenv-with-dotfiles/SKILL.md): Dotfiles helpers for pinned installers and tracked `.envrc` templates
 - [shape-product](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/shape-product/SKILL.md): Decide whether work is a product, a project or a platform and what surfaces it needs; naming, case references to learn from, and a product prompt library
+- [show-result](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/show-result/SKILL.md): Open a page, file, image or pull request in the user's own app, after checking that it renders and is current
 - [standardize-cli](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/standardize-cli/SKILL.md): Make a CLI meet the tool contract: standard verbs, bundled skill, `bootstrap`, MCP server, with an audit script
 - [style-brand](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/style-brand/SKILL.md): Design, refine or critique websites, product UI, logos, motion and brand identity: shared design standard, UI work practices, definitions of terms such as consistent and clean with examples, a prompt library, mishaps to check for, and the designers we study. Also terminal theme and anyshot demo templates
 - [sync-docs](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/sync-docs/SKILL.md): Audit and synchronize project documentation (canonical doc-drift skill)

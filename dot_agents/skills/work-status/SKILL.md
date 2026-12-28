@@ -34,6 +34,7 @@ fresh snapshot.
    status="${CLAUDE_SKILL_DIR:-$HOME/.agents/skills}/work-status/scripts/status.sh"
    "$status" <target>            # one repo
    "$status" ~/github            # every repo one level down
+   "$status" --work <target>     # only checkouts, worktrees and pull requests
    ```
 
    It prints tab-separated sections: `PRIMARY`, `WORKTREES`, `OPEN PRS`,

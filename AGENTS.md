@@ -88,6 +88,7 @@ The `guardian` subagent and the `orchestrate-agents` skill are designed to work 
 .github/scripts/test-guards.sh  # Only the render gate and the session cleanup hook
 dotfiles plan                   # Dry-run before applying
 dotfiles render <dir>           # Write every rendered file and hook into <dir>; touches nothing else
+.github/scripts/test-maintain.sh  # Only the daily upkeep check; check.sh runs it too
 ```
 
 The `dotfiles` CLI is a Rust crate in `cli/` (see `cli/README.md`):

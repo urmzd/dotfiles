@@ -1,0 +1,61 @@
+{
+  "skill": "show-result",
+  "description": "Routing evals: does the query ask to see a result on screen? Near-misses route to style-brand (judge or change the look), work-status (open work), write-readme (record a demo).",
+  "queries": [
+    {
+      "query": "open it up so I can see",
+      "should_trigger": true,
+      "note": "Most common phrasing."
+    },
+    {
+      "query": "show me the preview when it's ready",
+      "should_trigger": true,
+      "note": "Open after the build."
+    },
+    {
+      "query": "open again",
+      "should_trigger": true,
+      "note": "Reopen the newest version."
+    },
+    {
+      "query": "open all of them so I can see",
+      "should_trigger": true,
+      "note": "Several targets at once."
+    },
+    {
+      "query": "show me the before and after screenshots",
+      "should_trigger": true,
+      "note": "Side by side."
+    },
+    {
+      "query": "open the folder",
+      "should_trigger": true,
+      "note": "A folder, because they asked for one."
+    },
+    {
+      "query": "improve the spacing on this page",
+      "should_trigger": false,
+      "note": "style-brand."
+    },
+    {
+      "query": "how many PRs are open",
+      "should_trigger": false,
+      "note": "work-status."
+    },
+    {
+      "query": "open a PR",
+      "should_trigger": false,
+      "note": "pr: this creates one."
+    },
+    {
+      "query": "record a demo gif for the readme",
+      "should_trigger": false,
+      "note": "write-readme."
+    },
+    {
+      "query": "show me how rate limiting works",
+      "should_trigger": false,
+      "note": "An explanation, not a file."
+    }
+  ]
+}

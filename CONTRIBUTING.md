@@ -15,7 +15,7 @@ cd dotfiles
 
 | Command | What it does |
 |---------|-------------|
-| `.github/scripts/check.sh` | Render every template for personal and work machines (what CI runs) |
+| `.github/scripts/check.sh` | Render every template for personal and work machines, then test the scripts (what CI runs) |
 | `dotfiles diff` | Preview pending changes |
 | `dotfiles apply` | Apply dotfile changes |
 | `dotfiles package` | Search + toggle optional packages from `catalog.toml`, then apply |
