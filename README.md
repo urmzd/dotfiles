@@ -128,7 +128,7 @@ dotfiles tidy                    # Sort skill lists, format the CLI, remove junk
 
 | Area | What it finds |
 | ---- | ------------- |
-| disk | Less than 40 GB free, and agent temp folders over 10 GB |
+| disk | Less than 40 GB free, and then agent temp folders over 10 GB |
 | work | Uncommitted worktrees, branches with no pull request, merged worktrees, and pull requests that are red, in conflict or ready to merge |
 | ci | A default branch whose newest finished run failed |
 | dotfiles | Warnings from `dotfiles doctor`, such as an old CLI or files not applied |
@@ -172,7 +172,8 @@ Turn it off: `launchctl disable gui/$(id -u)/dev.dotfiles.maintain`, then `launc
 | media | Spotify |
 | work | Atlassian CLI (`acli`), Teamwork Graph CLI (`twg`) |
 | stack | anyshot (README screenshots and GIFs), oag (OpenAPI client codegen) |
-| skills | Agent skill packs: scaffolding, review, agent authoring, UI and design, product, urmzd ecosystem, Vercel, Gemini, FastAPI, Better Auth, gh-stack |
+| skills | Agent skill packs: scaffolding, review, agent authoring, UI and design, product, urmzd ecosystem, Vercel, Gemini, FastAPI, Better Auth, gh-stack, security audit |
+| remote | Tailscale, mosh (experimental) |
 
 **Bundles** group packages so you pick a toolchain, not ten ids. Selecting a bundle selects all of its packages; drop any one afterwards in the package list.
 
@@ -184,12 +185,13 @@ Turn it off: `launchctl disable gui/$(id -u)/dev.dotfiles.maintain`, then `launc
 | `mobile` | android, cocoapods | none |
 | `languages` | zig, scala, mise | none |
 | `ecosystem` | anyshot, oag, skills-ecosystem | none |
+| `remote` | tailscale, mosh | none |
 
 **Always installed**, whatever the selection: the core Brewfile, `anycontext`, `sr`, the `dotfiles` CLI, every subagent, and the core skills (every skill in `dot_agents/skills/` that no skill pack lists).
 
 Entries install through Homebrew (formulae and casks), `npm -g` into fnm's default Node, or `uv tool install` for Python CLIs. Each machine's selection is the list of ids at `packages` in its machine config. Change it with `dotfiles package`: first a bundle list (space to toggle a whole bundle), then the search-as-you-type package list to refine. `dotfiles package add cloud` takes bundle ids too. [`Brewfile.tmpl`](Brewfile.tmpl) renders the selected entries on macOS; on Linux, [`run_onchange_after_install-catalog-linux.sh.tmpl`](run_onchange_after_install-catalog-linux.sh.tmpl) installs their `apt`/`dnf`/`pacman` names (entries without any are macOS-only). Packages that need sign-in (acli, twg) finish with `dotfiles package setup`, never during apply.
 
-On first init, `package_preset` seeds the selection: `minimal` = always-installed only (plus Obsidian), `standard` = + `cloud`, `dev-skills`, Nerd Fonts, `full` = + `framework-skills`, and `custom` opens the bundle multi-select. Heavy toolchains (`mobile`, Temporal, Zig, Scala, mise) and the apps beyond Obsidian are never preset; pick them explicitly. Machines set up before skill packs existed keep every skill pack plus anyshot and oag, once, unasked (`skills_seeded`). `pkg_exclude` still drops individual core packages by name. To offer a new package, add a `[[package]]` entry to `catalog.toml` (and to a `[[bundle]]` if it belongs to one); no CLI release is needed. Every entry needs a `category`; for a GUI app use one from the table above and map each cask to its app bundle (`apps = { "<cask>" = "<App>.app" }`) so an app already in `/Applications` is skipped instead of failing the install.
+On first init, `package_preset` seeds the selection: `minimal` = always-installed only (plus Obsidian), `standard` = + `cloud`, `dev-skills`, Nerd Fonts, `skills-ui`, `skills-product`, `full` = + `framework-skills`, and `custom` opens the bundle multi-select. Heavy toolchains (`mobile`, Temporal, Zig, Scala, mise) and the apps beyond Obsidian are never preset; pick them explicitly. Machines set up before skill packs existed keep every skill pack plus anyshot and oag, once, unasked (`skills_seeded`). `pkg_exclude` still drops individual core packages by name. To offer a new package, add a `[[package]]` entry to `catalog.toml` (and to a `[[bundle]]` if it belongs to one); no CLI release is needed. Every entry needs a `category`; for a GUI app use one from the table above and map each cask to its app bundle (`apps = { "<cask>" = "<App>.app" }`) so an app already in `/Applications` is skipped instead of failing the install.
 
 The Brewfile installer continues past individual package failures, retries the remainder once, and prints categorized next steps (tap, permission, unknown formula, network, conflict) rather than aborting the whole apply. A cask that conflicts with an app already on disk is reported, not retried.
 
@@ -296,6 +298,7 @@ These hooks run automatically on `dotfiles apply`. A failing step does not skip 
 | `setup-node` | run (after) | Every apply; silent unless it installs Node LTS (fnm) or runs a one-time npm migration |
 | `install-catalog-scripts` | run (after) | Every apply; installs selected installer-based packages (Claude Code, agy, OpenCode) that are missing |
 | `install-python` | run (before) | every apply, silent once linked; installs the default Python with uv |
+| `sync-packs` | run (after) | Every apply; clones the listed packs and updates them at most daily. A pack it cannot reach only warns |
 | `install-skills` | run_onchange (after) | Selected skill packs change (bootstraps `anycontext`, adds each pack's anycontext sources) |
 | `sync-agent-resources` | run (after) | Every apply (keeps local skills and agents managed by `anycontext`; removes skills of deselected packs) |
 | `install-stack` | run_once (after) | First apply only (installs `sr` and the `dotfiles` CLI) |
@@ -346,7 +349,7 @@ Related standards: [AGENTS.md](https://agents.md/) and [llms.txt](https://llmstx
 
 | Pack | Skills |
 | ---- | ------ |
-| (core, always) | commit, pr, land, deploy, show-result, work-status, reclaim-disk, consolidate-files, trending, track-changelogs, review-diff, merge-ready, diagnose-ci, diagnose-runtime, fix-and-retry, use-worktrees, write-code, test-code, clean-docs, sync-docs, scaffold-docs, audit-security, manage-secrets, sync-release, dotfiles, manage-machine, migrate-machine, manage-theme, triage-dotfiles-env, orchestrate-agents |
+| (core, always) | commit, pr, land, deploy, show-result, work-status, reclaim-disk, consolidate-files, trending, track-changelogs, review-diff, merge-ready, diagnose-ci, diagnose-runtime, fix-and-retry, use-worktrees, write-code, test-code, clean-docs, sync-docs, scaffold-docs, audit-security, manage-secrets, sync-release, dotfiles, manage-machine, migrate-machine, manage-theme, triage-dotfiles-env, orchestrate-agents, publish-vault, tmux |
 | `skills-scaffold` | scaffold-project, scaffold-go/node/python/rust/terraform, repo-init, check-project, community-health, setup-ci, setup-devenv, choose-stack, build-cli, standardize-cli, write-readme, create-llms-txt, configure-ai, update-repo-meta |
 | `skills-review` | assess-quality, review-design, release-audit, repo-status, asd-ste100 |
 | `skills-agent-dev` | agent-design-doctrine, create-oss-skill, extend-oss-skills-to-claude, run-eval-harness |
@@ -358,6 +361,7 @@ Related standards: [AGENTS.md](https://agents.md/) and [llms.txt](https://llmstx
 | `skills-fastapi` | [fastapi/fastapi](https://github.com/fastapi/fastapi) (fastapi) |
 | `skills-better-auth` | [better-auth/skills](https://github.com/better-auth/skills) (better-auth-best-practices) |
 | `skills-gh-stack` | [github/gh-stack](https://github.com/github/gh-stack) (gh-stack) |
+| `skills-security-audit` | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) (security-audit) |
 
 Deselecting a pack removes its dotfiles skills on the next apply. Skills from an anycontext source stay until removed: `anycontext manage remove <name>`.
 
@@ -429,6 +433,7 @@ anycontext sync --fast                          # Discover, adopt, link, and ver
 | migrate-machine | Move a machine from chezmoi to the dotfiles CLI, or carry it across an update: preflight, preview, apply, verify, roll back |
 | orchestrate-agents | Survey-first orchestration of agent CLIs (Claude, Codex, Antigravity) over tmux: adopt and extend existing sessions, spawn only what is missing |
 | pr | Create PRs with auto-generated summary from commits |
+| publish-vault | Publish notes from an Obsidian vault folder into a repo's content folder by one-way mirroring |
 | reclaim-disk | Find what fills the disk and free it: rebuildable first, a check before temp folders, a question before anything else |
 | release-audit | Audit releases, tags, and assets for health |
 | repo-status | Scan a folder of git repos and report recent activity, branch divergence, and uncommitted state (renamed from `status`) |
@@ -449,6 +454,8 @@ anycontext sync --fast                          # Discover, adopt, link, and ver
 
 | Skill | Purpose |
 | ----- | ------- |
+| align-readmes | Audit and converge README.md across every local `urmzd/*` checkout |
+| asd-ste100 | Write or rewrite text in ASD-STE100 Simplified Technical English |
 | agent-design-doctrine | House doctrine for LLM agent systems: safety in the harness, tools return results, minimal loop code, deterministic evals, POC scope discipline |
 | audit-security | Security auditing and threat detection |
 | clean-docs | Slash-invocable documentation cleanup: no em dashes, current facts, readable formatting, user-focused guidance |

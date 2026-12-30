@@ -48,6 +48,7 @@ dotfiles config                      # re-run the setup questions, keep saved an
 dotfiles config --defaults           # take the default for every question
 dotfiles config --set key=value      # answer one question up front (repeatable)
 dotfiles config --no-apply           # save the answers without applying
+dotfiles clean                       # remove build artifacts and caches under ~/github
 dotfiles tidy                        # sort skill lists, format the CLI, remove junk files in the source
 dotfiles update                      # update the CLI, pull the dotfiles, then apply
 dotfiles self-update                 # update only this CLI

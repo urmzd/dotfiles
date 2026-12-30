@@ -6,7 +6,7 @@ Update the relevant file when a decision changes.
 
 ## Project Overview
 
-Cross-platform dotfiles applied by the `dotfiles` CLI (Rust, in `cli/`). Targets macOS (primary) with Nix/Homebrew for package management. Also serves as the source-of-truth for a portable agent skills catalog and a small set of subagents (architect, curator, debugger, guardian, ideator, strategist, technical-documentation-architect, writer). The catalog is **cross-project**: once installed via [`anycontext`](https://github.com/urmzd/anycontext), the same skills and subagents are available to any tool (claude-code, codex, gemini, copilot) from any project, not just this repo.
+Cross-platform dotfiles applied by the `dotfiles` CLI (Rust, in `cli/`). Targets macOS (primary) and Linux, with Homebrew on macOS and apt, dnf or pacman on Linux for package management. Also serves as the source-of-truth for a portable agent skills catalog and a small set of subagents (architect, curator, debugger, guardian, ideator, strategist, technical-documentation-architect, writer). The catalog is **cross-project**: once installed via [`anycontext`](https://github.com/urmzd/anycontext), the same skills and subagents are available to any tool (claude-code, codex, gemini, copilot) from any project, not just this repo.
 
 ## Build & Apply
 
@@ -47,7 +47,7 @@ These paths are **source paths** inside the checkout (`dotfiles source-path` pri
 | `dot_agents/agents/` | `~/.agents/agents/` | Subagent definitions (architect, curator, debugger, guardian, ideator, strategist, technical-documentation-architect, writer) |
 | `dot_config/` | `~/.config/` | Tool configs (Neovim, Ghostty, Tmux, direnv) |
 | `dot_zsh/` | `~/.zsh/` | Zsh functions and customizations |
-| `dot_codex/` | `~/.codex/` | Codex CLI config: workspace-write "Auto" base + `writer`/`reviewer`/`plan`/`guardian` profile overlays and matching `/agent` subagents in `dot_codex/agents/` |
+| `dot_codex/` | `~/.codex/` | Codex CLI config: workspace-write "Auto" base + `writer`/`reviewer`/`plan`/`guardian` profile overlays, with `/agent` subagents for `writer`, `reviewer` and `guardian` in `dot_codex/agents/` |
 | `dot_gemini/` | `~/.gemini/` | Legacy Gemini CLI settings, kept as Antigravity CLI (agy) first-run migration seed; agy config lives in `~/.gemini/antigravity-cli/` (`settings.json` merged: auto mode + terminal sandbox baseline, plus allow rules for the chrome-devtools MCP on `127.0.0.1` and `localhost`); `config/mcp_config.json` merged: the chrome-devtools MCP, because anycontext writes MCP servers only to the legacy `settings.json` |
 | `dot_config/opencode/` | `~/.config/opencode/` | OpenCode instructions; native install, update, and status managed by dotfiles; portable agents rendered by anycontext |
 | `dot_copilot/` | `~/.copilot/` | GitHub Copilot CLI config (`settings.json`: model, effort, theme) |
