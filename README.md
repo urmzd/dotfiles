@@ -454,9 +454,9 @@ anycontext sync --fast                          # Discover, adopt, link, and ver
 
 | Skill | Purpose |
 | ----- | ------- |
+| agent-design-doctrine | House doctrine for LLM agent systems: safety in the harness, tools return results, minimal loop code, deterministic evals, POC scope discipline |
 | align-readmes | Audit and converge README.md across every local `urmzd/*` checkout |
 | asd-ste100 | Write or rewrite text in ASD-STE100 Simplified Technical English |
-| agent-design-doctrine | House doctrine for LLM agent systems: safety in the harness, tools return results, minimal loop code, deterministic evals, POC scope discipline |
 | audit-security | Security auditing and threat detection |
 | clean-docs | Slash-invocable documentation cleanup: no em dashes, current facts, readable formatting, user-focused guidance |
 | configure-ai | AI tooling configuration, AGENTS.md, skills standard |
