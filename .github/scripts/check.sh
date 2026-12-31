@@ -88,7 +88,8 @@ for machine in personal work; do
 
         # The host must know when to select the skill before it reads SKILL.md.
         for rules in .codex/AGENTS.md .claude/CLAUDE.md .config/opencode/AGENTS.md; do
-            for phrase in '`recall-history`' 'do you remember?' 'do you recall?' 'what happened here?' '`anycontext session search`'; do
+            for phrase in '`recall-history`' 'recal that' 'do you remember?' 'do you recall?' \
+                'bare “what happened here?”' 'pasted log' '`anycontext session search`'; do
                 grep -Fq "$phrase" "$out/home/$rules" ||
                     { echo "Missing history trigger in $rules: $phrase" >&2; exit 1; }
             done
