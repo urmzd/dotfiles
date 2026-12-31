@@ -23,7 +23,7 @@ jobs:
       run:
         working-directory: cli
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
@@ -43,7 +43,7 @@ jobs:
         # macOS is the primary target; Linux keeps the apt/dnf/pacman branches honest.
         os: [macos-15, ubuntu-latest]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       # The dotfiles CLI (cli/) is the renderer; check.sh builds it.
       - uses: dtolnay/rust-toolchain@stable
