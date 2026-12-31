@@ -28,6 +28,11 @@ win where they differ.
   in an eye. A dropdown is its value in a box. More choices beside a button are the ⋮
   menu. A row that leads somewhere is pressable as a whole and needs no mark. Back is a
   left arrow with a shaft, and steps through a set are a left and a right one.
+- **Next is on the right**, last in its row and the strongest control there, with Back
+  just left of it. On a phone both are at the bottom, within reach of a thumb. On a wide
+  screen they are at the top right. Next is never on the left, and never only at the end
+  of a scroll. The person said of a reading site: "a next page shouldn't be located on
+  the left side of the scroll bar".
 - **The whole row can be the target**, and the button is still drawn.
 - **One primary action in view.** Taking away is never as loud as adding: Remove
   is last in the ⋮ menu and asks once.
