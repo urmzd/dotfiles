@@ -1,5 +1,20 @@
 # Changelog
 
+<!-- sr:release 0.54.1 -->
+## 0.54.1 (2026-12-31)
+
+### Bug Fixes
+
+- **skills**: select conversation history by intent (#85) ([48fcd66](https://github.com/urmzd/dotfiles/commit/48fcd66c5f54a1f66aef51c52df8279354f07226))
+
+### Misc
+
+- **deps**: bump actions/checkout from 6 to 7 (#84) ([57273de](https://github.com/urmzd/dotfiles/commit/57273de2a96482373183e2996736088ca0c354f4))
+- list the skills, packs and hooks added recently (#83) ([255d39e](https://github.com/urmzd/dotfiles/commit/255d39ee4667ce0c535c93bf57b2683e9f7f50bf))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.54.0...v0.54.1)
+
+
 <!-- sr:release 0.54.0 -->
 ## 0.54.0 (2026-12-28)
 
