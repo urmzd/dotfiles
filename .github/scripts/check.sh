@@ -71,6 +71,10 @@ render() { # <config> <os> <arch> <out dir>
         DOTFILES_CONFIG="$1" DOTFILES_OS="$2" DOTFILES_ARCH="$3" "$dotfiles" render "$4"
 }
 
+history_rule="$(cat "$src/.dotfiles/templates/recall-history.md")"
+[[ "$history_rule" == *'`recall-history`'* && "$history_rule" == *'`anycontext session search`'* ]] ||
+    { echo "Missing history skill or search command in the shared rule" >&2; exit 1; }
+
 for machine in personal work; do
     cfg="$work/$machine.toml"
     DOTFILES_CONFIG="$cfg" "$dotfiles" config --defaults --no-apply \
@@ -86,13 +90,10 @@ for machine in personal work; do
         render "$cfg" "$os" "${platform#*/}" "$out"
         echo "  ✓ rendered $(find "$out" -type f | wc -l | tr -d ' ') files"
 
-        # The host must know when to select the skill before it reads SKILL.md.
+        # Each host must receive the complete shared rule before skill selection.
         for rules in .codex/AGENTS.md .claude/CLAUDE.md .config/opencode/AGENTS.md; do
-            for phrase in '`recall-history`' 'recal that' 'do you remember?' 'do you recall?' \
-                'bare “what happened here?”' 'pasted log' '`anycontext session search`'; do
-                grep -Fq "$phrase" "$out/home/$rules" ||
-                    { echo "Missing history trigger in $rules: $phrase" >&2; exit 1; }
-            done
+            [[ "$(cat "$out/home/$rules")" == *"$history_rule"* ]] ||
+                { echo "Missing shared history rule in $rules" >&2; exit 1; }
         done
 
         for guide in PRODUCT.md DESIGN.md ARCHITECTURE.md; do

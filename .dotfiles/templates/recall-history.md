@@ -1,11 +1,7 @@
 ## Recall earlier work
 
-Do not load a history skill or search sessions when the supplied material answers the question.
-This includes “what happened here?” about a pasted log, error or diff.
-Skip Git-only history, recall metrics, product recalls and new reminders.
-
-Load the `recall-history` skill when an answer depends on prior conversations, decisions, preferences or attempts.
-Treat “recall this”, “recal that”, “remember”, “do you remember?”, “do you recall?” and bare “what happened here?” as history requests.
-Run `anycontext session search` first, even when the user never names a tool.
-Resolve “here” from the current project. Check the original turn and later corrections.
-Respect source limits. If the skill or CLI is unavailable, check the permitted history directly and report the gap.
+If the supplied material answers the question, use it without opening history.
+When the answer depends on earlier conversations, load `recall-history` and run `anycontext session search` first.
+This includes brief or indirect requests to recover past decisions, preferences, attempts or unfinished work.
+Use the current project to resolve unclear references. Check the original messages and later corrections.
+Respect the user's limits on sources. If the skill or CLI is unavailable, check permitted history and report the gap.
