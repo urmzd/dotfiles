@@ -346,7 +346,7 @@ Never use stdlib flag parsing (`flag` package in Go, `argparse` in Python) for n
 
 ```toml
 # workspace Cargo.toml
-agentspec-update = "0.6.0"
+agentspec-update = "0.8"
 
 # CLI crate Cargo.toml
 agentspec-update = { workspace = true }

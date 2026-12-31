@@ -36,11 +36,14 @@
 ## Skills
 
 - [agent-design-doctrine](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/agent-design-doctrine/SKILL.md): House doctrine for LLM agent systems (safety in the harness, tools return results, deterministic evals, POC scope discipline)
+- [align-readmes](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/align-readmes/SKILL.md): Audit and converge README.md across every local `urmzd/*` checkout
+- [asd-ste100](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/asd-ste100/SKILL.md): Write or rewrite text in ASD-STE100 Simplified Technical English
 - [assess-quality](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/assess-quality/SKILL.md): Foundational quality framework (the "why" layer above review-design and write-code)
 - [audit-security](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/audit-security/SKILL.md): Security auditing and threat detection
 - [build-cli](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/build-cli/SKILL.md): Design and audit CLI tools end-to-end (output modes, TTY, JSON, install.sh, portfolio self-update / `--format` requirements)
 - [check-project](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/check-project/SKILL.md): Validate project structure against scaffold conventions
 - [choose-stack](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/choose-stack/SKILL.md): Tech stack selection by purpose
+- [clean-docs](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/clean-docs/SKILL.md): Slash-invocable documentation cleanup: no em dashes, current facts, readable formatting, user-focused guidance
 - [commit](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/commit/SKILL.md): Generate a conventional commit, then optionally push and watch CI until pass/fail
 - [community-health](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/community-health/SKILL.md): Scaffold GitHub Community Standards files using `$COMMUNITY_HEALTH_CONTACT` or `git config user.email`
 - [configure-ai](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/configure-ai/SKILL.md): AI tooling configuration, AGENTS.md, skills standard
@@ -50,14 +53,18 @@
 - [deploy](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/deploy/SKILL.md): Take merged work to production the repo's own way, list what goes out, and prove the live version
 - [diagnose-ci](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/diagnose-ci/SKILL.md): Find failing remote CI pipelines, pull logs, identify root cause
 - [diagnose-runtime](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/diagnose-runtime/SKILL.md): Triage local runtime errors, hangs, slowness, and hardware/serial issues (local counterpart to diagnose-ci)
+- [dotfiles](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/dotfiles/SKILL.md): File naming, templating, and anycontext resource management conventions
 - [extend-oss-skills-to-claude](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/extend-oss-skills-to-claude/SKILL.md): Claude-specific deltas on top of create-oss-skill (prerequisite)
 - [fix-and-retry](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/fix-and-retry/SKILL.md): Diagnose CI failure, apply fix, commit, push, re-run
+- [land](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/land/SKILL.md): Take finished work to the default branch in one pass: commit, PR, green CI, squash-merge, clean up
 - [manage-machine](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/manage-machine/SKILL.md): Operate a dotfiles machine through the `dotfiles` CLI (install or remove catalog tools, doctor fixes, updates, pack catalog)
 - [manage-secrets](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/manage-secrets/SKILL.md): 1Password-based secret workflow (vault layout, `1p://` references, `op run`)
 - [manage-theme](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/manage-theme/SKILL.md): Switch, create, or debug the machine theme (Ghostty, Neovim, tmux, dotfiles output) via `dotfiles theme` and theme files
+- [merge-ready](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/merge-ready/SKILL.md): Drive an existing PR or MR to a mergeable state without merging it
 - [migrate-machine](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/migrate-machine/SKILL.md): Move a machine from chezmoi to the dotfiles CLI, or carry it across an update: preflight, preview, apply, verify, roll back
 - [orchestrate-agents](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/orchestrate-agents/SKILL.md): Survey-first orchestration of agent CLIs (Claude, Codex, Antigravity) over tmux: adopt and extend existing sessions, spawn only what is missing. Pairs with the `guardian` subagent
 - [pr](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/pr/SKILL.md): Create PRs with auto-generated summary
+- [publish-vault](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/publish-vault/SKILL.md): Publish notes from an Obsidian vault folder into a repo's content folder by one-way mirroring
 - [reclaim-disk](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/reclaim-disk/SKILL.md): Find what fills the disk and free it: rebuildable first, a check before temp folders, a question before anything else
 - [release-audit](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/release-audit/SKILL.md): Audit releases, tags, and assets for health
 - [repo-init](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/repo-init/SKILL.md): Full repo bootstrap (create, license, scaffold, push)
@@ -65,6 +72,7 @@
 - [review-design](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/review-design/SKILL.md): Pragmatic Programmer principles (DRY, orthogonality, design by contract)
 - [review-diff](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/review-diff/SKILL.md): Review current staged/unstaged/untracked changes against a five-dimension rubric (prioritized findings)
 - [run-eval-harness](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/run-eval-harness/SKILL.md): Run a project's eval suite end to end (launch, monitor, parse report, diff vs previous run; forks to a sonnet subagent)
+- [scaffold-docs](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/scaffold-docs/SKILL.md): Root-file allowlist, `docs/` layout (architecture, adrs, rfcs, guides, reference, runbooks, plans) and templates
 - [scaffold-go](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/scaffold-go/SKILL.md): Go deltas on top of scaffold-project
 - [scaffold-node](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/scaffold-node/SKILL.md): Node/TypeScript deltas on top of scaffold-project
 - [scaffold-project](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/scaffold-project/SKILL.md): Project scaffolding conventions and standard files (canonical)
@@ -84,8 +92,12 @@
 - [sync-release](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/sync-release/SKILL.md): Release pipeline setup (sr.yaml v7)
 - [test-code](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/test-code/SKILL.md): Testing philosophy and per-language conventions
 - [tmux](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/tmux/SKILL.md): Resolve pane and window numbers to stable IDs and start work in the requesting pane's directory
+- [track-changelogs](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/track-changelogs/SKILL.md): Release notes of the products we use and build on (Slack, Claude, Codex, OpenAI, Devin, Linear, Granola, GitHub and more), with a ledger of what was seen and a digest of what to act on
+- [trending](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/trending/SKILL.md): No-login digest of what is trending: GitHub trending and new repos, Hacker News, Lobsters, with the themes across them
 - [triage-dotfiles-env](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/triage-dotfiles-env/SKILL.md): Playbook of known dotfiles-stack failure modes (pipx shims, gpg signing, nix shellHook, P10k, nvim Lua APIs)
 - [update-repo-meta](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/update-repo-meta/SKILL.md): Update GitHub repo topics, description, homepage
+- [use-worktrees](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/use-worktrees/SKILL.md): Create, enter, and clean up git worktrees under the standard `.worktrees/<name>` layout
+- [work-status](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/work-status/SKILL.md): Read-only snapshot of in-flight work: open PRs, worktrees, tmux panes, dev servers, with the next three actions
 - [write-code](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/write-code/SKILL.md): Operational tech-stack picks and coding patterns (portable)
 - [write-code-portfolio](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/write-code-portfolio/SKILL.md): Personal portfolio specifics (Nix Flakes, machine polymorphism, Powerlevel10k, Neovim)
 - [write-readme](https://github.com/urmzd/dotfiles/blob/main/dot_agents/skills/write-readme/SKILL.md): README standards
