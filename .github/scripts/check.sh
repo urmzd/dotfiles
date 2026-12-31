@@ -86,6 +86,14 @@ for machine in personal work; do
         render "$cfg" "$os" "${platform#*/}" "$out"
         echo "  ✓ rendered $(find "$out" -type f | wc -l | tr -d ' ') files"
 
+        # The host must know when to select the skill before it reads SKILL.md.
+        for rules in .codex/AGENTS.md .claude/CLAUDE.md .config/opencode/AGENTS.md; do
+            for phrase in '`recall-history`' 'do you remember?' 'do you recall?' 'what happened here?' '`anycontext session search`'; do
+                grep -Fq "$phrase" "$out/home/$rules" ||
+                    { echo "Missing history trigger in $rules: $phrase" >&2; exit 1; }
+            done
+        done
+
         for guide in PRODUCT.md DESIGN.md ARCHITECTURE.md; do
             [ -s "$src/$guide" ] && grep -Fq "($guide)" "$src/AGENTS.md" ||
                 { echo "Missing or unlinked guide: $guide" >&2; exit 1; }
