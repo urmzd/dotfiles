@@ -1,5 +1,15 @@
 # Changelog
 
+<!-- sr:release 0.55.0 -->
+## 0.55.0 (2027-01-02)
+
+### Features
+
+- **skills**: make READMEs short front pages and audit their length (#86) ([89a556d](https://github.com/urmzd/dotfiles/commit/89a556d943072ada53608ffaa403190be16fddf9))
+
+[Full Changelog](https://github.com/urmzd/dotfiles/compare/v0.54.1...v0.55.0)
+
+
 <!-- sr:release 0.54.1 -->
 ## 0.54.1 (2026-12-31)
 
