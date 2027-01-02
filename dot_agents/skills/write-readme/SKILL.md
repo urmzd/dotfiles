@@ -131,10 +131,33 @@ When in doubt, describe the hero in one sentence. If the sentence has a verb tha
 
 - **Record the real thing.** Drive the actual app with real inputs. Never show fixture or offline output a reader would mistake for the product, and never stage results. If a run goes wrong, record it again; do not edit it.
 - **Say what is real.** The caption names where it was recorded and what was edited, for example "Real models on a local preview. Idle pauses shortened."
-- **Keep it short.** 15 to 30 seconds, 1200 px wide, 12 fps, under 5 MB, looping. Open on a readable starting state and hold the result for about 4 seconds at the end.
+- **Keep it short.** 10 to 30 seconds, about 1200 px wide, under 5 MB, looping. Open on a readable starting state and hold the result for about 4 seconds at the end.
 - **Shorten idle time only.** Cap gaps where nothing changes (about 1 second). Do not speed up the action itself.
 - **Script it in the repo.** The capture is a committed script behind a `make` target (or `anyshot.toml` for terminal demos), so anyone can record it again. Re-record it in the same change as a redesign. A demo of an old UI misleads more than no demo.
 - **Alt text says what happens**, not "Demo".
+
+### Terminal demos
+
+Record with [anyshot](https://github.com/urmzd/anyshot) 0.26 or later. Every repo uses the same look: theme `dracula`, font `MonaspiceNe Nerd Font`, size 16.
+
+- **Show an input, then the result it makes.** Three commits, then the release they plan. An empty marker, then the filled README. A `--help` screen or a list of commands is not a demo.
+- **Fill the window.** Set `cols` to the longest line plus a few, 60 to 100. Set `rows` to the last line plus one. Empty space makes the text small.
+- **Put setup in `hidden = true` steps at the start:** the prompt, `PATH`, and the move into the sample project.
+- **Use a sample project that a committed script makes,** with fixed names and dates, so every recording is the same. Never record a real home folder, and never commit to the repo while you record.
+- **No title card.** The first frame is the result: anyshot opens a terminal GIF on its last frame. Hold the end for 4 to 5 seconds.
+- **Turn off pagers.** `git log` opens one and hides the rest of the demo.
+- **Record the current name and version.** After a rename or a release that changes the output, record again.
+
+Then look at it. Put the first, a middle and the last frame side by side and read them at README width:
+
+```sh
+n=$(ffprobe -v error -count_packets -show_entries stream=nb_read_packets -of csv=p=0 showcase/demo.gif)
+ffmpeg -v error -y -i showcase/demo.gif -vf "select='eq(n,0)+eq(n,$((n/2)))+eq(n,$((n-1)))',scale=660:-2,tile=3x1:padding=8" -fps_mode passthrough -frames:v 1 frames.png
+```
+
+Check that columns line up, no setup command shows, no old name shows, and the text is readable without a click.
+
+### Web demos
 
 For web apps, anyshot's web scenes emit a frame only at each `snapshot`, which turns streaming into a slideshow. Drive the browser with Playwright, record a CDP screencast (`Page.startScreencast`) with the frame timestamps, and encode with ffmpeg. Set `Emulation.setDeviceMetricsOverride` on the screencast's own CDP session: the screencast ignores Playwright's viewport and otherwise records the bare window at 1x. Then check the frame size.
 
