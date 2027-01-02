@@ -40,6 +40,7 @@ Only these files sit at the repo root. Everything else that is prose goes in `do
 | `AGENTS.md`, `CLAUDE.md` | Read from root by AI tools (see `configure-ai`) |
 | `PRODUCT.md`, `DESIGN.md`, `ARCHITECTURE.md` | Project decisions linked from `AGENTS.md` (see `configure-ai`) |
 | `llms.txt` | Spec requires root (see `create-llms-txt`) |
+| `SHOWCASE.md` | Optional. Front matter only: the card image and description that the account site reads from the repo root |
 
 Also allowed outside `docs/`:
 
@@ -63,7 +64,8 @@ produces lives next to the code that produces it.
 Keep the architecture summary at root. Link detailed explanations under `docs/architecture/`.
 Move other documents, including
 `ROADMAP.md` to `docs/plans/roadmap.md` (or GitHub Issues), `MIGRATION.md` or
-`UPGRADING.md` to `docs/guides/upgrading.md`, `INSTALL.md` into the README.
+`UPGRADING.md` to `docs/guides/upgrading.md`, `INSTALL.md` to `docs/guides/install.md`.
+The README keeps one install command (see `write-readme`).
 
 ## docs/ taxonomy
 
