@@ -1,10 +1,11 @@
 ---
 name: write-readme
 description: >
-  Structures and writes a project README: centered header, badges, the hero
-  demo (when a GIF beats a screenshot, how to record it, light and dark),
-  section order, install.sh one-liner, Quick Start, fsrc code embeds, and the
-  Agent Skill section. Use when creating or updating any project's README.md.
+  Structures and writes a project README as a short front page: centered header,
+  link table, badges, the hero demo (when a GIF beats a screenshot, how to record
+  it, light and dark), section order, length limit, what moves to docs/,
+  install.sh one-liner, Quick Start, fsrc code embeds, and the Agent Skill
+  section. Use when creating, updating or shortening any project's README.md.
   Do NOT use for AGENTS.md or the skills-vs-docs taxonomy -> use configure-ai
   (configure-ai owns AGENTS.md and the docs taxonomy; write-readme owns README
   structure). For llms.txt generation -> use create-llms-txt.
@@ -17,28 +18,63 @@ metadata:
 
 # README Standards
 
+## A README Is a Front Page
+
+A README answers four questions: what is this, what does it look like, how do I get a first result, and where do I read more. Everything a reader looks up later lives in `docs/`.
+
+- **Aim for 200 lines.** Over 250 lines, move material out. Do not add a table of contents: the link table is the navigation.
+- **One owner per fact.** Move a section to `docs/`, then link to it. Do not keep a summary copy of a table in both places.
+
+| Material | Goes to |
+|----------|---------|
+| Configuration fields, environment variables | `docs/reference/configuration.md` |
+| Commands, flags, exit codes, output formats | `docs/reference/cli.md` |
+| Inputs and outputs of a GitHub Action | `docs/reference/github-action.md` |
+| FAQ, troubleshooting | `docs/reference/faq.md` |
+| Other install methods, platform tables, build from source | `docs/guides/install.md` |
+| A task with several steps (branch protection, deploy, migrate) | `docs/guides/<task>.md` |
+| How it works inside | `docs/architecture/` |
+
+`scaffold-docs` owns the folders and the `docs/README.md` index. For a project with a docs site, link to the site.
+
+**Keep anchors that others link to.** Before you move a section, search for links to its heading in this repo and its siblings:
+
+```sh
+rg -n '{owner}/{repo}(/blob/main/README\.md)?#' .. --glob '!**/node_modules/**' --glob '!**/CHANGELOG.md'
+```
+
+If something links to `#configuration`, keep a short `## Configuration` section that says what the file is and links to the reference.
+
 ## Centered Header Template
 
-Every README starts with a centered header block:
+Every README starts with a centered header block, then a link table:
 
 ```html
 <p align="center">
   <h1 align="center">{Display Name}</h1>
   <p align="center">
-    {One-line description}
-    <br /><br />
-    <a href="...releases">Download</a>
-    &middot;
-    <a href="...issues">Report Bug</a>
-    &middot;
-    <a href="{url}">{Third Link}</a>
+    {Tagline}
   </p>
 </p>
+
+<table align="center">
+  <tr>
+    <td align="center" width="33%"><a href="#quick-start"><b>Start</b></a><br><sub>{Install and get a first result}</sub></td>
+    <td align="center" width="33%"><a href="{url}"><b>{Link}</b></a><br><sub>{What the reader finds there}</sub></td>
+    <td align="center" width="33%"><a href="{url}"><b>{Link}</b></a><br><sub>{What the reader finds there}</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="{url}"><b>{Link}</b></a><br><sub>{What the reader finds there}</sub></td>
+    <td align="center" width="33%"><a href="{url}"><b>{Link}</b></a><br><sub>{What the reader finds there}</sub></td>
+    <td align="center" width="33%"><a href="{url}/issues"><b>Report a bug</b></a><br><sub>GitHub issues</sub></td>
+  </tr>
+</table>
 ```
 
-- Link 1: "Install" for libraries (Go `go get`, Python `uv add`), "Download" for binaries
-- Link 2: "Report Bug" (always links to `/issues`)
-- Link 3: **contextual** Go Docs, GitHub Action, PyPI, Crates.io, Experiments, etc.
+- **Tagline:** the first sentence of the GitHub repo description, word for word. The description can add a second sentence. To change the tagline, change both (`update-repo-meta` owns the description).
+- **Link table:** two rows of three, so it fits a phone. A small project can use one row of three. Each cell is a bold link and a hint of two to five words.
+- **Order:** the first cell is the first thing to do. The last cell is "Report a bug". Between them, link what people use the project for (guides, configuration, a GitHub Action, MCP, API), not its internals.
+- Do not use a row of links separated by dots.
 
 ## Badges
 
@@ -122,21 +158,6 @@ When the UI has both themes, capture both and let GitHub pick: `showcase/demo-li
 
 A project website plays the same recording as an MP4 (about a third the size of the GIF): `muted loop playsinline`, a poster set to the last frame, and under `prefers-reduced-motion` no autoplay, with controls shown.
 
-## Table of Contents
-
-READMEs **≥ 300 lines** must include a ToC directly after the demo (or after the badges if there is no demo). Shorter READMEs skip it.
-
-```markdown
-## Contents
-
-- [Features](#features)
-- [Installation](#installation)
-- [Quick Start](#quick-start)
-- ...
-```
-
-Only list top-level `##` sections. Do not nest `###` headings in the ToC.
-
 ## Output Gallery
 
 For projects with multiple visual outputs (3-col, 30% width). Each image shows a different capability, not three views of the same page, and real data from the recorded session, not an empty state. Use `<picture>` per image when the hero has light and dark takes.
@@ -159,50 +180,18 @@ Apply this rule to READMEs, AGENTS.md, CHANGELOG entries, and any markdown a sub
 
 ## Standard Section Order
 
-Header → Badges → Demo → (ToC if ≥300 lines) → Features → Installation (with Prerequisites subsection if applicable) → Quick Start → Examples → Usage / CLI Reference → Configuration → API → Development → Documentation → Agent Skill → License
+Header → Link table → Badges → Demo → Quick Start → Features → Examples → Documentation → Agent Skill → License
 
-**Agent Skill is always the second-to-last section, directly before License.** Move it there even in existing READMEs where it appears elsewhere.
+- **Optional sections** go between Examples and Documentation. Use one only when it answers a common task, for example `Use with AI`, `Configuration`, `Deploy` or `Development`. Keep each to about 15 lines and end it with a link.
+- **Agent Skill is always the second-to-last section, directly before License.** Move it there even in existing READMEs where it appears elsewhere.
 
 ## Sections
 
-### Features
+### Quick Start
 
-Bullet list of key capabilities. Keep it scannable; 3-8 items.
+Always "Quick Start" (never "Quickstart" or "Getting Started"). Show the minimal path from install to first result. Every code block should be runnable as-is.
 
-### Installation
-
-Every project needs an installation section. If the project requires a runtime, toolchain, or service beyond what the install command handles, open Installation with a **Prerequisites** subsection.
-
-```markdown
-## Installation
-
-### Prerequisites
-
-| Requirement | Version |
-|-------------|---------|
-| {tool} | {version} |
-| {tool} | {version} |
-```
-
-Include Prerequisites when: Neovim plugin needs a specific Neovim version, a library needs a specific compiler, a web app needs a node/pnpm version, a CLI needs an external binary to function. Skip it when a plain `cargo install`, `npm i`, or `curl | sh` is sufficient.
-
-For CLI tools and binaries, include an `install.sh` one-liner:
-
-```markdown
-## Installation
-
-### Script (macOS / Linux)
-
-\```sh
-curl -fsSL https://raw.githubusercontent.com/{owner}/{repo}/main/install.sh | sh
-\```
-
-### Manual
-
-Download a pre-built binary from the [releases page](https://github.com/{owner}/{repo}/releases/latest).
-```
-
-For libraries, show the package manager command:
+Start with **one** install command. For CLI tools and binaries, use the `install.sh` one-liner. For libraries, use the package manager:
 
 | Language | Install Command |
 |----------|----------------|
@@ -211,9 +200,7 @@ For libraries, show the package manager command:
 | Python | `uv add {package}` |
 | Node | `npm install {package}` |
 
-### Quick Start
-
-Always "Quick Start" (never "Quickstart" or "Getting Started"). Show the minimal path from install to first result. Every code block should be runnable as-is.
+If the project needs a runtime, toolchain or service that the command does not install, say so in one sentence above it, for example "You need Rust and ffmpeg." Put other install methods in `docs/guides/install.md` and link to it below the code.
 
 **CLI projects** -- shell commands that produce visible output:
 
@@ -245,6 +232,10 @@ See [`examples/`](examples/) for more.
 
 If the Quick Start code does not exist as a standalone file, create it first in `examples/basic/` then embed it. This prevents documentation drift.
 
+### Features
+
+Bullet list of key capabilities. Keep it scannable; 3-8 items, one or two sentences each.
+
 ### Examples
 
 If the project has an `examples/` directory, add a section linking to it:
@@ -269,7 +260,7 @@ Every README sells its own project as if it were the only one. A reader should b
 - No internal package tours (`pkg/foo does...`). That belongs in AGENTS.md.
 - Mention a sibling project only where the reader must act on it: an install requirement, an import in Quick Start, or a dependency the user configures.
 - Link architecture, design and ecosystem docs from **Documentation** as one line each. Do not summarize them.
-- Content that tells the reader how to configure or extend the project stays, under **Configuration**, **Usage** or **API**, written as what the reader does, not how the system is layered.
+- Content that tells the reader how to configure or extend the project goes in `docs/`, written as what the reader does, not how the system is layered.
 
 ### Agent Skill
 
@@ -349,14 +340,18 @@ Adjust binary naming to match your release artifact convention (see `scaffold-ru
 
 ## Documentation Links
 
-When a project has docs beyond the README, link to them:
+List the docs a reader needs next, each with what it answers. Link `docs/README.md` for the rest:
 
 ```markdown
 ## Documentation
 
-- [Architecture](docs/architecture.md)
-- [Contributing](CONTRIBUTING.md)
-- [API Reference](docs/api.md)
+| Document | What it covers |
+|----------|----------------|
+| [Configuration](docs/reference/configuration.md) | Every field and its default |
+| [Commands](docs/reference/cli.md) | Flags, JSON output and exit codes |
+| [Contributing](CONTRIBUTING.md) | Set up, test and open a pull request |
+
+[All documentation](docs/README.md)
 ```
 
 Only link docs that exist. Do not create placeholder links.

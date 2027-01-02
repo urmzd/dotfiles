@@ -53,11 +53,13 @@ Remaining columns map to `write-readme` rules:
 
 | Column | Rule owner | Pass |
 |--------|-----------|------|
-| `hdr` | write-readme: Centered Header | `3` |
+| `hdr` | write-readme: Centered Header | `ok` |
+| `links` | write-readme: Link table | `table`. `dots` is the old row of links |
+| `tagline` | write-readme: Tagline | `ok`: matches the first sentence of the GitHub description |
+| `length` | write-readme: A README Is a Front Page | `ok`, or `LONG:<lines>` over 250 |
 | `badges` | write-readme: Badges | `1` to `4` |
 | `em_dash` | clean-docs | `0` |
 | `tree` | write-readme: No Project Structure | `0` |
-| `toc_needed` | write-readme: ToC (300+ lines) | `ok` or `-` |
 | `quick_start` | write-readme: Quick Start | `ok` |
 | `skill_2nd` | write-readme: Agent Skill position | `ok`, or `no` when the repo has no `skills/` |
 | `license_last` | write-readme: Section Order | `ok` |
@@ -71,9 +73,9 @@ The script is a fast filter, not the verdict. Read each failing README before ed
 Compliance per repo is not enough. Check the fleet for **shared identity**:
 
 - **Names.** Every cross-repo link and mention uses the current GitHub name (`gh repo view` resolves redirects). Grep all READMEs for each old name from step 1.
-- **Shared phrasing.** Sections that exist in many repos (Agent Skill, License, Installation via `install.sh`) use the exact template wording from `write-readme`. Divergent copies are drift.
-- **Related section.** When repos form a family (agent platform, release tooling), each README links its siblings with the same one-line descriptions. Take the description from `gh repo view --json description`, so GitHub stays the single source.
-- **Descriptions.** The README one-liner matches the GitHub repo description. Report mismatches; fix with `update-repo-meta` only when the user approves.
+- **Shared phrasing.** Sections that exist in many repos (Agent Skill, License, the `install.sh` command in Quick Start) use the exact template wording from `write-readme`. Divergent copies are drift.
+- **Standalone.** No README has a Related or Ecosystem section. `write-readme` owns this rule.
+- **Descriptions.** The README tagline is the first sentence of the GitHub repo description. Fix a mismatch in the README. Change the description with `update-repo-meta` only when the user approves.
 
 Do not create a shared README include file or a central docs repo. Each README must stand alone on GitHub.
 
@@ -83,8 +85,9 @@ Fix one repo per commit. Order:
 
 1. Stale names and broken cross-links (users hit dead links)
 2. Missing Quick Start or header (first-impression failures)
-3. Directory trees, misplaced Agent Skill, section order
-4. Em dashes and prose (run `clean-docs`)
+3. Length: move reference material to `docs/` (see the table in `write-readme`), longest README first
+4. Directory trees, misplaced Agent Skill, section order
+5. Em dashes and prose (run `clean-docs`)
 
 For each repo, apply `write-readme`, then run `fsrc` if the README has markers. Commit with `commit` as `docs(readme): align with fleet standard`. Do not push unless asked.
 
@@ -99,7 +102,7 @@ Identity drift: <dir -> github name>, <stale remotes>
 | Repo | Failing checks | Fixed |
 |------|----------------|-------|
 
-Fleet issues: <cross-repo naming, phrasing, Related-section gaps>
+Fleet issues: <cross-repo naming, phrasing>
 ```
 
 ## Gotchas

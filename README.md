@@ -468,7 +468,7 @@ anycontext sync --fast                          # Discover, adopt, link, and ver
 | shape-product | Decide whether work is a product, a project or a platform and what surfaces it needs; naming, case references to learn from, and a product prompt library |
 | style-brand | Design, refine or critique websites, product UI, logos, motion and brand identity: shared design standard, UI work practices, definitions of terms such as consistent and clean with examples, a prompt library, mishaps to check for, and the designers we study. Also terminal theme and anyshot demo templates |
 | sync-docs | Audit and synchronize project documentation (canonical doc-drift skill) |
-| write-readme | README structure and section order |
+| write-readme | README structure, section order and length limit |
 
 #### Subagents
 
